@@ -364,7 +364,14 @@
     skids: "M-18 -9 Q-20 -7 -19 -2 L-17 16 Q-17 19 -15 20 M18 -9 Q20 -7 19 -2 L17 16 Q17 19 15 20 M-18 1 L18 1 M-17 13 L17 13",
     blade: "M2 -1 L28 -3.2 Q33 -4 35 -2.5 L36 -.5 L29 1.5 L3 2 Z"
   }).map(([name, path]) => [name, new Path2D(path)]));
-  function drawHelicopter(now) {
+  const jet = Object.fromEntries(Object.entries({
+    hull: "M0 -37 Q5 -33 6 -17 L7 -6 L28 9 Q31 11 31 16 L9 10 L6 18 L14 25 L14 29 L4 26 L3 29 H-3 L-4 26 L-14 29 L-14 25 L-6 18 L-9 10 L-31 16 Q-31 11 -28 9 L-7 -6 L-6 -17 Q-5 -33 0 -37 Z",
+    spine: "M0 -35 Q5 -28 5 -11 L4 12 L2 24 H-2 L-4 12 L-5 -11 Q-5 -28 0 -35 Z",
+    glass: "M0 -25 Q5 -23 4 -14 Q4 -8 0 -5 Q-4 -8 -4 -14 Q-5 -23 0 -25 Z",
+    flashes: "M-28 11 L-8 -3 L-7 1 L-21 12 Z M28 11 L8 -3 L7 1 L21 12 Z M-12 25 L-6 20 L-5 23 L-12 27 Z M12 25 L6 20 L5 23 L12 27 Z",
+    plume: "M-3.5 26 Q-4 32 0 42 Q4 32 3.5 26 Z"
+  }).map(([name, path]) => [name, new Path2D(path)]));
+  function drawCraft(now) {
     // Keep dark ink and a pale rim even when the interface colours invert.
     const darkUI = document.documentElement.dataset.theme === "dark";
     const ink = darkUI ? colors.surface : colors.text;
@@ -378,14 +385,19 @@
     ctx.rotate(flight.heading + Math.PI / 2);
     ctx.globalAlpha = .26;
     ctx.fillStyle = ink;
-    ctx.fill(heli.hull);
+    ctx.fill(aircraft === "jet" ? jet.hull : heli.hull);
     ctx.restore();
     ctx.rotate(flight.heading + Math.PI / 2);
     ctx.lineJoin = ctx.lineCap = "round";
-    function stroke(path, color, width) {
-      ctx.strokeStyle = color; ctx.lineWidth = width; ctx.stroke(path);
-    }
-    function fill(path, color) { ctx.fillStyle = color; ctx.fill(path); }
+    if (aircraft === "jet") drawJet(now, ink, rim);
+    else drawHelicopter(now, ink, rim);
+    ctx.restore();
+  }
+  function stroke(path, color, width) {
+    ctx.strokeStyle = color; ctx.lineWidth = width; ctx.stroke(path);
+  }
+  function fill(path, color) { ctx.fillStyle = color; ctx.fill(path); }
+  function drawHelicopter(now, ink, rim) {
     stroke(heli.skids, rim, 6);
     stroke(heli.skids, ink, 3);
     stroke(heli.hull, rim, 6);
@@ -409,34 +421,29 @@
     ctx.restore();
     circle(0, 0, 4.4, rim, ink, 1.8);
     circle(0, 0, 2.1, colors.accent);
-    ctx.restore();
   }
-  function drawCraft(now) {
-    if (aircraft === "helicopter") { drawHelicopter(now); return; }
-    ctx.save();
-    ctx.translate(flight.x + 7, flight.y + 10);
-    ctx.rotate(flight.heading + Math.PI / 2);
-    ctx.globalAlpha = .13;
-    ctx.fillStyle = colors.text;
-    ctx.beginPath(); ctx.ellipse(0, 0, 11, 20, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.restore();
-    ctx.save();
-    ctx.translate(flight.x, flight.y);
-    ctx.rotate(flight.heading + Math.PI / 2);
-    ctx.fillStyle = colors.surface;
-    ctx.strokeStyle = colors.text;
-    ctx.lineWidth = 2;
-    ctx.lineJoin = "round";
-    ctx.beginPath();
-    [[0,-24],[4,-4],[23,10],[23,14],[4,8],[3,20],[10,25],[-10,25],[-3,20],[-4,8],[-23,14],[-23,10],[-4,-4]].forEach(([x,y],i) => i ? ctx.lineTo(x,y) : ctx.moveTo(x,y));
-    ctx.closePath(); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = colors.accent;
-    ctx.fillRect(-2, -11, 4, 14);
-    if (state === "playing" && Math.hypot(flight.vx, flight.vy) > 30) {
-      ctx.strokeStyle = colors.warning; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.moveTo(0, 24); ctx.lineTo(0, reducedMotion ? 32 : 30 + Math.sin(now / 40) * 4); ctx.stroke();
+  function drawJet(now, ink, rim) {
+    const thrust = Math.min(1, Math.hypot(flight.vx, flight.vy) / 160);
+    if (state === "playing" && thrust > .12) {
+      ctx.save();
+      ctx.translate(0, 26);
+      ctx.scale(1, .4 + .6 * thrust + (reducedMotion ? 0 : .08 * Math.sin(now / 105)));
+      ctx.translate(0, -26);
+      stroke(jet.plume, ink, 2);
+      fill(jet.plume, colors.warning);
+      line(ctx, [{x:0,y:28},{x:0,y:33}], rim, 2);
+      ctx.restore();
     }
-    ctx.restore();
+    stroke(jet.hull, rim, 6);
+    fill(jet.hull, colors.link);
+    stroke(jet.hull, ink, 2.8);
+    fill(jet.flashes, colors.warning);
+    fill(jet.spine, rim);
+    fill(jet.glass, colors.link);
+    stroke(jet.glass, ink, 1.8);
+    line(ctx, [{x:-2,y:-16},{x:-1,y:-21}], rim, 1.5);
+    line(ctx, [{x:0,y:8},{x:0,y:21}], colors.accent, 3);
+    line(ctx, [{x:-2.5,y:26},{x:2.5,y:26}], ink, 3);
   }
   function draw(now) {
     Object.assign(view, T.camera(view.w, view.h, flight, state !== "setup" && !overview));
