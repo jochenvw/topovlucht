@@ -4,11 +4,12 @@
 
   const AIRCRAFT = {
     helicopter: { name: "Helikopter", short: "Heli", code: "H01", speed: 65, turn: 9, grip: 9, range: 1950 },
-    jet: { name: "Straaljager", short: "Jet", code: "J02", speed: 160, turn: 3.8, grip: 4, range: 2400 },
+    jet: { name: "Straaljager", short: "Jet", code: "J02", speed: 160, turn: 6.5, grip: 5, range: 2400 },
   };
   const CHALLENGES = ["radar", "fuel", "drone"];
   const RULES = {
     clock: 45, reach: 16, canal: 10, penalty: 25, hint: 25, radar: 80, pump: 22,
+    fuelAlarms: [.5, .25, .1],
     drone: { cruise: 38, chase: 52, sight: 140, reach: 20, rest: 5, steal: 40 },
   };
 

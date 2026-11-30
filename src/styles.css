@@ -370,3 +370,12 @@ body[data-playing="true"] .fuel-gauge { padding-left: 8px; border-left: 1px soli
 body[data-playing="true"] .fuel-gauge span { color: var(--cp-paper); font-size: 10px; }
 @media (max-width: 430px) { .setup .challenge { grid-template-columns: auto auto 1fr; } .challenge em { grid-column: 3; justify-self: start; } }
 @media (prefers-reduced-motion: reduce) { .fuel-gauge.low i { animation: none; } }
+
+/* Fuel alarms: the map edge glows when low and flashes when critical. */
+.map-wrap::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 1; opacity: 0; transition: opacity .3s; box-shadow: inset 0 0 0 6px var(--cp-amber), inset 0 0 60px var(--cp-amber); }
+body[data-fuel="low"] .map-wrap::after { opacity: .7; }
+body[data-fuel="critical"] .map-wrap::after { opacity: 1; box-shadow: inset 0 0 0 10px var(--cp-beacon), inset 0 0 90px var(--cp-beacon); animation: fuel-alarm .6s steps(2) infinite; }
+@keyframes fuel-alarm { 50% { opacity: .25; } }
+body[data-fuel="critical"] .fuel-gauge span { color: var(--cp-sun); font-weight: 800; }
+body[data-fuel="critical"] .fuel-gauge span::after { content: " · BIJNA OP!"; }
+@media (prefers-reduced-motion: reduce) { body[data-fuel="critical"] .map-wrap::after { animation: none; } }

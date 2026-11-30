@@ -21,12 +21,17 @@
     time: ["TIJD IS OM", "Tijd om te landen"],
     fuel: ["BRANDSTOF OP", "Noodlanding"],
   };
+  const FUEL_ALARMS = [
+    ["⛽ Halve tank. Weet je waar de pompen staan?", ""],
+    ["⛽ Bijna leeg! Volg de pijl naar een pomp.", "error"],
+    ["🚨 TANK BIJNA OP! Tank nu, anders stort je neer!", "error"],
+  ];
   const STATUS = { hangar: "KLAAR VOOR VERTREK", flying: "IN DE LUCHT", paused: "VLUCHT GEPAUZEERD" };
   const FLIGHT_KEYS = new Set(["arrowup", "arrowdown", "arrowleft", "arrowright", "w", "a", "s", "d"]);
 
   let world, game = null, flight, phase = "hangar", aircraft = "helicopter";
   let colors = {}, view = {}, roads = false, overview = false;
-  let pointer = null, pointerEvent = null, last = 0, toastUntil = 0;
+  let pointer = null, pointerEvent = null, last = 0, toastUntil = 0, audio;
   const keys = new Set(), boards = {};
 
   // Challenges come from the running flight, or from the hangar checkboxes as a preview.
@@ -97,6 +102,7 @@
     phase = next;
     document.body.dataset.playing = next !== "hangar";
     document.body.classList.toggle("modal-flight", next === "paused" || next === "landed");
+    if (next !== "flying") document.body.dataset.fuel = "";
     $("setup").hidden = $("idle-note").hidden = next !== "hangar";
     $("mission-panel").hidden = next === "hangar";
     $("pause-overlay").hidden = next !== "paused";
@@ -132,7 +138,7 @@
     game = {
       pilot, aircraft, challenges, bonus: T.multiplier(challenges),
       queue: world.missions($("mode").value), index: 0, score: 0, errors: 0, hints: 0,
-      clock: 0, total: 0, landing: 0, hinted: false, fuel: 1, lowFuel: false,
+      clock: 0, total: 0, landing: 0, hinted: false, fuel: 1, alarm: 0, siren: 0,
       found: new Set(), trail: [], crumbs: 0, occupied: new Set(), region: world.name,
       drone: { ...world.patrol[0], leg: 1 % world.patrol.length, rest: RULES.drone.rest, hunting: false },
     };
@@ -195,7 +201,7 @@
     $("mission-time").textContent = clock(left);
     $("mission-time").classList.toggle("urgent", left <= 10);
     $("fuel-level").style.width = `${game.fuel * 100}%`;
-    $("fuel-gauge").classList.toggle("low", game.fuel < .25);
+    $("fuel-gauge").classList.toggle("low", game.alarm > 1);
   }
   function brief() {
     const target = game.queue[game.index], [kind, verb, help] = BRIEFS[target.type];
@@ -252,14 +258,35 @@
   function tank(previous) {
     game.fuel = Math.max(0, game.fuel - T.dist(previous, flight) / AIRCRAFT[game.aircraft].range);
     if (world.pumps.some(p => T.dist(p, flight) < RULES.pump)) {
-      if (game.fuel < .9) toast("⛽ Getankt! Je tank is weer vol.");
-      Object.assign(game, { fuel: 1, lowFuel: false });
-    } else if (game.fuel < .25 && !game.lowFuel) {
-      game.lowFuel = true;
-      toast("⛽ Bijna leeg! Zoek snel een pomp.", "error");
+      if (game.alarm) toast("⛽ Getankt! Je tank is weer vol.");
+      Object.assign(game, { fuel: 1, alarm: 0 });
     }
+    const level = RULES.fuelAlarms.filter(at => game.fuel < at).length;
+    if (level > game.alarm) {
+      game.alarm = level;
+      const [text, kind] = FUEL_ALARMS[level - 1];
+      toast(text, kind);
+      feedback(text, kind);
+      if (level > 1) beep(level);
+    }
+    document.body.dataset.fuel = ["", "", "low", "critical"][game.alarm];
     return game.fuel > 0;
   }
+  // A short two-tone warble, generated on the fly so the game stays offline.
+  function beep(level) {
+    try {
+      audio ??= new AudioContext();
+      const t = audio.currentTime, gain = audio.createGain(), osc = audio.createOscillator();
+      osc.type = "square";
+      [880, 660, 880, 660].slice(0, level === 3 ? 4 : 2).forEach((f, i) => osc.frequency.setValueAtTime(f, t + i * .12));
+      gain.gain.setValueAtTime(.06, t);
+      gain.gain.exponentialRampToValueAtTime(.001, t + (level === 3 ? .5 : .26));
+      osc.connect(gain).connect(audio.destination);
+      osc.start(t);
+      osc.stop(t + .5);
+    } catch { /* No audio: the visual alarm still shows. */ }
+  }
+  const nearestPump = () => world.pumps.reduce((a, b) => T.dist(a, flight) < T.dist(b, flight) ? a : b);
 
   function update(dt) {
     if (phase !== "flying") return;
@@ -277,6 +304,10 @@
     const input = { x: held("arrowright", "d") - held("arrowleft", "a"), y: held("arrowdown", "s") - held("arrowup", "w"), pointer };
     const previous = T.advanceFlight(flight, input, dt, game.aircraft, world);
     if (has("fuel") && !tank(previous)) return land("fuel");
+    if (game.alarm === 3 && (game.siren -= dt) <= 0) {
+      game.siren = 1.2;
+      beep(3);
+    }
     if (has("drone") && T.advanceDrone(game.drone, flight, dt, world)) tagged();
     const target = game.queue[game.index];
     if (world.reached(target, flight, previous)) return hit(target);
@@ -338,6 +369,7 @@
       if (alpha) D.town(ctx, town, { found, near: phase !== "hangar" && d < 60, alpha }, colors);
     }
     if (radar) D.radar(ctx, flight, RULES.radar, colors);
+    if (game?.alarm > 1 && phase === "flying") D.pumpArrow(ctx, flight, nearestPump(), scale, colors, game.alarm === 3 ? now : 0);
     if (pointer && phase === "flying") D.crosshair(ctx, pointer, colors);
     if (has("drone")) D.drone(ctx, game?.drone ?? { ...world.patrol[0], rest: 0 }, scale, colors, now);
     D.aircraft(ctx, aircraft, flight, scale, colors, spin, phase === "flying" ? Math.hypot(flight.vx, flight.vy) / AIRCRAFT.jet.speed : 0);

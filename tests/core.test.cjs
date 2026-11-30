@@ -92,6 +92,13 @@ test("diagonal helicopter flight is normalized and pointer steering does not tel
   assert.ok(Math.hypot(pointer.x - 300, pointer.y - 300) < 3);
 });
 
+test("the jet turns in a radius of about 2 km, the helicopter turns on the spot", () => {
+  const radius = type => T.AIRCRAFT[type].speed / T.AIRCRAFT[type].turn * world.km;
+  assert.ok(radius("jet") < 2.2, `jet radius ${radius("jet").toFixed(1)} km`);
+  const jet = fly({ x: 500, y: 450, vx: 160, vy: 0, heading: 0 }, { x: -1 }, 1, "jet");
+  assert.ok(jet.vx < 0, "a jet can reverse course within a second");
+});
+
 test("the jet can reach nearby pointer targets rather than orbiting them indefinitely", () => {
   const starts = [
     [{ x: 500, y: 450, vx: 160, vy: 0, heading: 0 }, { x: 520, y: 450 }],

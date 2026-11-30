@@ -236,5 +236,17 @@
     });
   }
 
-  T.draw = { terrain, town, hint, trail, crosshair, radar, pump, drone, aircraft };
+  // A fat arrow orbiting the aircraft, pointing at the nearest pump. `pulse` makes it throb.
+  function pumpArrow(c, from, to, scale, colors, pulse) {
+    sprite(c, from, scale, () => {
+      c.rotate(Math.atan2(to.y - from.y, to.x - from.x));
+      c.translate(58 + (pulse ? 5 * Math.sin(pulse / 90) : 0), 0);
+      const head = new Path2D("M14 0 L-4 -12 L-4 -5 L-16 -5 L-16 5 L-4 5 L-4 12 Z");
+      stroke(c, head, colors.ink, 5);
+      fill(c, head, colors.sun);
+      stroke(c, head, colors.beacon, 2);
+    });
+  }
+
+  T.draw = { terrain, town, hint, trail, crosshair, radar, pump, pumpArrow, drone, aircraft };
 })(Topo);

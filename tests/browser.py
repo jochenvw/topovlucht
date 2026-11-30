@@ -133,6 +133,7 @@ with sync_playwright() as p:
     for c in ("radar", "fuel", "drone"):
         page.locator(f"#challenge-{c}").uncheck()
     assert page.locator("#bonus-preview").inner_text() == "×1"
+    page.clock.run_for(100)
     pump = world(page, "w.pumps[0]")
     bare = pixel(page, pump)
     page.locator("#challenge-drone").check()
@@ -234,12 +235,20 @@ with sync_playwright() as p:
     page.locator("#start").click()
     page.clock.run_for(200)
     north, home = world(page, "w.project([6.61, 53.17])"), world(page, "w.start")
+    page.evaluate("""() => {
+      window.__alarms = [];
+      new MutationObserver(() => __alarms.push(document.body.dataset.fuel))
+        .observe(document.body, { attributes: true, attributeFilter: ["data-fuel"] });
+    }""")
     for leg in range(30):
         fly_to(page, north if leg % 2 == 0 else home)
         if page.locator("#result-overlay").is_visible():
             break
+    alarms = set(page.evaluate("window.__alarms"))
     assert page.locator("#result-banner").inner_text() == "BRANDSTOF OP"
-    print("PASS fuel: an empty tank ends the flight")
+    assert {"low", "critical"} <= alarms, f"The alarm escalates before the tank runs dry: {alarms}"
+    assert page.evaluate("document.body.dataset.fuel") == "", "The alarm stops after landing"
+    print("PASS fuel: escalating alarms, then an empty tank ends the flight")
 
     # —— Mobile ——
     to_hangar(page, pilot="Bliksemvos")

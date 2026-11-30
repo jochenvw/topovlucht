@@ -26,7 +26,7 @@ Zet in de hangar één of meer uitdagingen aan. Elke uitdaging geeft **+50%** op
 | Uitdaging | Wat verandert |
 |---|---|
 | 📡 **Radarpiloot** | Rode stippen verschijnen pas binnen ongeveer 7 km van je toestel. Gevonden plaatsen blijven zichtbaar. |
-| ⛽ **Brandstof** | Vliegen kost brandstof per afgelegde afstand; stilhangen kost niets. Vlieg over een pomp om vol te tanken. De jet is twee keer zo snel leeg als de helikopter. Leeg betekent een noodlanding. |
+| ⛽ **Brandstof** | Vliegen kost brandstof per afgelegde afstand; stilhangen kost niets. Vlieg over een pomp om vol te tanken. De jet is twee keer zo snel leeg als de helikopter. Bij een halve tank volgt een melding; bij bijna leeg een pieptoon, een gloeiende kaartrand en een pijl naar de dichtstbijzijnde pomp; bij bijna op een knipperende rode rand en een sirene. Leeg betekent een noodlanding. |
 | 🛸 **Drone** | Een paarse drone patrouilleert, achtervolgt je als je dichtbij komt en pikt dan 40 punten. Daarna rust hij 5 seconden. Bij een pomp ben je veilig; de helikopter is net sneller. |
 
 Straffen voor een verkeerde plek, een hint of de drone worden niet vermenigvuldigd.
