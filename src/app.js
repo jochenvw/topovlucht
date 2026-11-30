@@ -1,0 +1,521 @@
+(() => {
+  "use strict";
+  const T = globalThis.Topo;
+  const $ = id => document.getElementById(id);
+  const canvas = $("map"), ctx = canvas.getContext("2d");
+  const terrain = document.createElement("canvas"), terrainCtx = terrain.getContext("2d");
+  const provinces = T.projectProvinces(globalThis.PROVINCES);
+  const drenthe = provinces.find(p => p.name === "Drenthe");
+  const keys = new Set(), reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let colors = {}, view = {}, pointer = null, lastFrame = 0, flight, toastUntil = 0;
+  let aircraft = "helicopter", state = "setup", queue = [], index = 0, score = 0;
+  let missionTime = 0, totalTime = 0, errors = 0, hints = 0, hinted = false;
+  let transition = 0, occupied = new Set(), previousRegion = "Drenthe", trail = [], trailClock = 0;
+  let completed = new Set(), bestAvailable = true;
+  let overview = false, pointerScreen = null;
+  terrain.width = 2400;
+  terrain.height = 2160;
+  const time = seconds => `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`;
+  const bestKey = () => `topovlucht:drenthe:${aircraft}:${$("mode").value}:v1`;
+  function getBest() {
+    try { return Math.max(0, Number(localStorage.getItem(bestKey())) || 0); }
+    catch { bestAvailable = false; return 0; }
+  }
+  function showBest() {
+    const best = getBest();
+    $("best-label").textContent = `JOUW VLIEGRECORD · ${aircraft === "jet" ? "JET" : "HELI"}`;
+    $("best").textContent = !bestAvailable ? "Opslaan niet beschikbaar in deze browser." :
+      best ? `${best.toLocaleString("nl-NL")} punten · ${$("mode").value === "towns" ? "12 plaatsen" : "hele werkblad"}` : "Nog een wereld te ontdekken.";
+  }
+  function resetFlight() {
+    flight = { ...T.project(6.61, 52.975), vx: 0, vy: 0, heading: -Math.PI / 2 };
+    trail = [];
+    pointer = null;
+    keys.clear();
+  }
+  function aircraftUI() {
+    document.querySelectorAll("[data-aircraft]").forEach(button => {
+      const selected = button.dataset.aircraft === aircraft;
+      button.classList.toggle("selected", selected);
+      button.setAttribute("aria-pressed", String(selected));
+    });
+    $("aircraft-label").textContent = aircraft === "jet" ? "J02 · STRAALJAGER" : "H01 · HELIKOPTER";
+    showBest();
+  }
+  function feedback(text, kind = "") {
+    $("feedback").textContent = text;
+    $("feedback").dataset.kind = kind;
+  }
+  function toast(text) {
+    $("flight-toast").textContent = text;
+    $("flight-toast").classList.add("visible");
+    toastUntil = performance.now() + 2300;
+  }
+  function updateStats() {
+    $("score").textContent = score.toLocaleString("nl-NL");
+    $("found").textContent = `${index} / ${queue.length}`;
+    $("progress").style.width = `${index / queue.length * 100}%`;
+  }
+  function missionUI() {
+    const target = queue[index];
+    $("mission-count").textContent = `OPDRACHT ${index + 1} / ${queue.length}`;
+    $("mission-type").textContent = { town: "PLAATS", water: "WATERWEG", region: target.name === "Duitsland" ? "LAND" : "PROVINCIE" }[target.type];
+    $("mission-verb").textContent = target.type === "region" ? "Steek de grens over naar" : "Vlieg naar";
+    $("mission-name").textContent = target.name;
+    $("mission-help").textContent = {
+      town: "Vlieg over de juiste rode stip.",
+      water: "Vlieg over het kanaal. Elk punt telt.",
+      region: "Vlieg het juiste gebied binnen."
+    }[target.type];
+    $("mission-time").textContent = "00:00";
+    $("hint").disabled = false;
+    $("hint").innerHTML = "Even spieken <span>−25 pt</span>";
+    hinted = false;
+    missionTime = 0;
+    occupied = new Set(T.towns.filter(town => Math.hypot(town.x - flight.x, town.y - flight.y) < 28).map(town => town.name));
+    previousRegion = T.regionAt(flight, provinces);
+    updateStats();
+  }
+  function start() {
+    queue = T.missions($("mode").value);
+    index = score = errors = hints = missionTime = totalTime = transition = 0;
+    completed = new Set();
+    resetFlight();
+    state = "playing";
+    document.body.classList.remove("modal-flight");
+    setOverview(false);
+    $("setup").hidden = true;
+    $("mission-panel").hidden = false;
+    $("idle-note").hidden = true;
+    $("result-overlay").hidden = true;
+    $("pause-overlay").hidden = true;
+    $("map-status").textContent = "IN DE LUCHT";
+    document.body.dataset.playing = "true";
+    feedback("Rustig opstijgen. Jij kunt dit!");
+    missionUI();
+    canvas.focus({ preventScroll: true });
+    resize();
+  }
+  function setPaused(paused) {
+    if (!["playing", "paused"].includes(state)) return;
+    if (paused) resetPauseText();
+    state = paused ? "paused" : "playing";
+    document.body.classList.toggle("modal-flight", paused);
+    $("pause-overlay").hidden = !paused;
+    $("map-status").textContent = paused ? "VLUCHT GEPAUZEERD" : "IN DE LUCHT";
+    keys.clear();
+    pointer = null;
+    if (paused) $("resume").focus({ preventScroll: true });
+    else canvas.focus({ preventScroll: true });
+  }
+  function hangar() {
+    state = "setup";
+    document.body.classList.remove("modal-flight");
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    keys.clear();
+    pointer = null;
+    $("setup").hidden = false;
+    $("mission-panel").hidden = true;
+    $("idle-note").hidden = false;
+    $("pause-overlay").hidden = true;
+    $("result-overlay").hidden = true;
+    $("flight-toast").classList.remove("visible");
+    $("map-status").textContent = "KLAAR VOOR VERTREK";
+    document.body.dataset.playing = "false";
+    completed.clear();
+    hinted = false;
+    resetFlight();
+    resize();
+    showBest();
+    $("start").focus({ preventScroll: true });
+  }
+  function finish() {
+    state = "finished";
+    document.body.classList.add("modal-flight");
+    keys.clear();
+    pointer = null;
+    const previousBest = getBest();
+    const record = score > previousBest;
+    try { if (record) localStorage.setItem(bestKey(), String(score)); }
+    catch { bestAvailable = false; }
+    $("result-summary").textContent = `Alle ${queue.length} plekken gevonden in ${time(totalTime)}.`;
+    $("result-score").textContent = score.toLocaleString("nl-NL");
+    $("result-detail").textContent = `${errors} ${errors === 1 ? "verkeerde plek" : "verkeerde plekken"} · ${hints} ${hints === 1 ? "hint" : "hints"}`;
+    $("result-best").textContent = !bestAvailable ? "Je browser kan dit record niet bewaren." :
+      record ? "Een nieuw persoonlijk vliegrecord!" : `Je vliegrecord: ${previousBest.toLocaleString("nl-NL")} punten.`;
+    $("result-overlay").hidden = false;
+    $("map-status").textContent = "MISSIE VOLBRACHT";
+    updateStats();
+    showBest();
+    $("again").focus({ preventScroll: true });
+  }
+  function hit() {
+    const target = queue[index], points = T.reward(missionTime);
+    score += points;
+    completed.add(target.name);
+    index++;
+    hinted = false;
+    transition = 1.5;
+    flight.vx = flight.vy = 0;
+    pointer = null;
+    keys.clear();
+    feedback(`Goed zo! ${target.name} gevonden. +${points} punten.`, "success");
+    toast(`${target.name} ✓  +${points}`);
+    $("hint").disabled = true;
+    updateStats();
+  }
+  function wrong(name) {
+    const deducted = Math.min(25, score);
+    score = T.penalize(score, 25);
+    errors++;
+    feedback(`Dat is ${name}. Zoek ${queue[index].name}! −${deducted} punten.`, "error");
+    toast(`Dat is ${name} · probeer verder!`);
+    updateStats();
+  }
+  function update(dt) {
+    if (state !== "playing") return;
+    if (pointer && pointerScreen) pointer = pointerPosition(pointerScreen);
+    if (transition > 0) {
+      transition -= dt;
+      if (transition <= 0) {
+        if (index >= queue.length) finish();
+        else missionUI();
+      }
+      return;
+    }
+    totalTime += dt;
+    missionTime += dt;
+    $("mission-time").textContent = time(missionTime);
+    const previous = T.advanceFlight(flight, {
+      x: Number(keys.has("arrowright") || keys.has("d")) - Number(keys.has("arrowleft") || keys.has("a")),
+      y: Number(keys.has("arrowdown") || keys.has("s")) - Number(keys.has("arrowup") || keys.has("w")),
+      pointer
+    }, dt, aircraft);
+    const target = queue[index];
+    if (T.reached(target, flight, previous, provinces)) { hit(); return; }
+    if (target.type === "town") {
+      for (const town of T.towns) {
+        const distance = Math.hypot(town.x - flight.x, town.y - flight.y);
+        if (distance > 28) occupied.delete(town.name);
+        if (T.segmentDistance(town, previous, flight) <= 16 && !occupied.has(town.name)) {
+          occupied.add(town.name);
+          wrong(town.name);
+        }
+      }
+    } else if (target.type === "region") {
+      const region = T.regionAt(flight, provinces);
+      if (region && region !== "Drenthe" && region !== previousRegion) wrong(region);
+      previousRegion = region;
+    }
+    trailClock += dt;
+    if (trailClock > .08) {
+      trailClock = 0;
+      trail.push({ x: flight.x, y: flight.y });
+      if (trail.length > 65) trail.shift();
+    }
+  }
+  function readColors() {
+    const style = getComputedStyle(document.documentElement);
+    for (const name of ["bg", "bg-elevated", "surface", "border", "border-strong", "text", "text-muted", "accent", "success", "link", "warning"]) {
+      colors[name] = style.getPropertyValue(`--cp-${name}`).trim();
+    }
+  }
+  function provincePath(context, province) {
+    context.beginPath();
+    for (const polygon of province.polygons) {
+      for (const ring of polygon) {
+        ring.forEach((p, i) => i ? context.lineTo(p.x, p.y) : context.moveTo(p.x, p.y));
+        context.closePath();
+      }
+    }
+  }
+  function line(context, points, color, width = 1) {
+    context.beginPath();
+    points.forEach((p, i) => i ? context.lineTo(p.x, p.y) : context.moveTo(p.x, p.y));
+    context.strokeStyle = color;
+    context.lineWidth = width;
+    context.lineJoin = "round";
+    context.lineCap = "round";
+    context.stroke();
+  }
+  function worldTransform(context) {
+    context.setTransform(view.dpr * view.scale, 0, 0, view.dpr * view.scale, view.dpr * view.ox, view.dpr * view.oy);
+  }
+  function buildTerrain() {
+    readColors();
+    const c = terrainCtx;
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    c.fillStyle = colors.bg;
+    c.fillRect(0, 0, terrain.width, terrain.height);
+    c.setTransform(terrain.width / T.WIDTH, 0, 0, terrain.height / T.HEIGHT, 0, 0);
+    const aerial = $("aerial");
+    if (aerial.complete && aerial.naturalWidth) {
+      c.globalAlpha = .76;
+      c.drawImage(aerial, 0, 0, T.WIDTH, T.HEIGHT);
+    }
+    c.fillStyle = colors.success;
+    c.globalAlpha = .035;
+    c.fillRect(0, 0, T.WIDTH, T.HEIGHT);
+    for (const p of provinces) {
+      provincePath(c, p);
+      c.fillStyle = colors.success;
+      c.globalAlpha = p.name === "Drenthe" ? .105 : .035;
+      c.fill("evenodd");
+      c.strokeStyle = colors["text-muted"];
+      c.globalAlpha = .28;
+      c.lineWidth = 1.3;
+      c.setLineDash([5, 5]);
+      c.stroke();
+      c.setLineDash([]);
+    }
+    c.globalAlpha = .07;
+    for (let x = 0; x <= T.WIDTH; x += 100) line(c, [{ x, y: 0 }, { x, y: T.HEIGHT }], colors["text-muted"], .7);
+    for (let y = 0; y <= T.HEIGHT; y += 100) line(c, [{ x: 0, y }, { x: T.WIDTH, y }], colors["text-muted"], .7);
+    c.globalAlpha = .65;
+    line(c, T.canal, colors.surface, 7);
+    line(c, T.canal, colors.link, 3.2);
+    provincePath(c, drenthe);
+    c.strokeStyle = colors.accent;
+    c.lineWidth = 2.2;
+    c.globalAlpha = .40;
+    c.stroke();
+    c.globalAlpha = 1;
+  }
+  function resize() {
+    const rect = canvas.getBoundingClientRect();
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    canvas.width = Math.round(rect.width * dpr);
+    canvas.height = Math.round(rect.height * dpr);
+    view = { dpr, w: rect.width, h: rect.height, ...T.camera(rect.width, rect.height, flight, state !== "setup" && !overview) };
+    document.querySelector(".scale span").style.width = `${T.WIDTH / 85 * 5 * view.scale}px`;
+  }
+  function circle(x, y, radius, fill, stroke, width = 1) {
+    ctx.beginPath(); ctx.arc(x, y, radius, 0, Math.PI * 2);
+    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+    if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width; ctx.stroke(); }
+  }
+  function drawCraft(now) {
+    ctx.save();
+    ctx.translate(flight.x + 7, flight.y + 10);
+    ctx.rotate(flight.heading + Math.PI / 2);
+    ctx.globalAlpha = .13;
+    ctx.fillStyle = colors.text;
+    ctx.beginPath(); ctx.ellipse(0, 0, 11, 20, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+    ctx.save();
+    ctx.translate(flight.x, flight.y);
+    ctx.rotate(flight.heading + Math.PI / 2);
+    ctx.fillStyle = colors.surface;
+    ctx.strokeStyle = colors.text;
+    ctx.lineWidth = 2;
+    ctx.lineJoin = "round";
+    if (aircraft === "jet") {
+      ctx.beginPath();
+      [[0,-24],[4,-4],[23,10],[23,14],[4,8],[3,20],[10,25],[-10,25],[-3,20],[-4,8],[-23,14],[-23,10],[-4,-4]].forEach(([x,y],i) => i ? ctx.lineTo(x,y) : ctx.moveTo(x,y));
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = colors.accent;
+      ctx.fillRect(-2, -11, 4, 14);
+      if (state === "playing" && Math.hypot(flight.vx, flight.vy) > 30) {
+        ctx.strokeStyle = colors.warning; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(0, 24); ctx.lineTo(0, reducedMotion ? 32 : 30 + Math.sin(now / 40) * 4); ctx.stroke();
+      }
+    } else {
+      line(ctx, [{ x: 0, y: 8 }, { x: 0, y: 32 }], colors.text, 4);
+      line(ctx, [{ x: -7, y: 28 }, { x: 7, y: 28 }], colors.text, 2);
+      line(ctx, [{ x: -12, y: -7 }, { x: -12, y: 15 }], colors.text, 2);
+      line(ctx, [{ x: 12, y: -7 }, { x: 12, y: 15 }], colors.text, 2);
+      ctx.beginPath(); ctx.ellipse(0, -1, 8, 15, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = colors.accent; ctx.beginPath(); ctx.ellipse(0, -7, 5, 6, 0, Math.PI, Math.PI * 2); ctx.fill();
+      ctx.save();
+      if (state === "playing" && !reducedMotion) ctx.rotate(now / 48);
+      line(ctx, [{ x: -28, y: 0 }, { x: 28, y: 0 }], colors.text, 2.7);
+      line(ctx, [{ x: 0, y: -25 }, { x: 0, y: 25 }], colors.text, 1.5);
+      ctx.restore();
+      circle(0, 0, 3, colors.accent);
+    }
+    ctx.restore();
+  }
+  function draw(now) {
+    Object.assign(view, T.camera(view.w, view.h, flight, state !== "setup" && !overview));
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = colors.bg;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    worldTransform(ctx);
+    ctx.drawImage(terrain, 0, 0, T.WIDTH, T.HEIGHT);
+    if (trail.length > 1 && state !== "setup") {
+      ctx.globalAlpha = .25;
+      ctx.setLineDash([2, 6]);
+      line(ctx, trail, colors.accent, 2);
+      ctx.setLineDash([]);
+      ctx.globalAlpha = 1;
+    }
+    const target = queue[index];
+    if (hinted && target && state !== "setup") {
+      const pulse = reducedMotion ? 1 : .8 + Math.sin(now / 200) * .2;
+      ctx.globalAlpha = .12 * pulse;
+      if (target.type === "region") {
+        const p = provinces.find(p => p.name === target.name);
+        if (p) { provincePath(ctx, p); ctx.fillStyle = colors.accent; ctx.fill("evenodd"); }
+      }
+      if (target.type === "water") line(ctx, T.canal, colors.accent, 22);
+      circle(target.x, target.y, 30, colors.accent);
+      ctx.globalAlpha = .7;
+      circle(target.x, target.y, 36 + pulse * 8, null, colors.accent, 2);
+      ctx.globalAlpha = 1;
+      ctx.font = '600 14px "Segoe UI", sans-serif';
+      ctx.textAlign = "center";
+      const width = ctx.measureText(target.name).width + 20;
+      ctx.fillStyle = colors.surface;
+      ctx.fillRect(target.x - width / 2, target.y - 64, width, 25);
+      ctx.fillStyle = colors.accent;
+      ctx.fillText(target.name, target.x, target.y - 47);
+    }
+    for (const town of T.towns) {
+      const near = state !== "setup" && Math.hypot(town.x - flight.x, town.y - flight.y) < 60;
+      const color = completed.has(town.name) ? colors.success : colors.accent;
+      ctx.globalAlpha = near ? .15 : .06;
+      circle(town.x, town.y, near ? 22 : 14, color);
+      ctx.globalAlpha = 1;
+      circle(town.x, town.y, near ? 8 : 6, color, colors.surface, 2.5);
+    }
+    if (pointer && state === "playing") {
+      ctx.globalAlpha = .55;
+      circle(pointer.x, pointer.y, 10, null, colors.accent, 1.5);
+      line(ctx, [{ x: pointer.x - 15, y: pointer.y }, { x: pointer.x + 15, y: pointer.y }], colors.accent);
+      line(ctx, [{ x: pointer.x, y: pointer.y - 15 }, { x: pointer.x, y: pointer.y + 15 }], colors.accent);
+      ctx.globalAlpha = 1;
+    }
+    drawCraft(state === "paused" ? 0 : now);
+  }
+  function frame(now) {
+    const dt = lastFrame ? Math.min((now - lastFrame) / 1000, .05) : 0;
+    lastFrame = now;
+    update(dt);
+    draw(now);
+    if (now > toastUntil) $("flight-toast").classList.remove("visible");
+    requestAnimationFrame(frame);
+  }
+  function pointerPosition(event) {
+    const rect = canvas.getBoundingClientRect();
+    return {
+      x: Math.max(18, Math.min(T.WIDTH - 18, (event.clientX - rect.left - view.ox) / view.scale)),
+      y: Math.max(18, Math.min(T.HEIGHT - 18, (event.clientY - rect.top - view.oy) / view.scale))
+    };
+  }
+  const flightKeys = new Set(["arrowup", "arrowdown", "arrowleft", "arrowright", "w", "a", "s", "d"]);
+  document.addEventListener("keydown", event => {
+    if (event.ctrlKey || event.metaKey || event.altKey || $("about").open) return;
+    const key = event.key.toLowerCase();
+    const interactive = event.target.closest("button, select, input, a");
+    if ((key === "p" || key === "escape" || (key === " " && !interactive)) && ["playing", "paused"].includes(state)) {
+      event.preventDefault();
+      if (!event.repeat) setPaused(state === "playing");
+    } else if (flightKeys.has(key) && state === "playing" && !interactive) {
+      event.preventDefault();
+      keys.add(key);
+      pointer = null;
+    }
+  });
+  document.addEventListener("keyup", event => keys.delete(event.key.toLowerCase()));
+  canvas.addEventListener("pointerdown", event => {
+    if (state !== "playing" || event.button > 0) return;
+    canvas.focus({ preventScroll: true });
+    canvas.setPointerCapture(event.pointerId);
+    pointerScreen = event;
+    pointer = pointerPosition(event);
+    keys.clear();
+    event.preventDefault();
+  });
+  canvas.addEventListener("pointermove", event => { if (pointer && state === "playing") pointerScreen = event; });
+  for (const event of ["pointerup", "pointercancel", "lostpointercapture"]) canvas.addEventListener(event, () => { pointer = null; });
+  window.addEventListener("blur", () => { if (state === "playing") setPaused(true); });
+  document.addEventListener("visibilitychange", () => { if (document.hidden && state === "playing") setPaused(true); });
+  document.querySelectorAll("[data-aircraft]").forEach(button => button.addEventListener("click", () => {
+    aircraft = button.dataset.aircraft;
+    aircraftUI();
+  }));
+  $("mode").addEventListener("change", () => {
+    $("mode-description").textContent = $("mode").value === "towns"
+      ? "Van Roden tot Schoonebeek. Vind alle rode stippen."
+      : "12 plaatsen, de Drentsche Hoofdvaart, 3 buurprovincies en Duitsland.";
+    showBest();
+  });
+  $("start").addEventListener("click", start);
+  $("again").addEventListener("click", start);
+  $("result-settings").addEventListener("click", hangar);
+  $("pause").addEventListener("click", () => setPaused(true));
+  $("resume").addEventListener("click", () => setPaused(false));
+  $("quit").addEventListener("click", () => {
+    if (state === "playing") setPaused(true);
+    $("pause-overlay").querySelector("h2").textContent = "Terug naar de hangar?";
+    $("pause-overlay").querySelector("p").textContent = "Je huidige vlucht wordt niet bewaard.";
+    $("leave-flight").hidden = false;
+  });
+  const leave = document.createElement("button");
+  leave.id = "leave-flight";
+  leave.className = "text-button";
+  leave.textContent = "Ja, stop deze vlucht";
+  leave.hidden = true;
+  leave.addEventListener("click", hangar);
+  $("resume").after(leave);
+  function resetPauseText() {
+    $("pause-overlay").querySelector("h2").textContent = "Vlucht gepauzeerd";
+    $("pause-overlay").querySelector("p").textContent = "De tijd staat stil. Klaar om verder te vliegen?";
+    leave.hidden = true;
+  }
+  $("resume").addEventListener("click", resetPauseText);
+  $("start").addEventListener("click", resetPauseText);
+  $("hint").addEventListener("click", () => {
+    if (state !== "playing" || transition > 0 || hinted) return;
+    hints++;
+    hinted = true;
+    setOverview(true);
+    const deducted = Math.min(score, 25);
+    score = T.penalize(score, 25);
+    $("hint").disabled = true;
+    $("hint").innerHTML = "Plek gemarkeerd <span>✓</span>";
+    feedback(`Kijk naar de oplichtende plek op de kaart. −${deducted} punten.`);
+    updateStats();
+    canvas.focus({ preventScroll: true });
+  });
+  function setOverview(on) {
+    overview = on;
+    $("overview").textContent = on ? "Terug naar toestel" : "Overzicht";
+    $("overview").setAttribute("aria-pressed", String(on));
+    pointer = null;
+    resize();
+  }
+  $("overview").onclick = () => { setOverview(!overview); canvas.focus(); };
+  $("fullscreen").hidden = !document.fullscreenEnabled;
+  $("fullscreen").onclick = async () => {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else await document.documentElement.requestFullscreen();
+    } catch { toast("Je vliegt al in het hele venster."); }
+    canvas.focus();
+  };
+  document.addEventListener("fullscreenchange", () => {
+    $("fullscreen").textContent = document.fullscreenElement ? "Venster" : "Volledig scherm";
+  });
+  $("theme").addEventListener("click", () => {
+    document.documentElement.dataset.theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+    buildTerrain();
+  });
+  $("about-button").addEventListener("click", () => {
+    if (state === "playing") setPaused(true);
+    $("about").showModal();
+  });
+  document.querySelector(".brand").addEventListener("click", event => {
+    event.preventDefault();
+    if (state === "playing" || state === "paused") $("quit").click();
+    else hangar();
+  });
+  new ResizeObserver(resize).observe($("map-wrap"));
+  resetFlight();
+  aircraftUI();
+  $("aerial").addEventListener("load", buildTerrain);
+  buildTerrain();
+  resize();
+  requestAnimationFrame(frame);
+})();
