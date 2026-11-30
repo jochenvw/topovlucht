@@ -102,10 +102,22 @@ with sync_playwright() as p:
     assert page.locator("html").get_attribute("data-theme") == "dark"
     screenshot(page, "desktop-dark")
     page.locator("#theme").click()
+    def map_sample():
+        return page.locator("#map").evaluate("""c => Array.from(
+          c.getContext('2d').getImageData(c.width/2, c.height/2, 8, 8).data)""")
+    aerial_sample = map_sample()
+    page.locator("#road-style").click()
+    page.clock.run_for(100)
+    assert page.locator("#road-credit").is_visible() and map_sample() != aerial_sample
     instrument(page)
     page.locator("#start").click()
     page.clock.run_for(500)
     before = page.evaluate("window.__flight")
+    mission = page.locator("#mission-name").inner_text()
+    assert page.locator("#road-style").get_attribute("aria-pressed") == "true"
+    page.locator("#road-style").click()
+    assert not page.locator("#road-credit").is_visible()
+    assert page.locator("#mission-name").inner_text() == mission
     assert page.locator("#map").bounding_box() == {"x": 0, "y": 0, "width": 1440, "height": 1100}
     fixed_landmark = world_position(page, before)
     assert page.locator("#aerial").evaluate("img => img.complete && img.naturalWidth === 2400")

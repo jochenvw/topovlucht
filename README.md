@@ -9,6 +9,7 @@ Een Nederlandstalig topografiespel: vlieg met een helikopter of straaljager over
 ## Spelen
 
 - Stuur met de pijltjestoetsen of WASD. Boven is noord.
+- Met **Wegenkaart** wissel je vóór of tijdens de vlucht tussen de luchtfoto en een kaart met wegen, water, bos en bebouwing. Beide kaarten werken offline en tonen geen plaatsnamen.
 - Tijdens de vlucht vult de kaart het venster en scrollt het landschap onder je toestel. **Overzicht** toont de hele provincie; **Terug naar toestel** volgt je weer. **Volledig scherm** verbergt ook de browserrand waar de browser dit ondersteunt.
 - Houd de muisknop of je vinger op de kaart om naar die plek te vliegen. Loslaten remt af.
 - Vlieg over een stip om een plaats te bezoeken. Een verkeerde plaats kost 25 punten; je score wordt nooit negatief.
@@ -28,6 +29,8 @@ Alleen Drenthe is speelbaar. De overige provincies in de keuzelijst zijn explici
 De provinciegrenzen zijn echte, vereenvoudigde geografische contouren. De plaatsen gebruiken lengte- en breedtegraden. De ondergrond toont echte akkers, wegen, meren, bossen en bebouwing. Alleen de oefenlijn voor het kanaal is schematisch.
 
 Bron luchtfoto: Samenwerkingsverband Beeldmateriaal, 2025, via de [PDOK WMS](https://service.pdok.nl/hwh/luchtfotorgb/wms/v1_0?SERVICE=WMS&REQUEST=GetCapabilities), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Laag `2025_ortho25`, EPSG:4326, uitsnede 5.98–7.24° O en 52.57–53.25° N; verkleind naar 2400 × 2160 pixels, gecomprimeerd als WebP en gemengd met kaartkleuren. De foto is in `speel.html` ingebouwd.
+
+Bron wegenkaart: [OpenFreeMap](https://openfreemap.org/), © [OpenMapTiles](https://openmaptiles.org/), gegevens © [OpenStreetMap-bijdragers (ODbL)](https://www.openstreetmap.org/copyright). `scripts\import-roads.py` tekent de naamloze kaart uit openbare vectortegels op zoomniveau 10. De ingebouwde WebP is op dezelfde uitsnede geprojecteerd als de luchtfoto; er worden tijdens het spelen geen tegels opgehaald.
 
 Bron provinciegeometrie: [DataLab Emmen, nederland_provincies.geojson](https://github.com/DataLabEmmen/public-files/blob/main/nederland_provincies.geojson). Deze bron wordt ook in het spel vermeld. Er worden geen externe kaarttegels, lettertypen of afbeeldingen geladen.
 

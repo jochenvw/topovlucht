@@ -189,7 +189,12 @@ dialog a { color: var(--cp-link); }
   footer { font-size: 9px; gap: 16px; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
-.cockpit-tools { display: none; }
+.cockpit-tools { position: absolute; top: 12px; left: 12px; display: flex; gap: 6px; }
+body:not([data-playing="true"]) .cockpit-tools button:not(#road-style) { display: none; }
+#road-credit { position: absolute; top: calc(max(12px,env(safe-area-inset-top)) + 40px); left: 12px; padding: 2px 6px; border-radius: 4px; background: var(--cp-panel-strong); font-size: 10px; }
+#road-credit a { color: var(--cp-text-muted); }
+body[data-playing="true"] #road-credit:not([hidden]) ~ .scale { top: 84px; }
+@media (max-width: 430px) { .cockpit-tools button { padding-inline: 6px !important; font-size: 12px !important; } }
 body[data-playing="true"] { overflow: hidden; }
 body[data-playing="true"] :is(.topbar,.page-heading,footer,.instructions,.personal-best,.map-top,.map-bottom,.map-coordinates) { display: none; }
 body[data-playing="true"] .map-panel { position: fixed; inset: 0; border: 0; border-radius: 0; }

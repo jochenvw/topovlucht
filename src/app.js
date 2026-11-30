@@ -13,6 +13,7 @@
   let transition = 0, occupied = new Set(), previousRegion = "Drenthe", trail = [], trailClock = 0;
   let completed = new Set(), bestAvailable = true;
   let overview = false, pointerScreen = null;
+  let roadStyle = false;
   terrain.width = 2400;
   terrain.height = 2160;
   const time = seconds => `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`;
@@ -248,10 +249,10 @@
     c.fillStyle = colors.bg;
     c.fillRect(0, 0, terrain.width, terrain.height);
     c.setTransform(terrain.width / T.WIDTH, 0, 0, terrain.height / T.HEIGHT, 0, 0);
-    const aerial = $("aerial");
-    if (aerial.complete && aerial.naturalWidth) {
-      c.globalAlpha = .76;
-      c.drawImage(aerial, 0, 0, T.WIDTH, T.HEIGHT);
+    const basemap = $(roadStyle ? "roads" : "aerial");
+    if (basemap.complete && basemap.naturalWidth) {
+      c.globalAlpha = roadStyle ? 1 : .76;
+      c.drawImage(basemap, 0, 0, T.WIDTH, T.HEIGHT);
     }
     c.fillStyle = colors.success;
     c.globalAlpha = .035;
@@ -277,8 +278,10 @@
     provincePath(c, drenthe);
     c.strokeStyle = colors.accent;
     c.lineWidth = 2.2;
-    c.globalAlpha = .40;
+    c.globalAlpha = roadStyle ? .85 : .40;
+    if (roadStyle) c.setLineDash([3, 3]);
     c.stroke();
+    c.setLineDash([]);
     c.globalAlpha = 1;
   }
   function resize() {
@@ -487,6 +490,13 @@
     resize();
   }
   $("overview").onclick = () => { setOverview(!overview); canvas.focus(); };
+  $("road-style").onclick = () => {
+    roadStyle = !roadStyle;
+    $("road-style").setAttribute("aria-pressed", String(roadStyle));
+    $("road-credit").hidden = !roadStyle;
+    buildTerrain();
+    if (state === "playing") canvas.focus({ preventScroll: true });
+  };
   $("fullscreen").hidden = !document.fullscreenEnabled;
   $("fullscreen").onclick = async () => {
     try {
@@ -515,6 +525,7 @@
   resetFlight();
   aircraftUI();
   $("aerial").addEventListener("load", buildTerrain);
+  $("roads").addEventListener("load", buildTerrain);
   buildTerrain();
   resize();
   requestAnimationFrame(frame);
