@@ -97,6 +97,10 @@
   function updateStats() {
     $("score").textContent = score.toLocaleString("nl-NL");
     $("found").textContent = `${index} / ${queue.length}`;
+    if ($("route-dots").childElementCount !== queue.length) {
+      $("route-dots").replaceChildren(...queue.map(() => document.createElement("i")));
+    }
+    Array.from($("route-dots").children).forEach((dot, i) => dot.classList.toggle("visited", i < index));
     $("progress").style.width = `${index / queue.length * 100}%`;
   }
   function missionUI() {

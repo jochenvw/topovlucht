@@ -16,12 +16,23 @@
   <style>/* INLINE_STYLES */</style>
 </head>
 <body>
+  <svg class="symbol-library" aria-hidden="true" focusable="false"><defs>
+    <symbol id="flight-trail" viewBox="0 0 146 56">
+      <circle cx="11" cy="36" r="9" fill="var(--cp-link)"/>
+      <circle cx="32" cy="44" r="6.5" fill="var(--cp-success)"/>
+      <circle cx="51" cy="45" r="5" fill="var(--cp-warning)"/>
+      <circle cx="68" cy="40" r="4" fill="var(--cp-accent)"/>
+      <circle cx="81" cy="32" r="3" fill="var(--cp-link)"/>
+      <path d="M92 25 139 4 120 46 111 29Z" fill="var(--cp-surface)" stroke="var(--cp-text)" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="m111 29 28-25-22 30" fill="var(--cp-accent-soft)" stroke="var(--cp-text)" stroke-width="2" stroke-linejoin="round"/>
+    </symbol>
+  </defs></svg>
   <header class="topbar">
-    <a class="brand" href="#" aria-label="Topovlucht startscherm"><span class="brand-icon" aria-hidden="true">✣</span> topo<span>vlucht</span><small>VLIEG. ONTDEK. ONTHOUD.</small></a>
+    <a class="brand" href="#" aria-label="Topovlucht startscherm"><svg class="brand-mark" viewBox="0 0 146 56" aria-hidden="true"><use href="#flight-trail"/></svg>Topo<span>vlucht</span><small>VLIEG. ONTDEK. ONTHOUD.</small></a>
     <div class="top-actions"><span class="offline"><i></i> Helemaal offline</span><button id="theme" class="icon-button" aria-label="Wissel lichte en donkere weergave" title="Licht / donker">◐</button></div>
   </header>
   <main>
-    <div class="page-heading"><div><p class="eyebrow">JOUW VOLGENDE AVONTUUR</p><h1>Drenthe vanuit de lucht.</h1><p>Geen plaatsnamen. Wel een kompas. Weet jij de weg?</p></div><div class="flight-tag"><span>NL · 03</span>TRAININGSGEBIED DRENTHE</div></div>
+    <div class="page-heading"><div><p class="eyebrow">JOUW VOLGENDE AVONTUUR</p><h1>Drenthe vanuit de lucht.</h1><p>Elke stip is een bestemming. Naar welke vlieg jij?</p></div><div class="flight-tag"><svg viewBox="0 0 146 56" aria-hidden="true"><use href="#flight-trail"/></svg>VLIEGGEBIED · DRENTHE</div></div>
     <div class="game-layout">
       <section class="map-panel" aria-label="Vliegkaart van Drenthe">
         <div class="map-top"><span><i class="live-dot"></i> <span id="map-status">KLAAR VOOR VERTREK</span></span><span id="aircraft-label">H01 · HELIKOPTER</span></div>
@@ -60,7 +71,7 @@
           <p class="eyebrow">02 / JOUW MISSIE</p><div class="mission-progress"><span id="mission-count">OPDRACHT 1 / 12</span><span id="mission-type">PLAATS</span></div>
           <p id="mission-verb" class="mission-verb">Vlieg naar</p><h2 id="mission-name">Assen</h2><p id="mission-help" class="muted">Vlieg over de juiste rode stip.</p>
           <div class="mission-timer" aria-label="Resterende vliegtijd"><span>TIJD OVER</span><strong id="mission-time" role="timer">00:45</strong></div>
-          <div class="stats"><div><span>PUNTEN</span><strong id="score">0</strong></div><div><span>GEVONDEN</span><strong id="found">0 / 12</strong></div></div>
+          <div class="stats"><div><span>PUNTEN</span><strong id="score">0</strong></div><div><span>GEVONDEN</span><strong id="found">0 / 12</strong><div id="route-dots" aria-hidden="true"></div></div></div>
           <div class="progress-track"><div id="progress"></div></div>
           <div id="feedback" class="feedback" role="status" aria-live="polite">Rustig opstijgen. Jij kunt dit!</div>
           <button id="hint" class="secondary">Even spieken <span>−25 pt</span></button>

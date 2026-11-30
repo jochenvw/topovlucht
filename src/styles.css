@@ -62,7 +62,8 @@ button:focus-visible, a:focus-visible, select:focus-visible, canvas:focus-visibl
 .topbar { height: 88px; border-bottom: 1px solid var(--cp-border); display: flex; align-items: center; justify-content: space-between; padding: 0 5%; background: var(--cp-bg-elevated); }
 .brand { display: flex; align-items: center; text-decoration: none; font-size: 27px; font-weight: 800; letter-spacing: -1.5px; color: var(--cp-text); }
 .brand > span:not(.brand-icon) { color: var(--cp-accent); }
-.brand-icon { display: inline-grid; place-items: center; width: 40px; height: 40px; margin-right: 12px; background: var(--cp-accent); color: var(--cp-accent-fg); border-radius: 10px; font-size: 31px; font-weight: 400; }
+.symbol-library { position: absolute; width: 0; height: 0; overflow: hidden; pointer-events: none; }
+.brand-mark { width: 76px; height: 36px; margin-right: 8px; }
 .brand small { font-size: 9px; font-weight: 600; letter-spacing: 1.5px; margin-left: 28px; color: var(--cp-text-muted); }
 .top-actions { display: flex; align-items: center; gap: 24px; }
 .offline { display: flex; align-items: center; gap: 8px; color: var(--cp-text-muted); font-size: 12px; }
@@ -74,7 +75,7 @@ main { max-width: 1500px; margin: auto; padding: 36px 5% 0; }
 h1 { margin: 0 0 6px; font-size: clamp(26px, 3vw, 40px); line-height: 1.2; letter-spacing: -1.3px; font-weight: 750; }
 .page-heading p:not(.eyebrow) { margin: 0; color: var(--cp-text-muted); font-size: 14px; }
 .flight-tag { display: flex; flex-direction: column; font: 9px/2.2 Consolas, "Courier New", Courier, monospace; color: var(--cp-text-soft); letter-spacing: 1.5px; text-align: right; }
-.flight-tag span { font-size: 25px; line-height: 1.4; letter-spacing: 4px; color: var(--cp-text-muted); }
+.flight-tag svg { width: 144px; height: 55px; align-self: flex-end; }
 .game-layout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 24px; align-items: start; }
 .map-panel { border: 1px solid var(--cp-border); border-radius: 16px; overflow: hidden; background: var(--cp-bg-elevated); }
 .map-top, .map-bottom { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; font: 10px/1.5 Consolas, "Courier New", Courier, monospace; letter-spacing: .8px; }
@@ -242,6 +243,19 @@ body[data-playing="true"] .mission-timer strong { background: var(--cp-accent-so
 .personal-best { border-radius: 16px; background: var(--cp-surface); padding: 20px; border: 1px solid var(--cp-border); }
 .personal-best p, .results h3 { margin: 8px 0; }
 .results { max-height: 100%; overflow-y: auto; }
+.page-heading { background: var(--cp-surface); border: 1px solid var(--cp-border); padding: clamp(16px, 3vw, 36px); border-radius: 16px; }
+:is(.setup,.personal-best,.results) h2 { letter-spacing: -.035em; }
+.instruction-number { border: 0; background: var(--cp-link); color: var(--cp-surface); font-weight: 750; }
+.instruction-row:nth-of-type(2) .instruction-number { background: var(--cp-warning); color: var(--cp-text); }
+.instruction-row:nth-of-type(3) .instruction-number { background: var(--cp-accent); color: var(--cp-accent-fg); }
+.aircraft { position: relative; }
+.aircraft.selected::after { content: "✓"; position: absolute; top: 6px; right: 6px; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--cp-accent); color: var(--cp-accent-fg); font-weight: 750; }
+#route-dots { display: grid; grid-template-columns: repeat(9, 5px); gap: 2px; margin-top: 3px; }
+#route-dots i { height: 5px; border-radius: 50%; border: 1px solid var(--cp-border-strong); }
+#route-dots .visited { border: 0; background: var(--cp-link); }
+#route-dots .visited:nth-child(4n+2) { background: var(--cp-success); }
+#route-dots .visited:nth-child(4n+3) { background: var(--cp-warning); }
+#route-dots .visited:nth-child(4n) { background: var(--cp-accent); }
 @media (max-width: 760px) {
   body[data-playing="true"] .mission-panel { width: calc(100% - 16px); gap: 4px 8px; }
   body[data-playing="true"] #mission-name { font-size: 18px; }
