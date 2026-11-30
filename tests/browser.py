@@ -1,4 +1,4 @@
-"""End-to-end tests against the actual offline artifact, using installed Edge."""
+"""End-to-end tests against the offline artifact, using installed Microsoft Edge."""
 import json
 import math
 import sys
@@ -7,220 +7,276 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
-SCREENSHOTS = Path(sys.argv[1]) if len(sys.argv) > 1 else None
-if SCREENSHOTS:
-    SCREENSHOTS.mkdir(parents=True, exist_ok=True)
+SHOTS = Path(sys.argv[1]) if len(sys.argv) > 1 else None
+WORLD = "Topo.world(Topo.provinces.drenthe, OUTLINES)"
+RED = lambda rgba: rgba[0] > 150 and rgba[1] < 90 and rgba[2] < 100
 
 
 def screenshot(page, name):
-    if SCREENSHOTS:
-        page.screenshot(path=str(SCREENSHOTS / f"{name}.png"), full_page=True)
+    if SHOTS:
+        SHOTS.mkdir(parents=True, exist_ok=True)
+        page.screenshot(path=str(SHOTS / f"{name}.png"), full_page=True)
 
 
-def world_position(page, point):
+def world(page, expression):
+    return page.evaluate(f"() => {{ const w = {WORLD}; return {expression}; }}")
+
+
+def target(page, name):
+    return page.evaluate(f"name => [...{WORLD}.towns, {WORLD}.water, ...{WORLD}.regions].find(t => t.name === name)", name)
+
+
+def screen(page, point):
+    """Page coordinates of a world point, clamped to the visible map."""
     rect = page.locator("#map").bounding_box()
     a, e, f = page.evaluate("""() => {
-      const c = document.querySelector('#map'), m = c.getContext('2d').getTransform();
-      const ratio = c.width / c.clientWidth;
-      return [m.a/ratio, m.e/ratio, m.f/ratio];
+      const c = document.querySelector('#map'), m = c.getContext('2d').getTransform(), r = c.width / c.clientWidth;
+      return [m.a / r, m.e / r, m.f / r];
     }""")
-    return (
-        rect["x"] + max(6, min(rect["width"] - 6, e + point["x"] * a)),
-        rect["y"] + max(6, min(rect["height"] - 6, f + point["y"] * a)),
-    )
+    return (rect["x"] + max(6, min(rect["width"] - 6, e + point["x"] * a)),
+            rect["y"] + max(6, min(rect["height"] - 6, f + point["y"] * a)))
+
+
+def pixel(page, point):
+    return page.evaluate("""p => {
+      const x = document.querySelector('#map').getContext('2d'), m = x.getTransform();
+      return Array.from(x.getImageData(Math.round(m.a * p.x + m.e), Math.round(m.d * p.y + m.f), 1, 1).data);
+    }""", point)
 
 
 def instrument(page):
     page.evaluate("""() => {
       const advance = Topo.advanceFlight;
-      Topo.advanceFlight = (flight, ...args) => {
-        const previous = advance(flight, ...args);
-        window.__flight = {...flight};
-        return previous;
-      };
+      Topo.advanceFlight = (flight, ...rest) => { const p = advance(flight, ...rest); window.__flight = { ...flight }; return p; };
     }""")
 
 
-def fly_to(page, point, until_found=None):
+def found(page):
+    return int(page.locator("#found").inner_text().split(" / ")[0])
+
+
+def score(page):
+    return int(page.locator("#score").inner_text().replace(".", ""))
+
+
+def fly_to(page, point, until_found=None, steps=150):
     page.locator("#map").scroll_into_view_if_needed()
     rect = page.locator("#map").bounding_box()
-    page.mouse.move(rect["width"] / 2, rect["height"] / 2)
+    page.mouse.move(rect["x"] + rect["width"] / 2, rect["y"] + rect["height"] / 2)
     page.mouse.down()
-    for _ in range(150):
-        page.mouse.move(*world_position(page, point))
+    for _ in range(steps):
+        page.mouse.move(*screen(page, point))
         page.clock.run_for(200)
-        if until_found is not None:
-            found = int(page.locator("#found").inner_text().split(" / ")[0])
-            if found >= until_found:
-                page.mouse.up()
-                return
-        else:
-            flight = page.evaluate("window.__flight")
-            if flight and math.hypot(flight["x"] - point["x"], flight["y"] - point["y"]) < 13:
-                page.mouse.up()
-                return
+        flight = page.evaluate("window.__flight")
+        done = found(page) >= until_found if until_found is not None else \
+            flight and math.hypot(flight["x"] - point["x"], flight["y"] - point["y"]) < 13
+        if done or page.locator("#result-overlay").is_visible():
+            page.mouse.up()
+            return
     page.mouse.up()
     screenshot(page, "failed-flight")
-    details = page.evaluate("""() => ({
-      flight: window.__flight, status: document.querySelector('#map-status').textContent,
-      found: document.querySelector('#found').textContent,
-      mission: document.querySelector('#mission-name').textContent,
-      feedback: document.querySelector('#feedback').textContent
-    })""")
-    raise AssertionError(f"Aircraft did not reach {point}: {details}")
+    raise AssertionError(f"Did not reach {point}: {page.evaluate('window.__flight')} {page.locator('#feedback').inner_text()}")
 
 
-def fly_current_mission(page, number):
-    name = page.locator("#mission-name").inner_text()
-    target = page.evaluate(
-        "name => [...Topo.towns, Topo.water, ...Topo.regions].find(t => t.name === name)",
-        name,
-    )
-    fly_to(page, target, number)
+def fly_mission(page, number):
+    fly_to(page, target(page, page.locator("#mission-name").inner_text()), number)
     page.clock.run_for(1700)
+
+
+def board(page, set_id):
+    return page.evaluate(f"() => JSON.parse(localStorage.getItem('topovlucht:podium:drenthe:{set_id}:v2'))")
+
+
+def to_hangar(page, aircraft="helicopter", mode="towns", challenges=(), pilot="Piloot"):
+    if not page.locator("#setup").is_visible():
+        page.locator("#result-settings").click()
+    page.locator(f'[data-aircraft="{aircraft}"]').click()
+    page.locator("#mode").select_option(mode)
+    for c in ("radar", "fuel", "drone"):
+        page.locator(f"#challenge-{c}").set_checked(c in challenges)
+    page.locator("#pilot").fill(pilot)
 
 
 with sync_playwright() as p:
     browser = p.chromium.launch(channel="msedge", headless=True)
     page = browser.new_page(viewport={"width": 1440, "height": 1100}, device_scale_factor=1)
-    errors = []
-    network = []
-    def page_error(error):
-        errors.append(str(error))
-        print(f"BROWSER ERROR: {error}", flush=True)
-    page.on("pageerror", page_error)
-    page.on("request", lambda request: network.append(request.url) if request.url.startswith("http") else None)
+    errors, network = [], []
+    page.on("pageerror", lambda error: (errors.append(str(error)), print(f"BROWSER ERROR: {error}", flush=True)))
+    page.on("request", lambda r: network.append(r.url) if r.url.startswith("http") else None)
     page.clock.install()
     page.add_init_script("Math.random = () => 0.5")
     page.goto((ROOT / "speel.html").as_uri() + "?scoutTheme=light")
     page.clock.run_for(200)
-    assert page.title().startswith("Topovlucht")
-    assert page.locator("#setup").is_visible()
+
+    # —— Hangar ——
+    assert page.title().startswith("Topovlucht") and page.locator("#setup").is_visible()
+    assert page.locator("#province-title").inner_text() == "Drenthe"
+    assert page.locator("#province option:not([disabled])").all_inner_texts() == ["Drenthe"]
+    assert page.locator("#province option[disabled]").count() == 11
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     screenshot(page, "desktop-hangar")
     page.locator("#theme").click()
     assert page.locator("html").get_attribute("data-theme") == "dark"
     screenshot(page, "desktop-dark")
     page.locator("#theme").click()
-    def map_sample():
-        return page.locator("#map").evaluate("""c => Array.from(
-          c.getContext('2d').getImageData(c.width/2, c.height/2, 8, 8).data)""")
-    aerial_sample = map_sample()
+
+    meppel = target(page, "Meppel")
+    assert RED(pixel(page, meppel)), "Dots are visible without radar"
+    page.locator("#challenge-radar").check()
+    page.clock.run_for(100)
+    assert page.locator("#bonus-preview").inner_text() == "×1,5"
+    assert not RED(pixel(page, meppel)), "Radar hides distant dots"
+    page.locator("#challenge-fuel").check()
+    page.locator("#challenge-drone").check()
+    assert page.locator("#bonus-preview").inner_text() == "×3"
+    screenshot(page, "desktop-challenges")
+    for c in ("radar", "fuel", "drone"):
+        page.locator(f"#challenge-{c}").uncheck()
+    assert page.locator("#bonus-preview").inner_text() == "×1"
+    pump = world(page, "w.pumps[0]")
+    bare = pixel(page, pump)
+    page.locator("#challenge-drone").check()
+    page.clock.run_for(100)
+    assert pixel(page, pump) != bare, "Pumps are the drone's safe zones, so they show with the drone alone"
+    page.locator("#challenge-drone").uncheck()
+
+    sample = lambda: page.locator("#map").evaluate("c => Array.from(c.getContext('2d').getImageData(c.width/2, c.height/2, 8, 8).data)")
+    aerial = sample()
     page.locator("#road-style").click()
     page.clock.run_for(100)
-    assert page.locator("#road-credit").is_visible() and map_sample() != aerial_sample
+    assert page.locator("#road-credit").is_visible() and sample() != aerial
+    print("PASS hangar: province list, theme, radar preview, multiplier preview, road map")
+
+    # —— Classic helicopter flight ——
     instrument(page)
     page.locator("#pilot").fill("Bliksemvos")
     page.locator("#start").click()
     page.clock.run_for(500)
     before = page.evaluate("window.__flight")
-    mission = page.locator("#mission-name").inner_text()
-    assert page.locator("#road-style").get_attribute("aria-pressed") == "true"
-    page.locator("#road-style").click()
-    assert not page.locator("#road-credit").is_visible()
-    assert page.locator("#mission-name").inner_text() == mission
     assert page.locator("#map").bounding_box() == {"x": 0, "y": 0, "width": 1440, "height": 1100}
-    fixed_landmark = world_position(page, before)
-    assert page.locator("#aerial").evaluate("img => img.complete && img.naturalWidth === 2400")
+    assert page.locator("#multiplier").is_hidden() and page.locator("#fuel-gauge").is_hidden()
+    mission = page.locator("#mission-name").inner_text()
+    page.locator("#road-style").click()
+    assert not page.locator("#road-credit").is_visible() and page.locator("#mission-name").inner_text() == mission
+    landmark = screen(page, before)
     page.keyboard.down("ArrowRight")
     page.clock.run_for(1000)
     page.keyboard.up("ArrowRight")
     after = page.evaluate("window.__flight")
     assert after["x"] > before["x"] + 50, (before, after)
-    assert world_position(page, before)[0] < fixed_landmark[0] - 50, "Terrain should scroll"
+    assert screen(page, before)[0] < landmark[0] - 50, "Terrain scrolls under the aircraft"
     page.keyboard.press("p")
-    timer = page.locator("#mission-time").inner_text()
-    position = page.evaluate("window.__flight")
+    timer, position = page.locator("#mission-time").inner_text(), page.evaluate("window.__flight")
     page.clock.run_for(4000)
-    assert page.locator("#pause-overlay").is_visible()
-    assert page.locator("#mission-time").inner_text() == timer
+    assert page.locator("#pause-overlay").is_visible() and page.locator("#mission-time").inner_text() == timer
     assert page.evaluate("window.__flight") == position
     page.locator("#resume").click()
-    fly_current_mission(page, 1)
-    first_score = int(page.locator("#score").inner_text().replace(".", ""))
-    assert first_score >= 100
-    current_name = page.locator("#mission-name").inner_text()
-    wrong_town = page.evaluate(
-        "name => Topo.towns.find(t => t.name !== name && t.name !== 'Roden')", current_name
-    )
-    fly_to(page, wrong_town)
+    fly_mission(page, 1)
+    first = score(page)
+    assert 100 <= first <= 200
+    wrong = world(page, f"w.towns.find(t => t.name !== {json.dumps(page.locator('#mission-name').inner_text())} && t.name !== 'Roden')")
+    fly_to(page, wrong)
     assert page.locator("#feedback").get_attribute("data-kind") == "error"
-    wrong_score = int(page.locator("#score").inner_text().replace(".", ""))
-    assert wrong_score <= first_score - 25
+    penalised = score(page)
+    assert penalised <= first - 25
     page.clock.run_for(3000)
-    assert int(page.locator("#score").inner_text().replace(".", "")) == wrong_score, "No repeated penalty while hovering"
+    assert score(page) == penalised, "No repeated penalty while hovering"
     page.locator("#hint").click()
-    assert page.locator("#hint").is_disabled()
-    assert int(page.locator("#score").inner_text().replace(".", "")) == max(0, wrong_score - 25)
+    assert page.locator("#hint").is_disabled() and score(page) == max(0, penalised - 25)
     screenshot(page, "desktop-flight")
-    for number in range(2, 13):
-        fly_current_mission(page, number)
-    assert page.locator("#result-overlay").is_visible()
+    for n in range(2, 13):
+        fly_mission(page, n)
+    assert page.locator("#result-banner").inner_text() == "MISSIE VOLBRACHT"
     assert "Alle 12 plekken" in page.locator("#result-summary").inner_text()
-    assert "Bliksemvos" in page.locator("#result-board").inner_text()
-    assert page.evaluate("Number(localStorage.getItem('topovlucht:drenthe:helicopter:towns:v1'))") > 0
+    assert "Plek 1 op het podium" in page.locator("#result-best").inner_text()
+    assert "Bliksemvos · Heli ·" in page.locator("#result-board").inner_text()
+    assert board(page, "towns")[0]["name"] == "Bliksemvos"
     screenshot(page, "desktop-results")
-    print("PASS helicopter: keyboard, pointer, pauses, penalties, hints, all 12 towns, result and record")
+    print("PASS helicopter: keyboard, pointer, scrolling, pause, penalties, hint, 12 towns, podium")
 
-    page.locator("#result-settings").click()
-    page.locator('[data-aircraft="jet"]').click()
-    page.locator("#mode").select_option("worksheet")
-    assert "Nog een wereld" in page.locator("#best").inner_text(), "Records must be separate"
-    page.locator("#pilot").fill("Ster")
+    # —— Jet through the whole worksheet ——
+    to_hangar(page, "jet", "worksheet", pilot="Ster")
+    assert "podium is nog leeg" in page.locator("#hangar-board").inner_text(), "Each exercise set has its own podium"
     page.locator("#start").click()
     page.clock.run_for(200)
-    for number in range(1, 18):
-        fly_current_mission(page, number)
-    assert page.locator("#result-overlay").is_visible()
+    for n in range(1, 18):
+        fly_mission(page, n)
     assert "Alle 17 plekken" in page.locator("#result-summary").inner_text()
-    assert page.evaluate("Number(localStorage.getItem('topovlucht:drenthe:jet:worksheet:v1'))") > 0
+    assert board(page, "worksheet")[0]["aircraft"] == "jet"
     print("PASS jet: all 17 worksheet targets, including waterway and four neighbouring regions")
 
-    page.locator("#result-settings").click()
+    # —— All three challenges ——
+    to_hangar(page, challenges=("radar", "fuel", "drone"), pilot="Radar Rik")
+    page.locator("#start").click()
+    page.clock.run_for(200)
+    assert page.locator("#multiplier").inner_text() == "×3" and page.locator("#fuel-gauge").is_visible()
+    for _ in range(60):  # Hover at the start: the drone patrols past, rests, then comes for us.
+        page.clock.run_for(250)
+        if "drone" in page.locator("#feedback").inner_text():
+            break
+    assert "drone" in page.locator("#feedback").inner_text(), page.locator("#feedback").inner_text()
+    fly_to(page, target(page, page.locator("#mission-name").inner_text()), 1)
+    assert score(page) >= 300, f"All challenges triple the reward: {score(page)}"
+    page.clock.run_for(1700)
+    used = float(page.locator("#fuel-level").evaluate("b => parseFloat(b.style.width)"))
+    assert used < 100, "Flying burns fuel"
+    pump = world(page, "w.pumps.reduce((a, b) => Math.hypot(a.x - window.__flight.x, a.y - window.__flight.y) < Math.hypot(b.x - window.__flight.x, b.y - window.__flight.y) ? a : b)")
+    fly_to(page, pump)
+    assert page.locator("#fuel-level").evaluate("b => b.style.width") == "100%", "A pump fills the tank"
+    screenshot(page, "desktop-challenge-flight")
+    page.clock.fast_forward(46000)
+    assert page.locator("#result-banner").inner_text() == "TIJD IS OM"
+    assert "Radar Rik · Heli 📡⛽🛸" in page.locator("#result-board").inner_text()
+    print("PASS challenges: ×3 multiplier, drone tags, fuel burns, pump refills, podium badges")
+
+    # —— Running dry ——
+    to_hangar(page, "jet", challenges=("fuel",), pilot="Dorstig")
+    page.locator("#start").click()
+    page.clock.run_for(200)
+    north, home = world(page, "w.project([6.61, 53.17])"), world(page, "w.start")
+    for leg in range(30):
+        fly_to(page, north if leg % 2 == 0 else home)
+        if page.locator("#result-overlay").is_visible():
+            break
+    assert page.locator("#result-banner").inner_text() == "BRANDSTOF OP"
+    print("PASS fuel: an empty tank ends the flight")
+
+    # —— Mobile ——
+    to_hangar(page, pilot="Bliksemvos")
     page.set_viewport_size({"width": 390, "height": 844})
     page.clock.run_for(200)
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     screenshot(page, "mobile-hangar")
-    page.locator('[data-aircraft="helicopter"]').click()
-    page.locator("#mode").select_option("towns")
     page.locator("#start").click()
     page.clock.run_for(200)
     screenshot(page, "mobile-flight")
-    assert page.locator("#mission-name").is_visible()
-    assert page.locator("#hint").bounding_box()["height"] >= 44
+    assert page.locator("#mission-name").is_visible() and page.locator("#hint").bounding_box()["height"] >= 44
     page.evaluate("window.dispatchEvent(new Event('blur'))")
     assert page.locator("#pause-overlay").is_visible()
     page.locator("#resume").click()
-    page.locator("#map").scroll_into_view_if_needed()
     page.clock.run_for(200)
-    before_touch = page.evaluate("window.__flight")
-    destination = {"x": before_touch["x"] + 150, "y": before_touch["y"]}
-    x, y = world_position(page, destination)
+    start = page.evaluate("window.__flight")
+    x, y = screen(page, {"x": start["x"] + 150, "y": start["y"]})
     session = page.context.new_cdp_session(page)
-    session.send("Input.dispatchTouchEvent", {
-        "type": "touchStart", "touchPoints": [{"x": x, "y": y}],
-    })
+    session.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": [{"x": x, "y": y}]})
     page.clock.run_for(800)
     session.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
-    after_touch = page.evaluate("window.__flight")
-    assert after_touch["x"] > before_touch["x"] + 40, "Touch-and-hold must fly"
-    fly_current_mission(page, 1)
+    assert page.evaluate("window.__flight")["x"] > start["x"] + 40, "Touch-and-hold flies"
+    fly_mission(page, 1)
     assert page.locator("#mission-time").inner_text() == "00:45"
     page.clock.fast_forward(36000)
     assert "urgent" in page.locator("#mission-time").get_attribute("class")
     page.clock.fast_forward(10000)
     assert page.locator("#result-banner").inner_text() == "TIJD IS OM"
     assert "1 van de 12" in page.locator("#result-summary").inner_text()
-    board = page.locator("#result-board li").all_inner_texts()
-    assert len(board) == 2 and "Bliksemvos" in board[0] and "Ster" in board[1], board
+    podium = page.locator("#result-board li").all_inner_texts()
+    assert "Bliksemvos" in podium[0] and any("Radar Rik" in r and "📡⛽🛸" in r for r in podium), podium
     page.locator("#again").click()
-    assert page.locator("#found").inner_text() == "0 / 12"
-    assert page.locator("#score").inner_text() == "0"
-    assert page.locator("#mission-time").inner_text() == "00:45"
+    assert (page.locator("#found").inner_text(), page.locator("#score").inner_text()) == ("0 / 12", "0")
     page.reload()
-    assert page.locator("#hangar-board li").all_inner_texts() == board
-    page.clock.run_for(250)
+    page.clock.run_for(200)
+    assert page.locator("#hangar-board li").all_inner_texts() == podium, "The podium survives a reload"
     assert not errors, json.dumps(errors)
-    assert not network, f"Must work without network: {network}"
-    print("PASS mobile layout, touch-and-hold, automatic pause, no JavaScript errors, no network requests")
+    assert not network, f"Works without network: {network}"
+    print("PASS mobile: layout, touch-and-hold, auto-pause, timeout, restart, persistent podium, offline")
     browser.close()

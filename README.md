@@ -4,7 +4,7 @@
 
 Open **speel.html** in een moderne browser. Geen installatie, server, account of internet nodig.
 
-Een Nederlandstalig topografiespel: vlieg met een helikopter of straaljager over een kaart zonder namen. Vind de gevraagde plek, verdien punten en verbeter je eigen record.
+Een Nederlandstalig topografiespel: vlieg met een helikopter of straaljager over een kaart zonder namen. Vind de gevraagde plek, verdien punten en klim op het podium.
 
 ## Spelen
 
@@ -17,9 +17,21 @@ Een Nederlandstalig topografiespel: vlieg met een helikopter of straaljager over
 - **Even spieken** markeert het doel voor 25 punten, eenmaal per opdracht.
 - Pauzeer met P, Escape of de pauzeknop. De vlucht pauzeert ook bij het verlaten van het venster.
 - Elke bestemming heeft een aftelklok van 45 seconden. Een goede aankomst geeft je opnieuw 45 seconden. Is de tijd op? Je vlucht stopt en je kunt weer vanaf de eerste opdracht beginnen.
-- Kies een verzonnen pilotennaam. Het **Pilotenpodium** bewaart op dit apparaat de beste score per bijnaam en toont de top vijf per oefenmodus. Ook punten vóór een time-out tellen mee. Beide toestellen delen het podium: de jet vliegt sneller en kan daardoor een hogere snelheidsbonus verdienen. De aparte toestelrecords blijven voor voltooide vluchten.
+- Kies een verzonnen pilotennaam. Het **Pilotenpodium** bewaart op dit apparaat de beste score per bijnaam en toont de top vijf per provincie en oefenmodus, met het toestel en de gekozen uitdagingen. Ook punten vóór een time-out of noodlanding tellen mee. De jet vliegt sneller en kan daardoor een hogere snelheidsbonus verdienen.
 
-Alleen Drenthe is speelbaar. De overige provincies in de keuzelijst zijn expliciet nog niet beschikbaar.
+### Uitdagingen
+
+Zet in de hangar één of meer uitdagingen aan. Elke uitdaging geeft **+50%** op elke goede aankomst; alle drie samen **×3**.
+
+| Uitdaging | Wat verandert |
+|---|---|
+| 📡 **Radarpiloot** | Rode stippen verschijnen pas binnen ongeveer 7 km van je toestel. Gevonden plaatsen blijven zichtbaar. |
+| ⛽ **Brandstof** | Vliegen kost brandstof per afgelegde afstand; stilhangen kost niets. Vlieg over een pomp om vol te tanken. De jet is twee keer zo snel leeg als de helikopter. Leeg betekent een noodlanding. |
+| 🛸 **Drone** | Een paarse drone patrouilleert, achtervolgt je als je dichtbij komt en pikt dan 40 punten. Daarna rust hij 5 seconden. Bij een pomp ben je veilig; de helikopter is net sneller. |
+
+Straffen voor een verkeerde plek, een hint of de drone worden niet vermenigvuldigd.
+
+Alleen Drenthe is speelbaar. De overige provincies staan als *binnenkort* in de keuzelijst; zie [Een provincie toevoegen](#een-provincie-toevoegen).
 
 ## Oefenstof
 
@@ -27,11 +39,11 @@ Alleen Drenthe is speelbaar. De overige provincies in de keuzelijst zijn explici
 
 **Hele werkblad:** bovenstaande plaatsen plus de Drentsche Hoofdvaart, Groningen, Friesland, Overijssel en Duitsland. Bij het kanaal telt elk punt op de getekende lijn; bij een regio telt het binnenvliegen van het juiste gebied. De bonusroute van Assen via Westerbork naar Emmen is geen aparte spelmodus.
 
-De provinciegrenzen zijn echte, vereenvoudigde geografische contouren. De plaatsen gebruiken lengte- en breedtegraden. De ondergrond toont echte akkers, wegen, meren, bossen en bebouwing. Alleen de oefenlijn voor het kanaal is schematisch.
+De provinciegrenzen zijn echte, vereenvoudigde geografische contouren. De plaatsen gebruiken lengte- en breedtegraden. De ondergrond toont echte akkers, wegen, meren, bossen en bebouwing. Alleen de oefenlijn voor het kanaal is schematisch. De pompen en de drone zijn verzonnen.
 
 Bron luchtfoto: Samenwerkingsverband Beeldmateriaal, 2025, via de [PDOK WMS](https://service.pdok.nl/hwh/luchtfotorgb/wms/v1_0?SERVICE=WMS&REQUEST=GetCapabilities), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Laag `2025_ortho25`, EPSG:4326, uitsnede 5.98–7.24° O en 52.57–53.25° N; verkleind naar 2400 × 2160 pixels, gecomprimeerd als WebP en gemengd met kaartkleuren. De foto is in `speel.html` ingebouwd.
 
-Bron wegenkaart: [OpenFreeMap](https://openfreemap.org/), © [OpenMapTiles](https://openmaptiles.org/), gegevens © [OpenStreetMap-bijdragers (ODbL)](https://www.openstreetmap.org/copyright). `scripts\import-roads.py` tekent de naamloze kaart uit openbare vectortegels op zoomniveau 10. De ingebouwde WebP is op dezelfde uitsnede geprojecteerd als de luchtfoto; er worden tijdens het spelen geen tegels opgehaald.
+Bron wegenkaart: [OpenFreeMap](https://openfreemap.org/), © [OpenMapTiles](https://openmaptiles.org/), gegevens © [OpenStreetMap-bijdragers (ODbL)](https://www.openstreetmap.org/copyright). `scripts\import-imagery.py` tekent de naamloze kaart uit openbare vectortegels op zoomniveau 10. De ingebouwde WebP is op dezelfde uitsnede geprojecteerd als de luchtfoto; er worden tijdens het spelen geen tegels opgehaald.
 
 Bron provinciegeometrie: [DataLab Emmen, nederland_provincies.geojson](https://github.com/DataLabEmmen/public-files/blob/main/nederland_provincies.geojson). Deze bron wordt ook in het spel vermeld. Er worden geen externe kaarttegels, lettertypen of afbeeldingen geladen.
 
@@ -44,7 +56,15 @@ npm run build
 npm test
 ```
 
-`src\index.html`, `src\styles.css`, `src\map-data.js`, `src\core.js` en `src\app.js` worden samengevoegd tot het zelfstandige `speel.html`. Bewerk de bronbestanden en bouw daarna opnieuw.
+`scripts\build.cjs` voegt alles samen tot het zelfstandige `speel.html`: opmaak, scripts, elke map in `src\provinces\` en de kaartbeelden. Bewerk de bronbestanden en bouw daarna opnieuw.
+
+| Bestand | Rol |
+|---|---|
+| `src\core.js` | Spelregels zonder DOM: projectie, vliegfysica, drone, scores. Getest met `node --test`. |
+| `src\render.js` | Alle canvas-tekeningen: terrein, stippen, pompen, drone, toestellen. |
+| `src\app.js` | Hangar, cockpit, podium, invoer en de spellus. |
+| `src\outlines.js` | Vereenvoudigde contouren van alle twaalf provincies. |
+| `src\provinces\<id>\` | Eén provincie: `province.json`, `aerial.webp`, `roads.webp`. |
 
 Optionele browsertests gebruiken Python met Playwright en Microsoft Edge:
 
@@ -53,9 +73,21 @@ python -m pip install playwright
 npm run test:browser
 ```
 
-De geografische bron hoeft alleen bij een bewuste kaartupdate opnieuw te worden ingelezen:
+### Een provincie toevoegen
+
+1. Maak `src\provinces\<id>\province.json`, met Drenthe als voorbeeld. Velden:
+   - `bounds` (graden) en `size` (wereldeenheden, ongeveer 1000 breed in dezelfde verhouding als de kilometers);
+   - `start`, `towns`, `water` en `regions` als `[naam, lengtegraad, breedtegraad]`;
+   - `abroad` voor buurlanden, als ruwe veelhoek;
+   - `sets` voor de oefenmodi, `pumps` voor de pompen en `patrol` voor de droneroute.
+2. Haal de kaartbeelden op met `python scripts\import-imagery.py <id>`. Hiervoor zijn `Pillow` en `mapbox-vector-tile` nodig.
+3. Bouw het spel en draai de tests met `npm run build` en `npm test`. `npm test` controleert automatisch dat plaatsen, pompen, droneroute en startpunt binnen de provincie liggen, dat regio's kloppen en dat beide kaartbeelden bestaan.
+
+De provincie verschijnt vanzelf in de keuzelijst. Elke provincie voegt ongeveer 4 MB beelden toe aan `speel.html`.
+
+Provinciegrenzen hoeven alleen bij een bewuste kaartupdate opnieuw te worden ingelezen:
 
 ```powershell
-node scripts\import-map.cjs C:\pad\naar\nederland_provincies.geojson
+node scripts\import-outlines.cjs C:\pad\naar\nederland_provincies.geojson
 npm run build
 ```

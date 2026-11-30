@@ -222,8 +222,8 @@ body[data-playing="true"] .compass { background: var(--cp-panel); border-radius:
 body[data-playing="true"] .flight-toast { top: 92px; }
 
 .setup label, .aircraft strong { font-size: 15px; }
-.setup input, .setup select { width: 100%; min-height: 48px; font: inherit; }
-.setup input { background: var(--cp-bg-elevated); color: var(--cp-text); border: 1px solid var(--cp-border-strong); border-radius: 10px; padding: 8px 12px; }
+#pilot, .setup select { width: 100%; min-height: 48px; font: inherit; }
+#pilot { background: var(--cp-bg-elevated); color: var(--cp-text); border: 1px solid var(--cp-border-strong); border-radius: 10px; padding: 8px 12px; }
 .setup small, .setup .start-note { font-size: 12px; }
 .primary { min-height: 50px; font-size: 17px; }
 .cockpit-tools button, body[data-playing="true"] :is(#hint,#quit,#pause), .pause-overlay button { min-height: 44px; font-size: 15px; font-weight: 650; }
@@ -345,3 +345,28 @@ body[data-playing="true"] #quit { color: var(--cp-paper); }
   .page-heading::after { left: 88%; }
   body[data-playing="true"] .mission-panel { gap: 5px 10px; padding: 8px; }
 }
+
+/* Challenges: opt-in difficulty with a visible score multiplier. */
+.challenges { border: 0; padding: 0; margin: 20px 0 0; min-width: 0; }
+.challenges legend { display: flex; align-items: center; gap: 8px; padding: 0; margin-bottom: 8px; font-weight: 600; font-size: 15px; }
+.setup .challenge { display: grid; grid-template-columns: auto auto 1fr auto; align-items: center; gap: 4px 10px; margin: 0 0 8px; padding: 10px 12px; border: 2px solid var(--cp-border); border-radius: 10px; background: var(--cp-bg-elevated); font-weight: 400; cursor: pointer; }
+.challenge:has(:checked) { border-color: var(--cp-sky); background: color-mix(in srgb, var(--cp-sky) 12%, var(--cp-surface)); }
+.challenge:has(:focus-visible) { outline: 3px solid var(--cp-accent); outline-offset: 2px; }
+.challenge input { width: 22px; height: 22px; margin: 0; accent-color: var(--cp-sky); }
+.challenge-icon { font-size: 26px; line-height: 1; }
+.challenge strong { display: block; font-size: 15px; }
+.challenge small { display: block; color: var(--cp-text-muted); line-height: 1.35; }
+.challenge em { font-style: normal; font-weight: 750; font-size: 12px; color: var(--cp-plum); background: color-mix(in srgb, var(--cp-sun) 60%, transparent); padding: 2px 8px; border-radius: 10px; }
+.challenges .field-note { min-height: 0; margin: 4px 0 16px; }
+.multiplier { display: inline-block; padding: 1px 8px; border-radius: 10px; background: var(--cp-sun); color: var(--cp-plum); font-weight: 800; font-size: 14px; letter-spacing: 0; }
+.multiplier[hidden] { display: none; }
+.fuel-gauge span { display: block; font-size: 9px; letter-spacing: 1px; color: var(--cp-text-muted); }
+.fuel-gauge i { display: block; width: 76px; height: 12px; margin-top: 6px; border: 2px solid currentColor; border-radius: 8px; overflow: hidden; }
+.fuel-gauge b { display: block; height: 100%; background: var(--cp-mint); transition: width .2s; }
+.fuel-gauge.low b { background: var(--cp-beacon); }
+.fuel-gauge.low i { animation: fuel-blink .8s steps(2) infinite; }
+@keyframes fuel-blink { 50% { border-color: var(--cp-beacon); } }
+body[data-playing="true"] .fuel-gauge { padding-left: 8px; border-left: 1px solid var(--cp-border); }
+body[data-playing="true"] .fuel-gauge span { color: var(--cp-paper); font-size: 10px; }
+@media (max-width: 430px) { .setup .challenge { grid-template-columns: auto auto 1fr; } .challenge em { grid-column: 3; justify-self: start; } }
+@media (prefers-reduced-motion: reduce) { .fuel-gauge.low i { animation: none; } }

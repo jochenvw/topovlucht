@@ -1,0 +1,42 @@
+{
+  "id": "drenthe",
+  "name": "Drenthe",
+  "bounds": { "west": 5.98, "east": 7.24, "south": 52.57, "north": 53.25 },
+  "size": [1000, 900],
+  "start": [6.61, 52.975],
+  "towns": [
+    ["Roden", 6.4286, 53.1376], ["Assen", 6.5624, 52.9928], ["Zuidlaren", 6.6822, 53.0946],
+    ["Meppel", 6.1944, 52.6958], ["Beilen", 6.5135, 52.8607], ["Westerbork", 6.6072, 52.8506],
+    ["Borger", 6.7931, 52.9247], ["Hoogeveen", 6.4767, 52.7260], ["Emmen", 6.8976, 52.7858],
+    ["Klazienaveen", 6.9875, 52.7247], ["Coevorden", 6.7406, 52.6611], ["Schoonebeek", 6.8847, 52.6625]
+  ],
+  "water": {
+    "name": "Drentsche Hoofdvaart",
+    "beacon": [6.366, 52.876],
+    "path": [
+      [6.1944, 52.6958], [6.207, 52.712], [6.222, 52.731], [6.237, 52.744], [6.256, 52.769],
+      [6.280, 52.795], [6.308, 52.825], [6.337, 52.851], [6.366, 52.876], [6.394, 52.902],
+      [6.423, 52.928], [6.449, 52.950], [6.478, 52.968], [6.509, 52.983], [6.536, 52.990],
+      [6.5624, 52.9928]
+    ]
+  },
+  "regions": [
+    ["Groningen", 6.72, 53.205], ["Friesland", 6.10, 53.035],
+    ["Overijssel", 6.42, 52.605], ["Duitsland", 7.16, 52.80]
+  ],
+  "abroad": [
+    { "name": "Duitsland", "polygons": [[[[6.7, 53.6], [7.8, 53.6], [7.8, 52.2], [6.7, 52.2]]]] }
+  ],
+  "sets": [
+    {
+      "id": "towns", "label": "De 12 plaatsen", "targets": ["town"],
+      "note": "Van Roden tot Schoonebeek. Vind alle rode stippen."
+    },
+    {
+      "id": "worksheet", "label": "Hele werkblad · 17 opdrachten", "targets": ["town", "water", "region"],
+      "note": "12 plaatsen, de Drentsche Hoofdvaart, 3 buurprovincies en Duitsland."
+    }
+  ],
+  "pumps": [[6.38, 53.06], [6.78, 53.02], [6.28, 52.80], [6.68, 52.79], [6.97, 52.84], [6.45, 52.70]],
+  "patrol": [[6.45, 53.02], [6.72, 53.05], [6.85, 52.90], [6.75, 52.75], [6.50, 52.78], [6.40, 52.90]]
+}

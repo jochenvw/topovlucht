@@ -1,12 +1,29 @@
+// Inlines styles, scripts, every province in src/provinces/* and its imagery into one offline speel.html.
 const fs = require("node:fs");
 const path = require("node:path");
+
 const root = path.join(__dirname, "..");
-const read = file => fs.readFileSync(path.join(root, "src", file), "utf8");
-let html = read("index.html").replace("/* INLINE_STYLES */", () => read("styles.css"));
-html = html.replace("INLINE_AERIAL", fs.readFileSync(path.join(root, "src", "drenthe-2025.webp")).toString("base64"));
-html = html.replace("INLINE_ROADS", fs.readFileSync(path.join(root, "src", "drenthe-roads.webp")).toString("base64"));
-for (const name of ["map-data", "core", "app"]) {
-  html = html.replace(`/* INLINE_${name.toUpperCase().replace("-", "_")} */`, () => read(`${name}.js`));
-}
+const src = (...parts) => path.join(root, "src", ...parts);
+const read = (...parts) => fs.readFileSync(src(...parts), "utf8");
+const provinces = fs.readdirSync(src("provinces"), { withFileTypes: true }).filter(d => d.isDirectory()).map(({ name: id }) => {
+  const def = JSON.parse(read("provinces", id, "province.json"));
+  if (def.id !== id) throw new Error(`src/provinces/${id}/province.json has id "${def.id}"; it must match its folder`);
+  return def;
+});
+
+const imagery = provinces.flatMap(({ id }) => ["aerial", "roads"].map(layer => {
+  const data = fs.readFileSync(src("provinces", id, `${layer}.webp`)).toString("base64");
+  return `<img hidden alt="" data-province="${id}" data-layer="${layer}" src="data:image/webp;base64,${data}">`;
+})).join("\n");
+const scripts = [
+  read("outlines.js"), read("core.js"),
+  ...provinces.map(def => `Topo.register(${JSON.stringify(def)});`),
+  read("render.js"), read("app.js"),
+].join("\n");
+
+const html = read("index.html")
+  .replace("/* INLINE_STYLES */", () => read("styles.css"))
+  .replace("<!-- INLINE_IMAGERY -->", () => imagery)
+  .replace("/* INLINE_SCRIPTS */", () => scripts);
 fs.writeFileSync(path.join(root, "speel.html"), html);
-console.log(`Built speel.html (${Math.round(Buffer.byteLength(html) / 1024)} KB, no network dependencies)`);
+console.log(`Built speel.html: ${provinces.map(p => p.name).join(", ")} (${Math.round(Buffer.byteLength(html) / 1024)} KB, no network dependencies)`);

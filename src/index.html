@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Leer de topografie van Drenthe vanuit je eigen helikopter of straaljager. Een gratis offline vliegspel.">
-  <title>Topovlucht — Op missie boven Drenthe</title>
+  <meta name="description" content="Leer topografie vanuit je eigen helikopter of straaljager. Een gratis offline vliegspel.">
+  <title>Topovlucht — Leer topografie vanuit de lucht</title>
   <script>
     (() => {
       const param = new URLSearchParams(window.location.search).get("scoutTheme");
@@ -32,23 +32,21 @@
     <div class="top-actions"><span class="offline"><i></i> Helemaal offline</span><button id="theme" class="icon-button" aria-label="Wissel lichte en donkere weergave" title="Licht / donker">◐</button></div>
   </header>
   <main>
-    <div class="page-heading"><div><p class="eyebrow">TOPOVLUCHT &nbsp; / &nbsp; VLIEGCLUB</p><h1>Op missie boven Drenthe.</h1><p>Kies je toestel. Zoek de stip. Vlieg erheen!</p></div><div class="flight-tag" aria-hidden="true"><svg viewBox="0 0 146 56"><use href="#flight-trail"/></svg><b>NL · DRENTHE</b></div></div>
+    <div class="page-heading"><div><p class="eyebrow">TOPOVLUCHT &nbsp; / &nbsp; VLIEGCLUB</p><h1>Op missie boven <span id="province-title"></span>.</h1><p>Kies je toestel. Zoek de stip. Vlieg erheen!</p></div><div class="flight-tag" aria-hidden="true"><svg viewBox="0 0 146 56"><use href="#flight-trail"/></svg><b>NL · <span id="province-tag"></span></b></div></div>
     <div class="game-layout">
-      <section class="map-panel" aria-label="Vliegkaart van Drenthe">
-        <div class="map-top"><span><i class="live-dot"></i> <span id="map-status">KLAAR VOOR VERTREK</span></span><span id="aircraft-label">H01 · HELIKOPTER</span></div>
+      <section class="map-panel" aria-label="Vliegkaart">
+        <div class="map-top"><span><i class="live-dot"></i> <span id="map-status">KLAAR VOOR VERTREK</span></span><span id="aircraft-label"></span></div>
         <div id="map-wrap" class="map-wrap">
           <canvas id="map" aria-label="Kaart zonder plaatsnamen. Gebruik pijltjestoetsen of WASD om te vliegen. Houd de muis of je vinger op de kaart om erheen te sturen." tabindex="0"></canvas>
-          <img id="aerial" hidden alt="" src="data:image/webp;base64,INLINE_AERIAL">
-          <img id="roads" hidden alt="" src="data:image/webp;base64,INLINE_ROADS">
+          <!-- INLINE_IMAGERY -->
           <div class="cockpit-tools"><button id="road-style" aria-pressed="false" title="Wissel tussen wegenkaart en luchtfoto">Wegenkaart</button><button id="overview" aria-pressed="false">Overzicht</button><button id="fullscreen">Volledig scherm</button></div>
           <small id="road-credit" hidden><a href="https://openfreemap.org/" target="_blank" rel="noopener">OpenFreeMap</a> · <a href="https://openmaptiles.org/" target="_blank" rel="noopener">© OpenMapTiles</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a></small>
           <div class="compass" aria-hidden="true"><span>N</span><div>↑</div><small>W &nbsp; + &nbsp; O</small><span>Z</span></div>
           <div id="flight-toast" class="flight-toast" role="status" aria-live="polite"></div>
-          <div id="idle-note" class="idle-note"><span class="tiny-cross">+</span> JOUW SPEELVELD <span class="tiny-cross">+</span><strong>12 plaatsen. Eén piloot.</strong>De rode stippen wachten op je.</div>
-          <div id="pause-overlay" class="pause-overlay" hidden><div><span class="eyebrow">EVEN AAN DE GROND</span><h2>Vlucht gepauzeerd</h2><p>De tijd staat stil. Klaar om verder te vliegen?</p><button id="resume" class="primary">Verder vliegen <span>→</span></button></div></div>
+          <div id="idle-note" class="idle-note"><span class="tiny-cross">+</span> JOUW SPEELVELD <span class="tiny-cross">+</span><strong><span id="town-count"></span> plaatsen. Eén piloot.</strong>De rode stippen wachten op je.</div>
+          <div id="pause-overlay" class="pause-overlay" hidden><div><span class="eyebrow">EVEN AAN DE GROND</span><h2 id="pause-title">Vlucht gepauzeerd</h2><p id="pause-text">De tijd staat stil. Klaar om verder te vliegen?</p><button id="resume" class="primary">Verder vliegen <span>→</span></button><button id="leave-flight" class="text-button" hidden>Ja, stop deze vlucht</button></div></div>
           <div id="result-overlay" class="pause-overlay" hidden><div class="results"><span id="result-banner" class="eyebrow"></span><h2 id="result-title"></h2><p id="result-summary"></p><strong id="result-score" class="result-score">0</strong><span>punten verdiend</span><p id="result-detail"></p><p id="result-best"></p><h3>🏆 Pilotenpodium</h3><ol id="result-board" class="scoreboard"></ol><button id="again" class="primary">Nog een vlucht <span>↗</span></button><button id="result-settings" class="text-button">Terug naar de hangar</button></div></div>
           <div class="scale" aria-hidden="true"><span></span>5 km</div>
-          <div class="map-coordinates" aria-hidden="true">52°52′ N &nbsp; 6°36′ O</div>
         </div>
         <div class="map-bottom"><span><i class="legend-dot"></i> Plaats</span><span><i class="legend-water"></i> Waterweg</span><span><i class="legend-border"></i> Provinciegrens</span><span class="map-bottom-end">NOORD BOVEN ↑</span></div>
       </section>
@@ -56,36 +54,40 @@
         <section id="setup" class="card setup">
           <div class="pass-heading"><span class="pass-stamp" aria-hidden="true">✈</span><div><p class="eyebrow">01 / DE HANGAR</p><h2>Jouw instapkaart</h2></div></div>
           <label for="pilot">✈ Jouw pilotennaam</label><input id="pilot" maxlength="16" autocomplete="off" placeholder="Bijv. Bliksemvos"><small>Verzin een bijnaam. Gebruik niet je echte naam.</small>
-          <label for="province">Waar ga je vliegen?</label>
-          <select id="province"><option value="Drenthe">Drenthe</option><option disabled>Groningen · binnenkort</option><option disabled>Friesland · binnenkort</option><option disabled>Overijssel · binnenkort</option><option disabled>Flevoland · binnenkort</option><option disabled>Gelderland · binnenkort</option><option disabled>Utrecht · binnenkort</option><option disabled>Noord-Holland · binnenkort</option><option disabled>Zuid-Holland · binnenkort</option><option disabled>Zeeland · binnenkort</option><option disabled>Noord-Brabant · binnenkort</option><option disabled>Limburg · binnenkort</option></select>
+          <label for="province">Waar ga je vliegen?</label><select id="province"></select>
           <label id="aircraft-choice">Kies je toestel</label>
           <div class="aircraft-options" role="group" aria-labelledby="aircraft-choice">
-            <button class="aircraft selected" data-aircraft="helicopter" aria-pressed="true"><svg viewBox="0 0 90 55" aria-hidden="true"><path d="M12 9h62M43 9v12M14 31l-9-9v17l11-2 12-4M32 37l-4 9h38M55 38l4 8" /><path d="M29 22h23c13 0 23 10 20 15-2 5-28 6-37 0-5-3-7-10-6-15Z"/><path d="M52 23v12h17"/></svg><strong>Helikopter</strong><small>Rustig & wendbaar</small></button>
-            <button class="aircraft" data-aircraft="jet" aria-pressed="false"><svg viewBox="0 0 90 55" aria-hidden="true"><path d="m45 5 5 20 28 13v5l-29-7-1 10 9 5H33l9-5-1-10-29 7v-5l28-13Z"/></svg><strong>Straaljager</strong><small>Snel & avontuurlijk</small></button>
+            <button class="aircraft selected" data-aircraft="helicopter" aria-pressed="true"><svg viewBox="0 0 90 55" aria-hidden="true"><path d="M12 9h62M43 9v12M14 31l-9-9v17l11-2 12-4M32 37l-4 9h38M55 38l4 8" /><path d="M29 22h23c13 0 23 10 20 15-2 5-28 6-37 0-5-3-7-10-6-15Z"/><path d="M52 23v12h17"/></svg><strong>Helikopter</strong><small>Rustig & zuinig</small></button>
+            <button class="aircraft" data-aircraft="jet" aria-pressed="false"><svg viewBox="0 0 90 55" aria-hidden="true"><path d="m45 5 5 20 28 13v5l-29-7-1 10 9 5H33l9-5-1-10-29 7v-5l28-13Z"/></svg><strong>Straaljager</strong><small>Snel & dorstig</small></button>
           </div>
-          <label for="mode">Wat wil je oefenen?</label><select id="mode"><option value="towns">De 12 plaatsen</option><option value="worksheet">Hele werkblad · 17 opdrachten</option></select>
-          <p id="mode-description" class="field-note">Van Roden tot Schoonebeek. Vind alle rode stippen.</p>
+          <label for="mode">Wat wil je oefenen?</label><select id="mode"></select>
+          <p id="mode-description" class="field-note"></p>
+          <fieldset class="challenges">
+            <legend>Uitdagingen <b id="bonus-preview" class="multiplier">×1</b></legend>
+            <label class="challenge"><input type="checkbox" id="challenge-radar"><span class="challenge-icon" aria-hidden="true">📡</span><span><strong>Radarpiloot</strong><small>Stippen verschijnen pas als je dichtbij bent.</small></span><em>+50%</em></label>
+            <label class="challenge"><input type="checkbox" id="challenge-fuel"><span class="challenge-icon" aria-hidden="true">⛽</span><span><strong>Brandstof</strong><small>Tank op bij de pompen. De jet is sneller leeg.</small></span><em>+50%</em></label>
+            <label class="challenge"><input type="checkbox" id="challenge-drone"><span class="challenge-icon" aria-hidden="true">🛸</span><span><strong>Drone</strong><small>Een paarse drone pikt punten. Bij een pomp ben je veilig.</small></span><em>+50%</em></label>
+            <p class="field-note">Alle drie aan? Dan krijg je <b>×3</b> punten!</p>
+          </fieldset>
           <button id="start" class="primary">Klaar voor vertrek! <span>↗</span></button><p class="start-note">⏱ Je hebt 45 seconden per plek. Gevonden? Dan krijg je weer 45 seconden!</p>
         </section>
         <section id="mission-panel" class="card mission-panel" hidden>
-          <p class="eyebrow">02 / JOUW MISSIE</p><div class="mission-progress"><span id="mission-count">OPDRACHT 1 / 12</span><span id="mission-type">PLAATS</span></div>
-          <div class="destination"><p id="mission-verb" class="mission-verb">Vlieg naar</p><h2 id="mission-name">Assen</h2></div><p id="mission-help" class="muted">Vlieg over de juiste rode stip.</p>
+          <p class="eyebrow">02 / JOUW MISSIE</p><div class="mission-progress"><span id="mission-count"></span><span id="mission-type"></span></div>
+          <div class="destination"><p id="mission-verb" class="mission-verb"></p><h2 id="mission-name"></h2></div><p id="mission-help" class="muted"></p>
           <div class="mission-timer" aria-label="Resterende vliegtijd"><span>TIJD OVER</span><strong id="mission-time" role="timer">00:45</strong></div>
-          <div class="stats"><div><span>PUNTEN</span><strong id="score">0</strong></div><div><span>GEVONDEN</span><strong id="found">0 / 12</strong><div id="route-dots" aria-hidden="true"></div></div></div>
+          <div class="stats"><div><span>PUNTEN <b id="multiplier" class="multiplier" hidden></b></span><strong id="score">0</strong></div><div><span>GEVONDEN</span><strong id="found"></strong><div id="route-dots" aria-hidden="true"></div></div><div id="fuel-gauge" class="fuel-gauge" hidden><span>⛽ TANK</span><i><b id="fuel-level"></b></i></div></div>
           <div class="progress-track"><div id="progress"></div></div>
-          <div id="feedback" class="feedback" role="status" aria-live="polite">Rustig opstijgen. Jij kunt dit!</div>
-          <button id="hint" class="secondary">Even spieken <span>−25 pt</span></button>
+          <div id="feedback" class="feedback" role="status" aria-live="polite"></div>
+          <button id="hint" class="secondary"></button>
           <div class="flight-actions"><button id="pause" class="secondary">Pauzeren <kbd>P</kbd></button><button id="quit" class="text-button">Naar de hangar</button></div>
         </section>
-        <section class="card instructions"><p class="eyebrow">ZO WERKT HET</p><div class="instruction-row"><span class="instruction-number">1</span><p><strong>Luister naar je missie</strong><br>Zoek de gevraagde plek op de kaart.</p></div><div class="instruction-row"><span class="instruction-number">2</span><p><strong>Neem de stuurknuppel</strong><br><kbd>↑</kbd> <kbd>←</kbd> <kbd>↓</kbd> <kbd>→</kbd> of <kbd>W A S D</kbd><br>Of houd muis / vinger op de kaart.</p></div><div class="instruction-row"><span class="instruction-number">3</span><p><strong>Vlieg er recht overheen</strong><br>Goed: 100 + snelheidsbonus.<br>Verkeerde plek: −25 punten.</p></div></section>
-        <div class="personal-best"><h2>🏆 Pilotenpodium</h2><p>De beste vijf piloten in deze oefenmodus, op dit apparaat.</p><ol id="hangar-board" class="scoreboard"></ol><span id="best-label"></span><strong id="best"></strong></div>
+        <section class="card instructions"><p class="eyebrow">ZO WERKT HET</p><div class="instruction-row"><span class="instruction-number">1</span><p><strong>Luister naar je missie</strong><br>Zoek de gevraagde plek op de kaart.</p></div><div class="instruction-row"><span class="instruction-number">2</span><p><strong>Neem de stuurknuppel</strong><br><kbd>↑</kbd> <kbd>←</kbd> <kbd>↓</kbd> <kbd>→</kbd> of <kbd>W A S D</kbd><br>Of houd muis / vinger op de kaart.</p></div><div class="instruction-row"><span class="instruction-number">3</span><p><strong>Vlieg er recht overheen</strong><br>Goed: 100 + snelheidsbonus, keer je uitdagingsbonus.<br>Verkeerde plek: −25 punten.</p></div></section>
+        <div class="personal-best"><h2>🏆 Pilotenpodium</h2><p>De beste vijf piloten in deze oefenmodus, op dit apparaat. Uitdagingen staan erbij: 📡 ⛽ 🛸</p><ol id="hangar-board" class="scoreboard"></ol></div>
       </aside>
     </div>
     <footer><span>Grote avonturen beginnen met een kleine vlucht.</span><button id="about-button" class="text-button">Over deze kaart ↗</button></footer>
   </main>
-  <dialog id="about"><h2>Een echte kaart. Een speelse vlucht.</h2><p>De rode stippen staan op geografische coördinaten. Vlak onder je zie je echte akkers, bossen, meren en bebouwing.</p><p>Luchtfoto: Samenwerkingsverband Beeldmateriaal, 2025, via PDOK (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). Uitsnede verkleind, gecomprimeerd en met kaartkleuren gemengd. Provinciegrenzen: <a href="https://github.com/DataLabEmmen/public-files">DataLab Emmen</a>. De blauwe oefenlijn voor de Drentsche Hoofdvaart is schematisch.</p><p>Bij regio-opdrachten telt het oversteken van de juiste grens. Bij de waterweg telt elk punt op het getekende kanaal. Je record wordt alleen op dit apparaat bewaard, apart per toestel en oefenmodus.</p><form method="dialog"><button class="primary">Begrepen <span>✓</span></button></form></dialog>
-  <script>/* INLINE_MAP_DATA */</script>
-  <script>/* INLINE_CORE */</script>
-  <script>/* INLINE_APP */</script>
+  <dialog id="about"><h2>Een echte kaart. Een speelse vlucht.</h2><p>De rode stippen staan op geografische coördinaten. Vlak onder je zie je echte akkers, bossen, meren en bebouwing. De pompen en de drone zijn verzonnen.</p><p>Luchtfoto: Samenwerkingsverband Beeldmateriaal, 2025, via PDOK (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). Uitsnede verkleind, gecomprimeerd en met kaartkleuren gemengd. Provinciegrenzen: <a href="https://github.com/DataLabEmmen/public-files">DataLab Emmen</a>. De blauwe oefenlijn voor de waterweg is schematisch.</p><p>Bij regio-opdrachten telt het oversteken van de juiste grens. Bij de waterweg telt elk punt op het getekende kanaal. Het podium wordt alleen op dit apparaat bewaard, per provincie en oefenmodus.</p><form method="dialog"><button class="primary">Begrepen <span>✓</span></button></form></dialog>
+  <script>/* INLINE_SCRIPTS */</script>
 </body>
 </html>
