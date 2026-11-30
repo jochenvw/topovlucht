@@ -278,6 +278,88 @@ body[data-playing="true"] .mission-timer strong { background: var(--cp-accent-so
   body[data-playing="true"] .cockpit-tools button { font-size: 14px !important; }
   body[data-playing="true"] .compass { top: 100px; right: 8px; }
 }
+
+/* Flight-club colours are shared by the interface and the canvas renderer. */
+:root {
+  --cp-plum: #482267; --cp-ocean: #124780; --cp-sky: #289ebb;
+  --cp-mint: #82baa5; --cp-meadow: #8fa83e; --cp-sun: #f7da00;
+  --cp-amber: #fbae17; --cp-beacon: #c3122f; --cp-paper: #fff;
+  --cp-bg: #f3f7f5; --cp-bg-elevated: #f7faf8; --cp-text: #192e46;
+  --cp-border: #cfddd9; --cp-accent: var(--cp-beacon); --cp-accent-hover: #9e1128;
+  --cp-link: var(--cp-ocean); --cp-success: #39795f; --cp-warning: var(--cp-amber);
+}
+html[data-theme="dark"] {
+  --cp-bg: #122234; --cp-bg-elevated: #1b3146; --cp-surface: #203647;
+  --cp-text: #eff8f5; --cp-text-muted: #bdd2d2; --cp-text-soft: #aac3c2;
+  --cp-border: #475f6e; --cp-border-strong: #94adb1;
+  --cp-panel: #203647ed; --cp-panel-strong: #203647fa; --cp-overlay: #142a3bdc;
+  --cp-warning: var(--cp-amber); --cp-link: #75cee2; --cp-success: var(--cp-mint);
+}
+.topbar { height: 66px; background: var(--cp-surface); border: 0; }
+.topbar::after,.pass-heading::after,.pause-overlay > div::before {
+  content: ""; height: 5px;
+  background: linear-gradient(90deg,var(--cp-plum) 0 18%,var(--cp-ocean) 18% 36%,var(--cp-sky) 36% 51%,var(--cp-mint) 51% 65%,var(--cp-meadow) 65% 74%,var(--cp-sun) 74% 84%,var(--cp-amber) 84% 93%,var(--cp-beacon) 93%);
+}
+.topbar { position: relative; }
+.topbar::after { position: absolute; bottom: 0; inset-inline: 0; }
+.page-heading { position: relative; isolation: isolate; overflow: hidden; background: var(--cp-ocean); color: var(--cp-paper); border: 0; }
+.page-heading::after { content: ""; position: absolute; z-index: -1; width: clamp(200px,32vw,460px); aspect-ratio: 1; border-radius: 50%; left: 62%; top: -40%; background: var(--cp-plum); }
+.page-heading .eyebrow { color: var(--cp-sun); }
+.page-heading p:not(.eyebrow),.flight-tag { color: var(--cp-paper); }
+.flight-tag { align-items: center; padding-inline: 20px; }
+.flight-tag svg { width: 120px; background: var(--cp-bg-elevated); border-radius: 40px; padding: 5px 12px; }
+.pass-heading { position: relative; display: flex; align-items: center; gap: 12px; padding-bottom: 18px; }
+.pass-heading::after { position: absolute; left: 0; right: 0; bottom: 0; border-radius: 5px; }
+.pass-stamp { display: grid; place-items: center; background: var(--cp-plum); color: var(--cp-paper); width: 48px; height: 48px; border-radius: 50%; font-size: 26px; }
+.pass-heading :is(h2,.eyebrow) { margin: 0; }
+.map-top { background: var(--cp-ocean); color: var(--cp-paper); }
+.map-top > span:last-child { color: var(--cp-paper); }
+.live-dot { background: var(--cp-sun); }
+.aircraft.selected { background: var(--cp-bg-elevated); border: 2px solid var(--cp-sky); color: var(--cp-link); }
+.aircraft.selected::after { background: var(--cp-ocean); color: var(--cp-paper); }
+.aircraft svg { stroke-width: 2.5; }
+.primary { background: var(--cp-sun); color: var(--cp-plum); border: 2px solid var(--cp-plum); box-shadow: 0 3px 0 var(--cp-plum); font-weight: 750; }
+.primary:hover { background: var(--cp-amber); }
+.instructions { border-top: 6px solid var(--cp-mint); }
+.personal-best { border-top: 6px solid var(--cp-amber); }
+.scoreboard li:not(.empty-board) { margin-block: 4px; background: var(--cp-bg-elevated); border-radius: 8px; padding: 6px 10px; }
+.scoreboard li::marker { color: var(--cp-link); font-weight: 800; }
+.pause-overlay > div { position: relative; overflow: auto; border: 2px solid var(--cp-plum); }
+.pause-overlay > div::before { display: block; width: 72px; border-radius: 4px; margin: 0 auto 16px; }
+.result-score { color: var(--cp-link); }
+.flight-toast { border: 2px solid var(--cp-mint); background: var(--cp-ocean); color: var(--cp-paper); }
+.flight-toast[data-kind="error"] { border-color: var(--cp-amber); background: var(--cp-plum); }
+.cockpit-tools button { border-radius: 24px; border: 2px solid var(--cp-ocean); }
+.cockpit-tools button[aria-pressed="true"] { background: var(--cp-ocean); color: var(--cp-paper); border-color: var(--cp-mint); }
+body[data-playing="true"] .compass { border-radius: 32px; border: 2px solid var(--cp-ocean); }
+body[data-playing="true"] .mission-panel { background: var(--cp-ocean); color: var(--cp-paper); border: 2px solid var(--cp-paper); gap: 8px 14px; padding: 10px 14px; }
+.destination { border-left: 5px solid var(--cp-mint); padding-left: 10px; }
+body[data-playing="true"] .mission-verb { color: var(--cp-paper); font-size: 12px; font-weight: 650; }
+body[data-playing="true"] #mission-name { line-height: 1.15; }
+body[data-playing="true"] .mission-timer strong { background: var(--cp-sun); color: var(--cp-plum); }
+body[data-playing="true"] #mission-time.urgent { background: var(--cp-beacon); color: var(--cp-paper); }
+body[data-playing="true"] .stats span { color: var(--cp-paper); }
+body[data-playing="true"] #quit { color: var(--cp-paper); }
+#route-dots i { border-color: var(--cp-mint); }
+#route-dots .visited { background: var(--cp-sky); }
+#route-dots .visited:nth-child(4n+2) { background: var(--cp-mint); }
+#route-dots .visited:nth-child(4n+3) { background: var(--cp-sun); }
+#route-dots .visited:nth-child(4n) { background: var(--cp-amber); }
+.legend-dot { background: var(--cp-beacon); }
+.legend-water { background: var(--cp-sky); }
+@media (min-width: 761px) {
+  body:not([data-playing="true"]) .game-layout { grid-template-columns: minmax(285px, .7fr) minmax(0, 1.65fr); grid-template-areas: "setup map" "instructions podium"; }
+  body:not([data-playing="true"]) .sidebar { display: contents; }
+  .setup { grid-area: setup; } .map-panel { grid-area: map; } .instructions { grid-area: instructions; } .personal-best { grid-area: podium; }
+  body:not([data-playing="true"]) .game-layout { align-items: start; }
+}
+@media (max-width: 760px) {
+  body:not([data-playing="true"]) .game-layout { display: grid; grid-template-columns: minmax(0,1fr); grid-template-areas: "setup" "map" "podium" "instructions"; }
+  body:not([data-playing="true"]) .sidebar { display: contents; }
+  .setup { grid-area: setup; } .map-panel { grid-area: map; } .instructions { grid-area: instructions; } .personal-best { grid-area: podium; }
+  .page-heading::after { left: 88%; }
+  body[data-playing="true"] .mission-panel { gap: 5px 10px; padding: 8px; }
+}
 </style>
 </head>
 <body>
@@ -297,7 +379,7 @@ body[data-playing="true"] .mission-timer strong { background: var(--cp-accent-so
     <div class="top-actions"><span class="offline"><i></i> Helemaal offline</span><button id="theme" class="icon-button" aria-label="Wissel lichte en donkere weergave" title="Licht / donker">◐</button></div>
   </header>
   <main>
-    <div class="page-heading"><div><p class="eyebrow">JOUW VOLGENDE AVONTUUR</p><h1>Drenthe vanuit de lucht.</h1><p>Elke stip is een bestemming. Naar welke vlieg jij?</p></div><div class="flight-tag"><svg viewBox="0 0 146 56" aria-hidden="true"><use href="#flight-trail"/></svg>VLIEGGEBIED · DRENTHE</div></div>
+    <div class="page-heading"><div><p class="eyebrow">TOPOVLUCHT &nbsp; / &nbsp; VLIEGCLUB</p><h1>Op missie boven Drenthe.</h1><p>Kies je toestel. Zoek de stip. Vlieg erheen!</p></div><div class="flight-tag" aria-hidden="true"><svg viewBox="0 0 146 56"><use href="#flight-trail"/></svg><b>NL · DRENTHE</b></div></div>
     <div class="game-layout">
       <section class="map-panel" aria-label="Vliegkaart van Drenthe">
         <div class="map-top"><span><i class="live-dot"></i> <span id="map-status">KLAAR VOOR VERTREK</span></span><span id="aircraft-label">H01 · HELIKOPTER</span></div>
@@ -319,7 +401,7 @@ body[data-playing="true"] .mission-timer strong { background: var(--cp-accent-so
       </section>
       <aside class="sidebar">
         <section id="setup" class="card setup">
-          <p class="eyebrow">01 / DE HANGAR</p><h2>Klaar, piloot?</h2><p class="muted">Kies je toestel en ga op ontdekking.</p>
+          <div class="pass-heading"><span class="pass-stamp" aria-hidden="true">✈</span><div><p class="eyebrow">01 / DE HANGAR</p><h2>Jouw instapkaart</h2></div></div>
           <label for="pilot">✈ Jouw pilotennaam</label><input id="pilot" maxlength="16" autocomplete="off" placeholder="Bijv. Bliksemvos"><small>Verzin een bijnaam. Gebruik niet je echte naam.</small>
           <label for="province">Waar ga je vliegen?</label>
           <select id="province"><option value="Drenthe">Drenthe</option><option disabled>Groningen · binnenkort</option><option disabled>Friesland · binnenkort</option><option disabled>Overijssel · binnenkort</option><option disabled>Flevoland · binnenkort</option><option disabled>Gelderland · binnenkort</option><option disabled>Utrecht · binnenkort</option><option disabled>Noord-Holland · binnenkort</option><option disabled>Zuid-Holland · binnenkort</option><option disabled>Zeeland · binnenkort</option><option disabled>Noord-Brabant · binnenkort</option><option disabled>Limburg · binnenkort</option></select>
@@ -334,7 +416,7 @@ body[data-playing="true"] .mission-timer strong { background: var(--cp-accent-so
         </section>
         <section id="mission-panel" class="card mission-panel" hidden>
           <p class="eyebrow">02 / JOUW MISSIE</p><div class="mission-progress"><span id="mission-count">OPDRACHT 1 / 12</span><span id="mission-type">PLAATS</span></div>
-          <p id="mission-verb" class="mission-verb">Vlieg naar</p><h2 id="mission-name">Assen</h2><p id="mission-help" class="muted">Vlieg over de juiste rode stip.</p>
+          <div class="destination"><p id="mission-verb" class="mission-verb">Vlieg naar</p><h2 id="mission-name">Assen</h2></div><p id="mission-help" class="muted">Vlieg over de juiste rode stip.</p>
           <div class="mission-timer" aria-label="Resterende vliegtijd"><span>TIJD OVER</span><strong id="mission-time" role="timer">00:45</strong></div>
           <div class="stats"><div><span>PUNTEN</span><strong id="score">0</strong></div><div><span>GEVONDEN</span><strong id="found">0 / 12</strong><div id="route-dots" aria-hidden="true"></div></div></div>
           <div class="progress-track"><div id="progress"></div></div>
@@ -563,8 +645,9 @@ globalThis.PROVINCES = [{"name":"Flevoland","polygons":[[[[5.8114,52.6074],[5.83
     $("feedback").textContent = text;
     $("feedback").dataset.kind = kind;
   }
-  function toast(text) {
+  function toast(text, kind = "") {
     $("flight-toast").textContent = text;
+    $("flight-toast").dataset.kind = kind;
     $("flight-toast").classList.add("visible");
     toastUntil = performance.now() + 2300;
   }
@@ -700,7 +783,7 @@ globalThis.PROVINCES = [{"name":"Flevoland","polygons":[[[[5.8114,52.6074],[5.83
     score = T.penalize(score, 25);
     errors++;
     feedback(`Dat is ${name}. Zoek ${queue[index].name}! −${deducted} punten.`, "error");
-    toast(`Dat is ${name} · probeer verder!`);
+    toast(`Dat is ${name} · probeer verder!`, "error");
     updateStats();
   }
   function update(dt) {
@@ -751,7 +834,8 @@ globalThis.PROVINCES = [{"name":"Flevoland","polygons":[[[[5.8114,52.6074],[5.83
   }
   function readColors() {
     const style = getComputedStyle(document.documentElement);
-    for (const name of ["bg", "bg-elevated", "surface", "border", "border-strong", "text", "text-muted", "accent", "success", "link", "warning"]) {
+    for (const name of ["bg", "bg-elevated", "surface", "border", "border-strong", "text", "text-muted", "accent", "success", "link", "warning",
+      "plum", "ocean", "sky", "mint", "meadow", "sun", "amber", "beacon", "paper"]) {
       colors[name] = style.getPropertyValue(`--cp-${name}`).trim();
     }
   }
@@ -808,9 +892,9 @@ globalThis.PROVINCES = [{"name":"Flevoland","polygons":[[[[5.8114,52.6074],[5.83
     for (let y = 0; y <= T.HEIGHT; y += 100) line(c, [{ x: 0, y }, { x: T.WIDTH, y }], colors["text-muted"], .7);
     c.globalAlpha = .65;
     line(c, T.canal, colors.surface, 7);
-    line(c, T.canal, colors.link, 3.2);
+    line(c, T.canal, colors.sky, 3.2);
     provincePath(c, drenthe);
-    c.strokeStyle = colors.accent;
+    c.strokeStyle = colors.plum;
     c.lineWidth = 2.2;
     c.globalAlpha = roadStyle ? .85 : .40;
     if (roadStyle) c.setLineDash([3, 3]);
@@ -875,10 +959,10 @@ globalThis.PROVINCES = [{"name":"Flevoland","polygons":[[[[5.8114,52.6074],[5.83
     stroke(heli.skids, rim, 6);
     stroke(heli.skids, ink, 3);
     stroke(heli.hull, rim, 6);
-    fill(heli.hull, colors.warning);
+    fill(heli.hull, colors.amber);
     stroke(heli.hull, ink, 2.8);
-    fill(heli.stripe, colors.accent);
-    fill(heli.glass, colors.link);
+    fill(heli.stripe, colors.plum);
+    fill(heli.glass, colors.sky);
     stroke(heli.glass, ink, 1.8);
     line(ctx, [{x:-7,y:-12},{x:-4,y:-16}], rim, 2);
     line(ctx, [{x:0,y:-18},{x:0,y:-9}], ink, 1.2);
@@ -909,11 +993,11 @@ globalThis.PROVINCES = [{"name":"Flevoland","polygons":[[[[5.8114,52.6074],[5.83
       ctx.restore();
     }
     stroke(jet.hull, rim, 6);
-    fill(jet.hull, colors.link);
+    fill(jet.hull, colors.ocean);
     stroke(jet.hull, ink, 2.8);
-    fill(jet.flashes, colors.warning);
+    fill(jet.flashes, colors.sun);
     fill(jet.spine, rim);
-    fill(jet.glass, colors.link);
+    fill(jet.glass, colors.sky);
     stroke(jet.glass, ink, 1.8);
     line(ctx, [{x:-2,y:-16},{x:-1,y:-21}], rim, 1.5);
     line(ctx, [{x:0,y:8},{x:0,y:21}], colors.accent, 3);
@@ -928,10 +1012,15 @@ globalThis.PROVINCES = [{"name":"Flevoland","polygons":[[[[5.8114,52.6074],[5.83
     worldTransform(ctx);
     ctx.drawImage(terrain, 0, 0, T.WIDTH, T.HEIGHT);
     if (trail.length > 1 && state !== "setup") {
-      ctx.globalAlpha = .25;
-      ctx.setLineDash([2, 6]);
-      line(ctx, trail, colors.accent, 2);
-      ctx.setLineDash([]);
+      ctx.globalAlpha = .8;
+      const trailColors = [colors.sky, colors.mint, colors.sun, colors.amber];
+      let previousDot;
+      for (let i = 0, n = 0; i < trail.length; i++) {
+        const p = trail[i];
+        if (previousDot && Math.hypot(previousDot.x - p.x, previousDot.y - p.y) < 14) continue;
+        circle(p.x, p.y, 1 + 1.6 * i / trail.length, trailColors[n++ % 4], colors.ocean, .65);
+        previousDot = p;
+      }
       ctx.globalAlpha = 1;
     }
     const target = queue[index];
@@ -957,11 +1046,13 @@ globalThis.PROVINCES = [{"name":"Flevoland","polygons":[[[[5.8114,52.6074],[5.83
     }
     for (const town of T.towns) {
       const near = state !== "setup" && Math.hypot(town.x - flight.x, town.y - flight.y) < 60;
-      const color = completed.has(town.name) ? colors.success : colors.accent;
+      const found = completed.has(town.name);
+      const color = found ? colors.mint : colors.beacon;
       ctx.globalAlpha = near ? .15 : .06;
       circle(town.x, town.y, near ? 22 : 14, color);
       ctx.globalAlpha = 1;
-      circle(town.x, town.y, near ? 8 : 6, color, colors.surface, 2.5);
+      circle(town.x, town.y, near ? 8 : 6, color, colors.paper, 2.5);
+      if (found) line(ctx, [{x:town.x-3,y:town.y},{x:town.x-1,y:town.y+2},{x:town.x+3,y:town.y-2}], colors.ocean, 1.5);
     }
     if (pointer && state === "playing") {
       ctx.globalAlpha = .55;

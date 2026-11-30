@@ -32,7 +32,7 @@
     <div class="top-actions"><span class="offline"><i></i> Helemaal offline</span><button id="theme" class="icon-button" aria-label="Wissel lichte en donkere weergave" title="Licht / donker">◐</button></div>
   </header>
   <main>
-    <div class="page-heading"><div><p class="eyebrow">JOUW VOLGENDE AVONTUUR</p><h1>Drenthe vanuit de lucht.</h1><p>Elke stip is een bestemming. Naar welke vlieg jij?</p></div><div class="flight-tag"><svg viewBox="0 0 146 56" aria-hidden="true"><use href="#flight-trail"/></svg>VLIEGGEBIED · DRENTHE</div></div>
+    <div class="page-heading"><div><p class="eyebrow">TOPOVLUCHT &nbsp; / &nbsp; VLIEGCLUB</p><h1>Op missie boven Drenthe.</h1><p>Kies je toestel. Zoek de stip. Vlieg erheen!</p></div><div class="flight-tag" aria-hidden="true"><svg viewBox="0 0 146 56"><use href="#flight-trail"/></svg><b>NL · DRENTHE</b></div></div>
     <div class="game-layout">
       <section class="map-panel" aria-label="Vliegkaart van Drenthe">
         <div class="map-top"><span><i class="live-dot"></i> <span id="map-status">KLAAR VOOR VERTREK</span></span><span id="aircraft-label">H01 · HELIKOPTER</span></div>
@@ -54,7 +54,7 @@
       </section>
       <aside class="sidebar">
         <section id="setup" class="card setup">
-          <p class="eyebrow">01 / DE HANGAR</p><h2>Klaar, piloot?</h2><p class="muted">Kies je toestel en ga op ontdekking.</p>
+          <div class="pass-heading"><span class="pass-stamp" aria-hidden="true">✈</span><div><p class="eyebrow">01 / DE HANGAR</p><h2>Jouw instapkaart</h2></div></div>
           <label for="pilot">✈ Jouw pilotennaam</label><input id="pilot" maxlength="16" autocomplete="off" placeholder="Bijv. Bliksemvos"><small>Verzin een bijnaam. Gebruik niet je echte naam.</small>
           <label for="province">Waar ga je vliegen?</label>
           <select id="province"><option value="Drenthe">Drenthe</option><option disabled>Groningen · binnenkort</option><option disabled>Friesland · binnenkort</option><option disabled>Overijssel · binnenkort</option><option disabled>Flevoland · binnenkort</option><option disabled>Gelderland · binnenkort</option><option disabled>Utrecht · binnenkort</option><option disabled>Noord-Holland · binnenkort</option><option disabled>Zuid-Holland · binnenkort</option><option disabled>Zeeland · binnenkort</option><option disabled>Noord-Brabant · binnenkort</option><option disabled>Limburg · binnenkort</option></select>
@@ -69,7 +69,7 @@
         </section>
         <section id="mission-panel" class="card mission-panel" hidden>
           <p class="eyebrow">02 / JOUW MISSIE</p><div class="mission-progress"><span id="mission-count">OPDRACHT 1 / 12</span><span id="mission-type">PLAATS</span></div>
-          <p id="mission-verb" class="mission-verb">Vlieg naar</p><h2 id="mission-name">Assen</h2><p id="mission-help" class="muted">Vlieg over de juiste rode stip.</p>
+          <div class="destination"><p id="mission-verb" class="mission-verb">Vlieg naar</p><h2 id="mission-name">Assen</h2></div><p id="mission-help" class="muted">Vlieg over de juiste rode stip.</p>
           <div class="mission-timer" aria-label="Resterende vliegtijd"><span>TIJD OVER</span><strong id="mission-time" role="timer">00:45</strong></div>
           <div class="stats"><div><span>PUNTEN</span><strong id="score">0</strong></div><div><span>GEVONDEN</span><strong id="found">0 / 12</strong><div id="route-dots" aria-hidden="true"></div></div></div>
           <div class="progress-track"><div id="progress"></div></div>

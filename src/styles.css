@@ -263,3 +263,85 @@ body[data-playing="true"] .mission-timer strong { background: var(--cp-accent-so
   body[data-playing="true"] .cockpit-tools button { font-size: 14px !important; }
   body[data-playing="true"] .compass { top: 100px; right: 8px; }
 }
+
+/* Flight-club colours are shared by the interface and the canvas renderer. */
+:root {
+  --cp-plum: #482267; --cp-ocean: #124780; --cp-sky: #289ebb;
+  --cp-mint: #82baa5; --cp-meadow: #8fa83e; --cp-sun: #f7da00;
+  --cp-amber: #fbae17; --cp-beacon: #c3122f; --cp-paper: #fff;
+  --cp-bg: #f3f7f5; --cp-bg-elevated: #f7faf8; --cp-text: #192e46;
+  --cp-border: #cfddd9; --cp-accent: var(--cp-beacon); --cp-accent-hover: #9e1128;
+  --cp-link: var(--cp-ocean); --cp-success: #39795f; --cp-warning: var(--cp-amber);
+}
+html[data-theme="dark"] {
+  --cp-bg: #122234; --cp-bg-elevated: #1b3146; --cp-surface: #203647;
+  --cp-text: #eff8f5; --cp-text-muted: #bdd2d2; --cp-text-soft: #aac3c2;
+  --cp-border: #475f6e; --cp-border-strong: #94adb1;
+  --cp-panel: #203647ed; --cp-panel-strong: #203647fa; --cp-overlay: #142a3bdc;
+  --cp-warning: var(--cp-amber); --cp-link: #75cee2; --cp-success: var(--cp-mint);
+}
+.topbar { height: 66px; background: var(--cp-surface); border: 0; }
+.topbar::after,.pass-heading::after,.pause-overlay > div::before {
+  content: ""; height: 5px;
+  background: linear-gradient(90deg,var(--cp-plum) 0 18%,var(--cp-ocean) 18% 36%,var(--cp-sky) 36% 51%,var(--cp-mint) 51% 65%,var(--cp-meadow) 65% 74%,var(--cp-sun) 74% 84%,var(--cp-amber) 84% 93%,var(--cp-beacon) 93%);
+}
+.topbar { position: relative; }
+.topbar::after { position: absolute; bottom: 0; inset-inline: 0; }
+.page-heading { position: relative; isolation: isolate; overflow: hidden; background: var(--cp-ocean); color: var(--cp-paper); border: 0; }
+.page-heading::after { content: ""; position: absolute; z-index: -1; width: clamp(200px,32vw,460px); aspect-ratio: 1; border-radius: 50%; left: 62%; top: -40%; background: var(--cp-plum); }
+.page-heading .eyebrow { color: var(--cp-sun); }
+.page-heading p:not(.eyebrow),.flight-tag { color: var(--cp-paper); }
+.flight-tag { align-items: center; padding-inline: 20px; }
+.flight-tag svg { width: 120px; background: var(--cp-bg-elevated); border-radius: 40px; padding: 5px 12px; }
+.pass-heading { position: relative; display: flex; align-items: center; gap: 12px; padding-bottom: 18px; }
+.pass-heading::after { position: absolute; left: 0; right: 0; bottom: 0; border-radius: 5px; }
+.pass-stamp { display: grid; place-items: center; background: var(--cp-plum); color: var(--cp-paper); width: 48px; height: 48px; border-radius: 50%; font-size: 26px; }
+.pass-heading :is(h2,.eyebrow) { margin: 0; }
+.map-top { background: var(--cp-ocean); color: var(--cp-paper); }
+.map-top > span:last-child { color: var(--cp-paper); }
+.live-dot { background: var(--cp-sun); }
+.aircraft.selected { background: var(--cp-bg-elevated); border: 2px solid var(--cp-sky); color: var(--cp-link); }
+.aircraft.selected::after { background: var(--cp-ocean); color: var(--cp-paper); }
+.aircraft svg { stroke-width: 2.5; }
+.primary { background: var(--cp-sun); color: var(--cp-plum); border: 2px solid var(--cp-plum); box-shadow: 0 3px 0 var(--cp-plum); font-weight: 750; }
+.primary:hover { background: var(--cp-amber); }
+.instructions { border-top: 6px solid var(--cp-mint); }
+.personal-best { border-top: 6px solid var(--cp-amber); }
+.scoreboard li:not(.empty-board) { margin-block: 4px; background: var(--cp-bg-elevated); border-radius: 8px; padding: 6px 10px; }
+.scoreboard li::marker { color: var(--cp-link); font-weight: 800; }
+.pause-overlay > div { position: relative; overflow: auto; border: 2px solid var(--cp-plum); }
+.pause-overlay > div::before { display: block; width: 72px; border-radius: 4px; margin: 0 auto 16px; }
+.result-score { color: var(--cp-link); }
+.flight-toast { border: 2px solid var(--cp-mint); background: var(--cp-ocean); color: var(--cp-paper); }
+.flight-toast[data-kind="error"] { border-color: var(--cp-amber); background: var(--cp-plum); }
+.cockpit-tools button { border-radius: 24px; border: 2px solid var(--cp-ocean); }
+.cockpit-tools button[aria-pressed="true"] { background: var(--cp-ocean); color: var(--cp-paper); border-color: var(--cp-mint); }
+body[data-playing="true"] .compass { border-radius: 32px; border: 2px solid var(--cp-ocean); }
+body[data-playing="true"] .mission-panel { background: var(--cp-ocean); color: var(--cp-paper); border: 2px solid var(--cp-paper); gap: 8px 14px; padding: 10px 14px; }
+.destination { border-left: 5px solid var(--cp-mint); padding-left: 10px; }
+body[data-playing="true"] .mission-verb { color: var(--cp-paper); font-size: 12px; font-weight: 650; }
+body[data-playing="true"] #mission-name { line-height: 1.15; }
+body[data-playing="true"] .mission-timer strong { background: var(--cp-sun); color: var(--cp-plum); }
+body[data-playing="true"] #mission-time.urgent { background: var(--cp-beacon); color: var(--cp-paper); }
+body[data-playing="true"] .stats span { color: var(--cp-paper); }
+body[data-playing="true"] #quit { color: var(--cp-paper); }
+#route-dots i { border-color: var(--cp-mint); }
+#route-dots .visited { background: var(--cp-sky); }
+#route-dots .visited:nth-child(4n+2) { background: var(--cp-mint); }
+#route-dots .visited:nth-child(4n+3) { background: var(--cp-sun); }
+#route-dots .visited:nth-child(4n) { background: var(--cp-amber); }
+.legend-dot { background: var(--cp-beacon); }
+.legend-water { background: var(--cp-sky); }
+@media (min-width: 761px) {
+  body:not([data-playing="true"]) .game-layout { grid-template-columns: minmax(285px, .7fr) minmax(0, 1.65fr); grid-template-areas: "setup map" "instructions podium"; }
+  body:not([data-playing="true"]) .sidebar { display: contents; }
+  .setup { grid-area: setup; } .map-panel { grid-area: map; } .instructions { grid-area: instructions; } .personal-best { grid-area: podium; }
+  body:not([data-playing="true"]) .game-layout { align-items: start; }
+}
+@media (max-width: 760px) {
+  body:not([data-playing="true"]) .game-layout { display: grid; grid-template-columns: minmax(0,1fr); grid-template-areas: "setup" "map" "podium" "instructions"; }
+  body:not([data-playing="true"]) .sidebar { display: contents; }
+  .setup { grid-area: setup; } .map-panel { grid-area: map; } .instructions { grid-area: instructions; } .personal-best { grid-area: podium; }
+  .page-heading::after { left: 88%; }
+  body[data-playing="true"] .mission-panel { gap: 5px 10px; padding: 8px; }
+}

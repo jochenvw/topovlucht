@@ -89,8 +89,9 @@
     $("feedback").textContent = text;
     $("feedback").dataset.kind = kind;
   }
-  function toast(text) {
+  function toast(text, kind = "") {
     $("flight-toast").textContent = text;
+    $("flight-toast").dataset.kind = kind;
     $("flight-toast").classList.add("visible");
     toastUntil = performance.now() + 2300;
   }
@@ -226,7 +227,7 @@
     score = T.penalize(score, 25);
     errors++;
     feedback(`Dat is ${name}. Zoek ${queue[index].name}! −${deducted} punten.`, "error");
-    toast(`Dat is ${name} · probeer verder!`);
+    toast(`Dat is ${name} · probeer verder!`, "error");
     updateStats();
   }
   function update(dt) {
@@ -277,7 +278,8 @@
   }
   function readColors() {
     const style = getComputedStyle(document.documentElement);
-    for (const name of ["bg", "bg-elevated", "surface", "border", "border-strong", "text", "text-muted", "accent", "success", "link", "warning"]) {
+    for (const name of ["bg", "bg-elevated", "surface", "border", "border-strong", "text", "text-muted", "accent", "success", "link", "warning",
+      "plum", "ocean", "sky", "mint", "meadow", "sun", "amber", "beacon", "paper"]) {
       colors[name] = style.getPropertyValue(`--cp-${name}`).trim();
     }
   }
@@ -334,9 +336,9 @@
     for (let y = 0; y <= T.HEIGHT; y += 100) line(c, [{ x: 0, y }, { x: T.WIDTH, y }], colors["text-muted"], .7);
     c.globalAlpha = .65;
     line(c, T.canal, colors.surface, 7);
-    line(c, T.canal, colors.link, 3.2);
+    line(c, T.canal, colors.sky, 3.2);
     provincePath(c, drenthe);
-    c.strokeStyle = colors.accent;
+    c.strokeStyle = colors.plum;
     c.lineWidth = 2.2;
     c.globalAlpha = roadStyle ? .85 : .40;
     if (roadStyle) c.setLineDash([3, 3]);
@@ -401,10 +403,10 @@
     stroke(heli.skids, rim, 6);
     stroke(heli.skids, ink, 3);
     stroke(heli.hull, rim, 6);
-    fill(heli.hull, colors.warning);
+    fill(heli.hull, colors.amber);
     stroke(heli.hull, ink, 2.8);
-    fill(heli.stripe, colors.accent);
-    fill(heli.glass, colors.link);
+    fill(heli.stripe, colors.plum);
+    fill(heli.glass, colors.sky);
     stroke(heli.glass, ink, 1.8);
     line(ctx, [{x:-7,y:-12},{x:-4,y:-16}], rim, 2);
     line(ctx, [{x:0,y:-18},{x:0,y:-9}], ink, 1.2);
@@ -435,11 +437,11 @@
       ctx.restore();
     }
     stroke(jet.hull, rim, 6);
-    fill(jet.hull, colors.link);
+    fill(jet.hull, colors.ocean);
     stroke(jet.hull, ink, 2.8);
-    fill(jet.flashes, colors.warning);
+    fill(jet.flashes, colors.sun);
     fill(jet.spine, rim);
-    fill(jet.glass, colors.link);
+    fill(jet.glass, colors.sky);
     stroke(jet.glass, ink, 1.8);
     line(ctx, [{x:-2,y:-16},{x:-1,y:-21}], rim, 1.5);
     line(ctx, [{x:0,y:8},{x:0,y:21}], colors.accent, 3);
@@ -454,10 +456,15 @@
     worldTransform(ctx);
     ctx.drawImage(terrain, 0, 0, T.WIDTH, T.HEIGHT);
     if (trail.length > 1 && state !== "setup") {
-      ctx.globalAlpha = .25;
-      ctx.setLineDash([2, 6]);
-      line(ctx, trail, colors.accent, 2);
-      ctx.setLineDash([]);
+      ctx.globalAlpha = .8;
+      const trailColors = [colors.sky, colors.mint, colors.sun, colors.amber];
+      let previousDot;
+      for (let i = 0, n = 0; i < trail.length; i++) {
+        const p = trail[i];
+        if (previousDot && Math.hypot(previousDot.x - p.x, previousDot.y - p.y) < 14) continue;
+        circle(p.x, p.y, 1 + 1.6 * i / trail.length, trailColors[n++ % 4], colors.ocean, .65);
+        previousDot = p;
+      }
       ctx.globalAlpha = 1;
     }
     const target = queue[index];
@@ -483,11 +490,13 @@
     }
     for (const town of T.towns) {
       const near = state !== "setup" && Math.hypot(town.x - flight.x, town.y - flight.y) < 60;
-      const color = completed.has(town.name) ? colors.success : colors.accent;
+      const found = completed.has(town.name);
+      const color = found ? colors.mint : colors.beacon;
       ctx.globalAlpha = near ? .15 : .06;
       circle(town.x, town.y, near ? 22 : 14, color);
       ctx.globalAlpha = 1;
-      circle(town.x, town.y, near ? 8 : 6, color, colors.surface, 2.5);
+      circle(town.x, town.y, near ? 8 : 6, color, colors.paper, 2.5);
+      if (found) line(ctx, [{x:town.x-3,y:town.y},{x:town.x-1,y:town.y+2},{x:town.x+3,y:town.y-2}], colors.ocean, 1.5);
     }
     if (pointer && state === "playing") {
       ctx.globalAlpha = .55;
