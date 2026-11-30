@@ -831,7 +831,62 @@ globalThis.PROVINCES = [{"name":"Flevoland","polygons":[[[[5.8114,52.6074],[5.83
     if (fill) { ctx.fillStyle = fill; ctx.fill(); }
     if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width; ctx.stroke(); }
   }
+  const heli = Object.fromEntries(Object.entries({
+    hull: "M0 -23 C9 -23 14 -14 14 -4 L13 9 Q12 18 5 21 L3 36 L9 39 L9 42 L1 41 L-9 43 L-9 39 L-3 36 L-5 21 Q-13 18 -13 9 L-14 -4 C-14 -14 -9 -23 0 -23 Z",
+    glass: "M-10 -9 Q-9 -19 0 -20 Q9 -19 10 -9 L8 -5 Q0 -8 -8 -5 Z",
+    stripe: "M-12 8 Q0 14 12 8 L11 13 Q0 19 -11 13 Z",
+    skids: "M-18 -9 Q-20 -7 -19 -2 L-17 16 Q-17 19 -15 20 M18 -9 Q20 -7 19 -2 L17 16 Q17 19 15 20 M-18 1 L18 1 M-17 13 L17 13",
+    blade: "M2 -1 L28 -3.2 Q33 -4 35 -2.5 L36 -.5 L29 1.5 L3 2 Z"
+  }).map(([name, path]) => [name, new Path2D(path)]));
+  function drawHelicopter(now) {
+    // Keep dark ink and a pale rim even when the interface colours invert.
+    const darkUI = document.documentElement.dataset.theme === "dark";
+    const ink = darkUI ? colors.surface : colors.text;
+    const rim = darkUI ? colors.text : colors.surface;
+    const size = Math.max(.80, Math.min(1.38, view.scale)) / view.scale;
+    ctx.save();
+    ctx.translate(flight.x, flight.y);
+    ctx.scale(size, size);
+    ctx.save();
+    ctx.translate(5, 8);
+    ctx.rotate(flight.heading + Math.PI / 2);
+    ctx.globalAlpha = .26;
+    ctx.fillStyle = ink;
+    ctx.fill(heli.hull);
+    ctx.restore();
+    ctx.rotate(flight.heading + Math.PI / 2);
+    ctx.lineJoin = ctx.lineCap = "round";
+    function stroke(path, color, width) {
+      ctx.strokeStyle = color; ctx.lineWidth = width; ctx.stroke(path);
+    }
+    function fill(path, color) { ctx.fillStyle = color; ctx.fill(path); }
+    stroke(heli.skids, rim, 6);
+    stroke(heli.skids, ink, 3);
+    stroke(heli.hull, rim, 6);
+    fill(heli.hull, colors.warning);
+    stroke(heli.hull, ink, 2.8);
+    fill(heli.stripe, colors.accent);
+    fill(heli.glass, colors.link);
+    stroke(heli.glass, ink, 1.8);
+    line(ctx, [{x:-7,y:-12},{x:-4,y:-16}], rim, 2);
+    line(ctx, [{x:0,y:-18},{x:0,y:-9}], ink, 1.2);
+    circle(0, 38, 4.2, ink, rim, 1.4);
+    line(ctx, [{x:-3,y:40},{x:3,y:36}], colors.warning, 2);
+    ctx.save();
+    ctx.rotate(-.25 + (state === "playing" && !reducedMotion ? now / 165 : 0));
+    for (let i = 0; i < 3; i++) {
+      stroke(heli.blade, rim, 2.8);
+      fill(heli.blade, ink);
+      line(ctx, [{x:29,y:-.9},{x:33,y:-1.6}], colors.warning, 2);
+      ctx.rotate(2 * Math.PI / 3);
+    }
+    ctx.restore();
+    circle(0, 0, 4.4, rim, ink, 1.8);
+    circle(0, 0, 2.1, colors.accent);
+    ctx.restore();
+  }
   function drawCraft(now) {
+    if (aircraft === "helicopter") { drawHelicopter(now); return; }
     ctx.save();
     ctx.translate(flight.x + 7, flight.y + 10);
     ctx.rotate(flight.heading + Math.PI / 2);
@@ -846,29 +901,14 @@ globalThis.PROVINCES = [{"name":"Flevoland","polygons":[[[[5.8114,52.6074],[5.83
     ctx.strokeStyle = colors.text;
     ctx.lineWidth = 2;
     ctx.lineJoin = "round";
-    if (aircraft === "jet") {
-      ctx.beginPath();
-      [[0,-24],[4,-4],[23,10],[23,14],[4,8],[3,20],[10,25],[-10,25],[-3,20],[-4,8],[-23,14],[-23,10],[-4,-4]].forEach(([x,y],i) => i ? ctx.lineTo(x,y) : ctx.moveTo(x,y));
-      ctx.closePath(); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = colors.accent;
-      ctx.fillRect(-2, -11, 4, 14);
-      if (state === "playing" && Math.hypot(flight.vx, flight.vy) > 30) {
-        ctx.strokeStyle = colors.warning; ctx.lineWidth = 3;
-        ctx.beginPath(); ctx.moveTo(0, 24); ctx.lineTo(0, reducedMotion ? 32 : 30 + Math.sin(now / 40) * 4); ctx.stroke();
-      }
-    } else {
-      line(ctx, [{ x: 0, y: 8 }, { x: 0, y: 32 }], colors.text, 4);
-      line(ctx, [{ x: -7, y: 28 }, { x: 7, y: 28 }], colors.text, 2);
-      line(ctx, [{ x: -12, y: -7 }, { x: -12, y: 15 }], colors.text, 2);
-      line(ctx, [{ x: 12, y: -7 }, { x: 12, y: 15 }], colors.text, 2);
-      ctx.beginPath(); ctx.ellipse(0, -1, 8, 15, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = colors.accent; ctx.beginPath(); ctx.ellipse(0, -7, 5, 6, 0, Math.PI, Math.PI * 2); ctx.fill();
-      ctx.save();
-      if (state === "playing" && !reducedMotion) ctx.rotate(now / 48);
-      line(ctx, [{ x: -28, y: 0 }, { x: 28, y: 0 }], colors.text, 2.7);
-      line(ctx, [{ x: 0, y: -25 }, { x: 0, y: 25 }], colors.text, 1.5);
-      ctx.restore();
-      circle(0, 0, 3, colors.accent);
+    ctx.beginPath();
+    [[0,-24],[4,-4],[23,10],[23,14],[4,8],[3,20],[10,25],[-10,25],[-3,20],[-4,8],[-23,14],[-23,10],[-4,-4]].forEach(([x,y],i) => i ? ctx.lineTo(x,y) : ctx.moveTo(x,y));
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = colors.accent;
+    ctx.fillRect(-2, -11, 4, 14);
+    if (state === "playing" && Math.hypot(flight.vx, flight.vy) > 30) {
+      ctx.strokeStyle = colors.warning; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(0, 24); ctx.lineTo(0, reducedMotion ? 32 : 30 + Math.sin(now / 40) * 4); ctx.stroke();
     }
     ctx.restore();
   }
