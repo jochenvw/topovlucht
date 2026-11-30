@@ -234,6 +234,36 @@ body.modal-flight .mission-panel, body.modal-flight .cockpit-tools { visibility:
 body[data-playing="true"] .scale { bottom: auto; top: 62px; left: 14px; background: var(--cp-panel); padding: 4px; }
 body[data-playing="true"] .compass { background: var(--cp-panel); border-radius: 8px; padding: 6px; }
 body[data-playing="true"] .flight-toast { top: 92px; }
+
+.setup label, .aircraft strong { font-size: 15px; }
+.setup input, .setup select { width: 100%; min-height: 48px; font: inherit; }
+.setup input { background: var(--cp-bg-elevated); color: var(--cp-text); border: 1px solid var(--cp-border-strong); border-radius: 10px; padding: 8px 12px; }
+.setup small, .setup .start-note { font-size: 12px; }
+.primary { min-height: 50px; font-size: 17px; }
+.cockpit-tools button, body[data-playing="true"] :is(#hint,#quit,#pause), .pause-overlay button { min-height: 44px; font-size: 15px; font-weight: 650; }
+.cockpit-tools button, body[data-playing="true"] :is(#hint,#pause) { box-shadow: 0 2px 0 var(--cp-border-strong); }
+.cockpit-tools button:active, .primary:active, .secondary:active { transform: translateY(1px); }
+body[data-playing="true"] .stats strong { font-size: 18px; }
+body[data-playing="true"] .stats span { font-size: 10px; }
+body[data-playing="true"] .mission-timer strong { background: var(--cp-accent-soft); color: var(--cp-accent); padding: 4px 8px; border-radius: 10px; font-size: 23px; }
+#mission-time::before { content: "⏱ "; }
+#mission-time.urgent { background: var(--cp-danger); color: var(--cp-surface); }
+#mission-time.urgent::before { content: "⚠ "; }
+#road-credit { top: calc(max(12px,env(safe-area-inset-top)) + 48px); }
+.scoreboard { text-align: left; padding-left: 32px; margin: 8px 0 16px; }
+.scoreboard li { padding: 3px; font-weight: 600; overflow-wrap: anywhere; }
+.scoreboard li::marker { color: var(--cp-accent); }
+.scoreboard .empty-board { font-size: 14px; font-weight: 400; list-style: "☆ "; }
+.personal-best { border-radius: 16px; background: var(--cp-surface); padding: 20px; border: 1px solid var(--cp-border); }
+.personal-best p, .results h3 { margin: 8px 0; }
+.results { max-height: 100%; overflow-y: auto; }
+@media (max-width: 760px) {
+  body[data-playing="true"] .mission-panel { width: calc(100% - 16px); gap: 4px 8px; }
+  body[data-playing="true"] #mission-name { font-size: 18px; }
+  body[data-playing="true"] #quit { padding-inline: 5px; font-size: 13px; }
+  body[data-playing="true"] .cockpit-tools button { font-size: 14px !important; }
+  body[data-playing="true"] .compass { top: 100px; right: 8px; }
+}
 </style>
 </head>
 <body>
@@ -256,7 +286,7 @@ body[data-playing="true"] .flight-toast { top: 92px; }
           <div id="flight-toast" class="flight-toast" role="status" aria-live="polite"></div>
           <div id="idle-note" class="idle-note"><span class="tiny-cross">+</span> JOUW SPEELVELD <span class="tiny-cross">+</span><strong>12 plaatsen. Eén piloot.</strong>De rode stippen wachten op je.</div>
           <div id="pause-overlay" class="pause-overlay" hidden><div><span class="eyebrow">EVEN AAN DE GROND</span><h2>Vlucht gepauzeerd</h2><p>De tijd staat stil. Klaar om verder te vliegen?</p><button id="resume" class="primary">Verder vliegen <span>→</span></button></div></div>
-          <div id="result-overlay" class="pause-overlay" hidden><div class="results"><span class="eyebrow">MISSIE VOLBRACHT</span><h2>Goed gevlogen, piloot!</h2><p id="result-summary"></p><strong id="result-score" class="result-score">0</strong><span>punten verdiend</span><p id="result-detail"></p><p id="result-best"></p><button id="again" class="primary">Nog een vlucht <span>↗</span></button><button id="result-settings" class="text-button">Terug naar de hangar</button></div></div>
+          <div id="result-overlay" class="pause-overlay" hidden><div class="results"><span id="result-banner" class="eyebrow"></span><h2 id="result-title"></h2><p id="result-summary"></p><strong id="result-score" class="result-score">0</strong><span>punten verdiend</span><p id="result-detail"></p><p id="result-best"></p><h3>🏆 Pilotenpodium</h3><ol id="result-board" class="scoreboard"></ol><button id="again" class="primary">Nog een vlucht <span>↗</span></button><button id="result-settings" class="text-button">Terug naar de hangar</button></div></div>
           <div class="scale" aria-hidden="true"><span></span>5 km</div>
           <div class="map-coordinates" aria-hidden="true">52°52′ N &nbsp; 6°36′ O</div>
         </div>
@@ -265,6 +295,7 @@ body[data-playing="true"] .flight-toast { top: 92px; }
       <aside class="sidebar">
         <section id="setup" class="card setup">
           <p class="eyebrow">01 / DE HANGAR</p><h2>Klaar, piloot?</h2><p class="muted">Kies je toestel en ga op ontdekking.</p>
+          <label for="pilot">✈ Jouw pilotennaam</label><input id="pilot" maxlength="16" autocomplete="off" placeholder="Bijv. Bliksemvos"><small>Verzin een bijnaam. Gebruik niet je echte naam.</small>
           <label for="province">Waar ga je vliegen?</label>
           <select id="province"><option value="Drenthe">Drenthe</option><option disabled>Groningen · binnenkort</option><option disabled>Friesland · binnenkort</option><option disabled>Overijssel · binnenkort</option><option disabled>Flevoland · binnenkort</option><option disabled>Gelderland · binnenkort</option><option disabled>Utrecht · binnenkort</option><option disabled>Noord-Holland · binnenkort</option><option disabled>Zuid-Holland · binnenkort</option><option disabled>Zeeland · binnenkort</option><option disabled>Noord-Brabant · binnenkort</option><option disabled>Limburg · binnenkort</option></select>
           <label id="aircraft-choice">Kies je toestel</label>
@@ -274,12 +305,12 @@ body[data-playing="true"] .flight-toast { top: 92px; }
           </div>
           <label for="mode">Wat wil je oefenen?</label><select id="mode"><option value="towns">De 12 plaatsen</option><option value="worksheet">Hele werkblad · 17 opdrachten</option></select>
           <p id="mode-description" class="field-note">Van Roden tot Schoonebeek. Vind alle rode stippen.</p>
-          <button id="start" class="primary">Start je vlucht <span>↗</span></button><p class="start-note">Geen account. Geen download. Gewoon vliegen.</p>
+          <button id="start" class="primary">Klaar voor vertrek! <span>↗</span></button><p class="start-note">⏱ Je hebt 45 seconden per plek. Gevonden? Dan krijg je weer 45 seconden!</p>
         </section>
         <section id="mission-panel" class="card mission-panel" hidden>
           <p class="eyebrow">02 / JOUW MISSIE</p><div class="mission-progress"><span id="mission-count">OPDRACHT 1 / 12</span><span id="mission-type">PLAATS</span></div>
           <p id="mission-verb" class="mission-verb">Vlieg naar</p><h2 id="mission-name">Assen</h2><p id="mission-help" class="muted">Vlieg over de juiste rode stip.</p>
-          <div class="mission-timer"><span>TIJD VOOR DEZE OPDRACHT</span><strong id="mission-time">00:00</strong></div>
+          <div class="mission-timer" aria-label="Resterende vliegtijd"><span>TIJD OVER</span><strong id="mission-time" role="timer">00:45</strong></div>
           <div class="stats"><div><span>PUNTEN</span><strong id="score">0</strong></div><div><span>GEVONDEN</span><strong id="found">0 / 12</strong></div></div>
           <div class="progress-track"><div id="progress"></div></div>
           <div id="feedback" class="feedback" role="status" aria-live="polite">Rustig opstijgen. Jij kunt dit!</div>
@@ -287,7 +318,7 @@ body[data-playing="true"] .flight-toast { top: 92px; }
           <div class="flight-actions"><button id="pause" class="secondary">Pauzeren <kbd>P</kbd></button><button id="quit" class="text-button">Naar de hangar</button></div>
         </section>
         <section class="card instructions"><p class="eyebrow">ZO WERKT HET</p><div class="instruction-row"><span class="instruction-number">1</span><p><strong>Luister naar je missie</strong><br>Zoek de gevraagde plek op de kaart.</p></div><div class="instruction-row"><span class="instruction-number">2</span><p><strong>Neem de stuurknuppel</strong><br><kbd>↑</kbd> <kbd>←</kbd> <kbd>↓</kbd> <kbd>→</kbd> of <kbd>W A S D</kbd><br>Of houd muis / vinger op de kaart.</p></div><div class="instruction-row"><span class="instruction-number">3</span><p><strong>Vlieg er recht overheen</strong><br>Goed: 100 + snelheidsbonus.<br>Verkeerde plek: −25 punten.</p></div></section>
-        <div class="personal-best"><span>♧ <span id="best-label">JOUW VLIEGRECORD</span></span><strong id="best">Nog een wereld te ontdekken.</strong></div>
+        <div class="personal-best"><h2>🏆 Pilotenpodium</h2><p>De beste vijf piloten in deze oefenmodus, op dit apparaat.</p><ol id="hangar-board" class="scoreboard"></ol><span id="best-label"></span><strong id="best"></strong></div>
       </aside>
     </div>
     <footer><span>Grote avonturen beginnen met een kleine vlucht.</span><button id="about-button" class="text-button">Over deze kaart ↗</button></footer>
@@ -388,7 +419,7 @@ globalThis.PROVINCES = [{"name":"Flevoland","polygons":[[[[5.8114,52.6074],[5.83
     }
     // Slow the jet on final approach so its turn radius cannot trap it around a dot.
     const approach = isJet && input.pointer ? Math.max(.18, Math.min(1, magnitude / 100)) : 1;
-    const speed = magnitude ? (isJet ? 108 : 65) * approach : 0;
+    const speed = magnitude ? (isJet ? 160 : 65) * approach : 0;
     const response = 1 - Math.exp(-dt * (isJet ? 4 : 9));
     flight.vx += ((isJet ? Math.cos(flight.heading) : dx / (magnitude || 1)) * speed - flight.vx) * response;
     flight.vy += ((isJet ? Math.sin(flight.heading) : dy / (magnitude || 1)) * speed - flight.vy) * response;
@@ -436,13 +467,55 @@ globalThis.PROVINCES = [{"name":"Flevoland","polygons":[[[[5.8114,52.6074],[5.83
   terrain.height = 2160;
   const time = seconds => `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`;
   const bestKey = () => `topovlucht:drenthe:${aircraft}:${$("mode").value}:v1`;
+  const missionLimit = 45;
+  const boardKey = () => `topovlucht:podium:${$("mode").value}:v1`;
+  let pilot, boards = {};
+  function readBoard() {
+    const key = boardKey();
+    if (!boards[key]) {
+      try {
+        const rows = JSON.parse(localStorage.getItem(key) || "[]");
+        boards[key] = Array.isArray(rows) ? rows.filter(row => row && typeof row.name === "string" &&
+          Number.isFinite(row.score) && ["jet", "helicopter"].includes(row.aircraft)).slice(0, 5) : [];
+      } catch { boards[key] = []; }
+    }
+    return boards[key];
+  }
+  function drawBoards() {
+    const rows = readBoard();
+    for (const id of ["hangar-board", "result-board"]) {
+      const list = $(id);
+      list.replaceChildren();
+      for (const row of rows) {
+        const item = document.createElement("li");
+        item.textContent = `${row.name} · ${row.aircraft === "jet" ? "Jet" : "Heli"} · ${row.score} pt`;
+        list.append(item);
+      }
+      if (!rows.length) {
+        const item = document.createElement("li");
+        item.className = "empty-board";
+        item.textContent = "Het podium is nog leeg. Verover de eerste plek!";
+        list.append(item);
+      }
+    }
+  }
+  function saveFlight() {
+    const rows = readBoard();
+    const previous = rows.find(row => row.name.toLocaleLowerCase("nl") === pilot.toLocaleLowerCase("nl"));
+    if (!score || (previous && previous.score >= score)) return;
+    boards[boardKey()] = [...rows.filter(row => row !== previous), { name: pilot, score, aircraft }]
+      .sort((a, b) => b.score - a.score).slice(0, 5);
+    try { localStorage.setItem(boardKey(), JSON.stringify(boards[boardKey()])); }
+    catch { bestAvailable = false; }
+  }
   function getBest() {
     try { return Math.max(0, Number(localStorage.getItem(bestKey())) || 0); }
     catch { bestAvailable = false; return 0; }
   }
   function showBest() {
+    drawBoards();
     const best = getBest();
-    $("best-label").textContent = `JOUW VLIEGRECORD · ${aircraft === "jet" ? "JET" : "HELI"}`;
+    $("best-label").textContent = `TOESTELRECORD · ${aircraft === "jet" ? "JET" : "HELI"}`;
     $("best").textContent = !bestAvailable ? "Opslaan niet beschikbaar in deze browser." :
       best ? `${best.toLocaleString("nl-NL")} punten · ${$("mode").value === "towns" ? "12 plaatsen" : "hele werkblad"}` : "Nog een wereld te ontdekken.";
   }
@@ -486,7 +559,8 @@ globalThis.PROVINCES = [{"name":"Flevoland","polygons":[[[[5.8114,52.6074],[5.83
       water: "Vlieg over het kanaal. Elk punt telt.",
       region: "Vlieg het juiste gebied binnen."
     }[target.type];
-    $("mission-time").textContent = "00:00";
+    $("mission-time").textContent = time(missionLimit);
+    $("mission-time").classList.remove("urgent");
     $("hint").disabled = false;
     $("hint").innerHTML = "Even spieken <span>−25 pt</span>";
     hinted = false;
@@ -496,6 +570,9 @@ globalThis.PROVINCES = [{"name":"Flevoland","polygons":[[[[5.8114,52.6074],[5.83
     updateStats();
   }
   function start() {
+    pilot = $("pilot").value.trim() || `Vliegvos ${Math.floor(Math.random() * 900) + 100}`;
+    $("pilot").value = pilot;
+    lastFrame = performance.now();
     queue = T.missions($("mode").value);
     index = score = errors = hints = missionTime = totalTime = transition = 0;
     completed = new Set();
@@ -518,6 +595,7 @@ globalThis.PROVINCES = [{"name":"Flevoland","polygons":[[[[5.8114,52.6074],[5.83
   function setPaused(paused) {
     if (!["playing", "paused"].includes(state)) return;
     if (paused) resetPauseText();
+    else lastFrame = performance.now();
     state = paused ? "paused" : "playing";
     document.body.classList.toggle("modal-flight", paused);
     $("pause-overlay").hidden = !paused;
@@ -548,22 +626,27 @@ globalThis.PROVINCES = [{"name":"Flevoland","polygons":[[[[5.8114,52.6074],[5.83
     showBest();
     $("start").focus({ preventScroll: true });
   }
-  function finish() {
+  function finish(timedOut = false) {
     state = "finished";
     document.body.classList.add("modal-flight");
     keys.clear();
     pointer = null;
     const previousBest = getBest();
-    const record = score > previousBest;
+    const record = !timedOut && score > previousBest;
     try { if (record) localStorage.setItem(bestKey(), String(score)); }
     catch { bestAvailable = false; }
-    $("result-summary").textContent = `Alle ${queue.length} plekken gevonden in ${time(totalTime)}.`;
+    saveFlight();
+    $("result-banner").textContent = timedOut ? "TIJD IS OM" : "MISSIE VOLBRACHT";
+    $("result-title").textContent = timedOut ? `Tijd om te landen, ${pilot}!` : `Goed gevlogen, ${pilot}!`;
+    $("result-summary").textContent = timedOut
+      ? `${index} van de ${queue.length} plekken gevonden. Probeer het nog eens vanaf de start!`
+      : `Alle ${queue.length} plekken gevonden in ${time(totalTime)}.`;
     $("result-score").textContent = score.toLocaleString("nl-NL");
     $("result-detail").textContent = `${errors} ${errors === 1 ? "verkeerde plek" : "verkeerde plekken"} · ${hints} ${hints === 1 ? "hint" : "hints"}`;
     $("result-best").textContent = !bestAvailable ? "Je browser kan dit record niet bewaren." :
-      record ? "Een nieuw persoonlijk vliegrecord!" : `Je vliegrecord: ${previousBest.toLocaleString("nl-NL")} punten.`;
+      record ? "Een nieuw toestelrecord!" : timedOut ? "Nieuwe vlucht, nieuwe kans!" : `Toestelrecord: ${previousBest.toLocaleString("nl-NL")} punten.`;
     $("result-overlay").hidden = false;
-    $("map-status").textContent = "MISSIE VOLBRACHT";
+    $("map-status").textContent = $("result-banner").textContent;
     updateStats();
     showBest();
     $("again").focus({ preventScroll: true });
@@ -604,7 +687,11 @@ globalThis.PROVINCES = [{"name":"Flevoland","polygons":[[[[5.8114,52.6074],[5.83
     }
     totalTime += dt;
     missionTime += dt;
-    $("mission-time").textContent = time(missionTime);
+    const left = Math.max(0, Math.ceil(missionLimit - missionTime));
+    $("mission-time").textContent = time(left);
+    $("mission-time").classList.toggle("urgent", left <= 10);
+    if (!left) { finish(true); return; }
+    dt = Math.min(dt, .05);
     const previous = T.advanceFlight(flight, {
       x: Number(keys.has("arrowright") || keys.has("d")) - Number(keys.has("arrowleft") || keys.has("a")),
       y: Number(keys.has("arrowdown") || keys.has("s")) - Number(keys.has("arrowup") || keys.has("w")),
@@ -810,7 +897,7 @@ globalThis.PROVINCES = [{"name":"Flevoland","polygons":[[[[5.8114,52.6074],[5.83
     drawCraft(state === "paused" ? 0 : now);
   }
   function frame(now) {
-    const dt = lastFrame ? Math.min((now - lastFrame) / 1000, .05) : 0;
+    const dt = lastFrame ? Math.max(0, (now - lastFrame) / 1000) : 0;
     lastFrame = now;
     update(dt);
     draw(now);

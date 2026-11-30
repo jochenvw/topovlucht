@@ -65,7 +65,7 @@ test("both aircraft move with controls, stop after release, and stay within the 
   for (const aircraft of ["helicopter", "jet"]) {
     const flight = { x: 500, y: 450, vx: 0, vy: 0, heading: 0 };
     for (let i = 0; i < 60; i++) T.advanceFlight(flight, { x: 1 }, 1 / 60, aircraft);
-    assert.ok(flight.x > 550 && flight.x < (aircraft === "jet" ? 600 : 565), aircraft);
+    assert.ok(aircraft === "jet" ? flight.x > 610 : flight.x > 550 && flight.x < 565, aircraft);
     for (let i = 0; i < 240; i++) T.advanceFlight(flight, {}, 1 / 60, aircraft);
     assert.ok(Math.abs(flight.vx) < .001, aircraft);
     for (let i = 0; i < 1200; i++) T.advanceFlight(flight, { x: 1, y: 1 }, 1 / 60, aircraft);

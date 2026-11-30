@@ -16,7 +16,8 @@ Een Nederlandstalig topografiespel: vlieg met een helikopter of straaljager over
 - Een goede aankomst levert 100 punten plus maximaal 100 snelheidspunten op. De bonus loopt in 40 seconden af.
 - **Even spieken** markeert het doel voor 25 punten, eenmaal per opdracht.
 - Pauzeer met P, Escape of de pauzeknop. De vlucht pauzeert ook bij het verlaten van het venster.
-- Records worden lokaal bewaard, apart per toestel en oefenmodus. Alleen voltooide vluchten tellen.
+- Elke bestemming heeft een aftelklok van 45 seconden. Een goede aankomst geeft je opnieuw 45 seconden. Is de tijd op? Je vlucht stopt en je kunt weer vanaf de eerste opdracht beginnen.
+- Kies een verzonnen pilotennaam. Het **Pilotenpodium** bewaart op dit apparaat de beste score per bijnaam en toont de top vijf per oefenmodus. Ook punten vóór een time-out tellen mee. Beide toestellen delen het podium: de jet vliegt sneller en kan daardoor een hogere snelheidsbonus verdienen. De aparte toestelrecords blijven voor voltooide vluchten.
 
 Alleen Drenthe is speelbaar. De overige provincies in de keuzelijst zijn expliciet nog niet beschikbaar.
 

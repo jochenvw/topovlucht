@@ -110,6 +110,7 @@ with sync_playwright() as p:
     page.clock.run_for(100)
     assert page.locator("#road-credit").is_visible() and map_sample() != aerial_sample
     instrument(page)
+    page.locator("#pilot").fill("Bliksemvos")
     page.locator("#start").click()
     page.clock.run_for(500)
     before = page.evaluate("window.__flight")
@@ -156,6 +157,7 @@ with sync_playwright() as p:
         fly_current_mission(page, number)
     assert page.locator("#result-overlay").is_visible()
     assert "Alle 12 plekken" in page.locator("#result-summary").inner_text()
+    assert "Bliksemvos" in page.locator("#result-board").inner_text()
     assert page.evaluate("Number(localStorage.getItem('topovlucht:drenthe:helicopter:towns:v1'))") > 0
     screenshot(page, "desktop-results")
     print("PASS helicopter: keyboard, pointer, pauses, penalties, hints, all 12 towns, result and record")
@@ -164,6 +166,7 @@ with sync_playwright() as p:
     page.locator('[data-aircraft="jet"]').click()
     page.locator("#mode").select_option("worksheet")
     assert "Nog een wereld" in page.locator("#best").inner_text(), "Records must be separate"
+    page.locator("#pilot").fill("Ster")
     page.locator("#start").click()
     page.clock.run_for(200)
     for number in range(1, 18):
@@ -184,6 +187,7 @@ with sync_playwright() as p:
     page.clock.run_for(200)
     screenshot(page, "mobile-flight")
     assert page.locator("#mission-name").is_visible()
+    assert page.locator("#hint").bounding_box()["height"] >= 44
     page.evaluate("window.dispatchEvent(new Event('blur'))")
     assert page.locator("#pause-overlay").is_visible()
     page.locator("#resume").click()
@@ -200,6 +204,21 @@ with sync_playwright() as p:
     session.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
     after_touch = page.evaluate("window.__flight")
     assert after_touch["x"] > before_touch["x"] + 40, "Touch-and-hold must fly"
+    fly_current_mission(page, 1)
+    assert page.locator("#mission-time").inner_text() == "00:45"
+    page.clock.fast_forward(36000)
+    assert "urgent" in page.locator("#mission-time").get_attribute("class")
+    page.clock.fast_forward(10000)
+    assert page.locator("#result-banner").inner_text() == "TIJD IS OM"
+    assert "1 van de 12" in page.locator("#result-summary").inner_text()
+    board = page.locator("#result-board li").all_inner_texts()
+    assert len(board) == 2 and "Bliksemvos" in board[0] and "Ster" in board[1], board
+    page.locator("#again").click()
+    assert page.locator("#found").inner_text() == "0 / 12"
+    assert page.locator("#score").inner_text() == "0"
+    assert page.locator("#mission-time").inner_text() == "00:45"
+    page.reload()
+    assert page.locator("#hangar-board li").all_inner_texts() == board
     page.clock.run_for(250)
     assert not errors, json.dumps(errors)
     assert not network, f"Must work without network: {network}"

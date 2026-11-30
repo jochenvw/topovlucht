@@ -90,7 +90,7 @@
     }
     // Slow the jet on final approach so its turn radius cannot trap it around a dot.
     const approach = isJet && input.pointer ? Math.max(.18, Math.min(1, magnitude / 100)) : 1;
-    const speed = magnitude ? (isJet ? 108 : 65) * approach : 0;
+    const speed = magnitude ? (isJet ? 160 : 65) * approach : 0;
     const response = 1 - Math.exp(-dt * (isJet ? 4 : 9));
     flight.vx += ((isJet ? Math.cos(flight.heading) : dx / (magnitude || 1)) * speed - flight.vx) * response;
     flight.vy += ((isJet ? Math.sin(flight.heading) : dy / (magnitude || 1)) * speed - flight.vy) * response;

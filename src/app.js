@@ -18,13 +18,55 @@
   terrain.height = 2160;
   const time = seconds => `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`;
   const bestKey = () => `topovlucht:drenthe:${aircraft}:${$("mode").value}:v1`;
+  const missionLimit = 45;
+  const boardKey = () => `topovlucht:podium:${$("mode").value}:v1`;
+  let pilot, boards = {};
+  function readBoard() {
+    const key = boardKey();
+    if (!boards[key]) {
+      try {
+        const rows = JSON.parse(localStorage.getItem(key) || "[]");
+        boards[key] = Array.isArray(rows) ? rows.filter(row => row && typeof row.name === "string" &&
+          Number.isFinite(row.score) && ["jet", "helicopter"].includes(row.aircraft)).slice(0, 5) : [];
+      } catch { boards[key] = []; }
+    }
+    return boards[key];
+  }
+  function drawBoards() {
+    const rows = readBoard();
+    for (const id of ["hangar-board", "result-board"]) {
+      const list = $(id);
+      list.replaceChildren();
+      for (const row of rows) {
+        const item = document.createElement("li");
+        item.textContent = `${row.name} · ${row.aircraft === "jet" ? "Jet" : "Heli"} · ${row.score} pt`;
+        list.append(item);
+      }
+      if (!rows.length) {
+        const item = document.createElement("li");
+        item.className = "empty-board";
+        item.textContent = "Het podium is nog leeg. Verover de eerste plek!";
+        list.append(item);
+      }
+    }
+  }
+  function saveFlight() {
+    const rows = readBoard();
+    const previous = rows.find(row => row.name.toLocaleLowerCase("nl") === pilot.toLocaleLowerCase("nl"));
+    if (!score || (previous && previous.score >= score)) return;
+    boards[boardKey()] = [...rows.filter(row => row !== previous), { name: pilot, score, aircraft }]
+      .sort((a, b) => b.score - a.score).slice(0, 5);
+    try { localStorage.setItem(boardKey(), JSON.stringify(boards[boardKey()])); }
+    catch { bestAvailable = false; }
+  }
   function getBest() {
     try { return Math.max(0, Number(localStorage.getItem(bestKey())) || 0); }
     catch { bestAvailable = false; return 0; }
   }
   function showBest() {
+    drawBoards();
     const best = getBest();
-    $("best-label").textContent = `JOUW VLIEGRECORD · ${aircraft === "jet" ? "JET" : "HELI"}`;
+    $("best-label").textContent = `TOESTELRECORD · ${aircraft === "jet" ? "JET" : "HELI"}`;
     $("best").textContent = !bestAvailable ? "Opslaan niet beschikbaar in deze browser." :
       best ? `${best.toLocaleString("nl-NL")} punten · ${$("mode").value === "towns" ? "12 plaatsen" : "hele werkblad"}` : "Nog een wereld te ontdekken.";
   }
@@ -68,7 +110,8 @@
       water: "Vlieg over het kanaal. Elk punt telt.",
       region: "Vlieg het juiste gebied binnen."
     }[target.type];
-    $("mission-time").textContent = "00:00";
+    $("mission-time").textContent = time(missionLimit);
+    $("mission-time").classList.remove("urgent");
     $("hint").disabled = false;
     $("hint").innerHTML = "Even spieken <span>−25 pt</span>";
     hinted = false;
@@ -78,6 +121,9 @@
     updateStats();
   }
   function start() {
+    pilot = $("pilot").value.trim() || `Vliegvos ${Math.floor(Math.random() * 900) + 100}`;
+    $("pilot").value = pilot;
+    lastFrame = performance.now();
     queue = T.missions($("mode").value);
     index = score = errors = hints = missionTime = totalTime = transition = 0;
     completed = new Set();
@@ -100,6 +146,7 @@
   function setPaused(paused) {
     if (!["playing", "paused"].includes(state)) return;
     if (paused) resetPauseText();
+    else lastFrame = performance.now();
     state = paused ? "paused" : "playing";
     document.body.classList.toggle("modal-flight", paused);
     $("pause-overlay").hidden = !paused;
@@ -130,22 +177,27 @@
     showBest();
     $("start").focus({ preventScroll: true });
   }
-  function finish() {
+  function finish(timedOut = false) {
     state = "finished";
     document.body.classList.add("modal-flight");
     keys.clear();
     pointer = null;
     const previousBest = getBest();
-    const record = score > previousBest;
+    const record = !timedOut && score > previousBest;
     try { if (record) localStorage.setItem(bestKey(), String(score)); }
     catch { bestAvailable = false; }
-    $("result-summary").textContent = `Alle ${queue.length} plekken gevonden in ${time(totalTime)}.`;
+    saveFlight();
+    $("result-banner").textContent = timedOut ? "TIJD IS OM" : "MISSIE VOLBRACHT";
+    $("result-title").textContent = timedOut ? `Tijd om te landen, ${pilot}!` : `Goed gevlogen, ${pilot}!`;
+    $("result-summary").textContent = timedOut
+      ? `${index} van de ${queue.length} plekken gevonden. Probeer het nog eens vanaf de start!`
+      : `Alle ${queue.length} plekken gevonden in ${time(totalTime)}.`;
     $("result-score").textContent = score.toLocaleString("nl-NL");
     $("result-detail").textContent = `${errors} ${errors === 1 ? "verkeerde plek" : "verkeerde plekken"} · ${hints} ${hints === 1 ? "hint" : "hints"}`;
     $("result-best").textContent = !bestAvailable ? "Je browser kan dit record niet bewaren." :
-      record ? "Een nieuw persoonlijk vliegrecord!" : `Je vliegrecord: ${previousBest.toLocaleString("nl-NL")} punten.`;
+      record ? "Een nieuw toestelrecord!" : timedOut ? "Nieuwe vlucht, nieuwe kans!" : `Toestelrecord: ${previousBest.toLocaleString("nl-NL")} punten.`;
     $("result-overlay").hidden = false;
-    $("map-status").textContent = "MISSIE VOLBRACHT";
+    $("map-status").textContent = $("result-banner").textContent;
     updateStats();
     showBest();
     $("again").focus({ preventScroll: true });
@@ -186,7 +238,11 @@
     }
     totalTime += dt;
     missionTime += dt;
-    $("mission-time").textContent = time(missionTime);
+    const left = Math.max(0, Math.ceil(missionLimit - missionTime));
+    $("mission-time").textContent = time(left);
+    $("mission-time").classList.toggle("urgent", left <= 10);
+    if (!left) { finish(true); return; }
+    dt = Math.min(dt, .05);
     const previous = T.advanceFlight(flight, {
       x: Number(keys.has("arrowright") || keys.has("d")) - Number(keys.has("arrowleft") || keys.has("a")),
       y: Number(keys.has("arrowdown") || keys.has("s")) - Number(keys.has("arrowup") || keys.has("w")),
@@ -392,7 +448,7 @@
     drawCraft(state === "paused" ? 0 : now);
   }
   function frame(now) {
-    const dt = lastFrame ? Math.min((now - lastFrame) / 1000, .05) : 0;
+    const dt = lastFrame ? Math.max(0, (now - lastFrame) / 1000) : 0;
     lastFrame = now;
     update(dt);
     draw(now);
