@@ -82,7 +82,8 @@
     $("province-title").textContent = world.name;
     $("province-tag").textContent = world.name.toUpperCase();
     $("province-prefix").textContent = world.countryCode ?? (world.id === "central-europe" ? "EU" : "NL");
-    $("road-credit").hidden = !roads || world.id !== "drenthe";
+    $("road-credit").hidden = !roads;
+    $("aerial-credit").hidden = roads || world.id === "drenthe";
     $("mission-time").textContent = clock(seconds);
     document.querySelector(".start-note").textContent =
       `⏱ Je hebt ${seconds} seconden per plek. Gevonden? Dan krijg je weer ${seconds} seconden!`;
@@ -448,7 +449,8 @@
   function toggleRoads() {
     roads = !roads;
     $("road-style").setAttribute("aria-pressed", roads);
-    $("road-credit").hidden = !roads || world.id !== "drenthe";
+    $("road-credit").hidden = !roads;
+    $("aerial-credit").hidden = roads || world.id === "drenthe";
     paintTerrain();
     if (phase === "flying") canvas.focus({ preventScroll: true });
   }

@@ -2,7 +2,7 @@
 
 Reads bounds and size from src/provinces/<id>/province.json and writes aerial.webp and roads.webp
 next to it. Needs Pillow and mapbox-vector-tile.
-  aerial: PDOK luchtfoto 2025_ortho25, Samenwerkingsverband Beeldmateriaal (CC BY 4.0)
+  aerial: Drenthe PDOK 2025 ortho; other areas IGN/PNOA, Sentinel-2 and NASA/MODIS (CC BY 4.0)
   roads:  OpenFreeMap vector tiles, © OpenMapTiles, © OpenStreetMap contributors (ODbL); no labels
 """
 import gzip
@@ -37,10 +37,18 @@ def fetch(url):
 
 
 def aerial():
-    query = urlencode({"SERVICE": "WMS", "VERSION": "1.1.1", "REQUEST": "GetMap", "LAYERS": "2025_ortho25",
-                       "STYLES": "", "SRS": "EPSG:4326", "BBOX": f"{WEST},{SOUTH},{EAST},{NORTH}",
-                       "WIDTH": OUT[0], "HEIGHT": OUT[1], "FORMAT": "image/png"})
-    image = Image.open(BytesIO(fetch(f"https://service.pdok.nl/hwh/luchtfotorgb/wms/v1_0?{query}")))
+    if PROVINCE["id"] == "drenthe":
+        url = "https://service.pdok.nl/hwh/luchtfotorgb/wms/v1_0"
+        params = {"SERVICE": "WMS", "VERSION": "1.1.1", "REQUEST": "GetMap", "LAYERS": "2025_ortho25",
+                  "STYLES": "", "SRS": "EPSG:4326", "BBOX": f"{WEST},{SOUTH},{EAST},{NORTH}",
+                  "WIDTH": OUT[0], "HEIGHT": OUT[1], "FORMAT": "image/png"}
+    else:
+        url = "https://www.ign.es/wms-inspire/pnoa-ma"
+        params = {"SERVICE": "WMS", "VERSION": "1.1.1", "REQUEST": "GetMap",
+                  "LAYERS": "fondo,OI.OrthoimageCoverage", "STYLES": "", "SRS": "EPSG:4326",
+                  "BBOX": f"{WEST},{SOUTH},{EAST},{NORTH}",
+                  "WIDTH": OUT[0], "HEIGHT": OUT[1], "FORMAT": "image/jpeg"}
+    image = Image.open(BytesIO(fetch(f"{url}?{urlencode(params)}")))
     image.convert("RGB").save(HERE / "aerial.webp", quality=84, method=5)
 
 
