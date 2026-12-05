@@ -120,6 +120,27 @@ with sync_playwright() as p:
     screenshot(page, "desktop-dark")
     page.locator("#theme").click()
 
+    # Santa mode is cosmetic, reversible, and available in the hangar and in flight.
+    page.evaluate("""() => {
+      const aircraft = Topo.draw.aircraft, snow = Topo.draw.snow;
+      Topo.draw.aircraft = (...args) => { window.__santa = args.at(-1); return aircraft(...args); };
+      Topo.draw.snow = (...args) => { window.__snow = (window.__snow || 0) + 1; return snow(...args); };
+    }""")
+    toggle = page.locator("#santa-mode")
+    assert toggle.is_visible() and toggle.get_attribute("aria-pressed") == "false"
+    toggle.click()
+    page.clock.run_for(100)
+    assert toggle.get_attribute("aria-pressed") == "true"
+    assert page.locator("body").get_attribute("data-santa") == "true"
+    assert page.evaluate("window.__santa && window.__snow > 0")
+    screenshot(page, "desktop-santa")
+    toggle.click()
+    page.clock.run_for(100)
+    snow_count = page.evaluate("window.__snow")
+    assert not page.evaluate("window.__santa")
+    page.clock.run_for(100)
+    assert page.evaluate("window.__snow") == snow_count
+
     meppel = target(page, "Meppel")
     assert RED(pixel(page, meppel)), "Dots are visible without radar"
     page.locator("#challenge-radar").check()
@@ -154,6 +175,13 @@ with sync_playwright() as p:
     page.locator("#start").click()
     page.clock.run_for(500)
     before = page.evaluate("window.__flight")
+    mission = page.locator("#mission-name").inner_text()
+    toggle.click()
+    page.clock.run_for(100)
+    assert page.evaluate("window.__santa") and page.locator("#mission-name").inner_text() == mission
+    toggle.click()
+    page.clock.run_for(100)
+    assert not page.evaluate("window.__santa") and toggle.get_attribute("aria-pressed") == "false"
     assert page.locator("#map").bounding_box() == {"x": 0, "y": 0, "width": 1440, "height": 1100}
     assert page.locator("#multiplier").is_hidden() and page.locator("#fuel-gauge").is_hidden()
     mission = page.locator("#mission-name").inner_text()
@@ -257,6 +285,18 @@ with sync_playwright() as p:
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     screenshot(page, "mobile-hangar")
     page.locator("#start").click()
+    page.clock.run_for(200)
+    page.set_viewport_size({"width": 320, "height": 700})
+    page.locator("#santa-mode").click()
+    page.locator("#road-style").click()
+    page.clock.run_for(200)
+    assert page.locator("#santa-mode").get_attribute("aria-pressed") == "true"
+    tools, credit = page.locator(".cockpit-tools").bounding_box(), page.locator("#road-credit").bounding_box()
+    assert tools["y"] + tools["height"] <= credit["y"]
+    assert credit["y"] + credit["height"] <= page.locator(".scale").bounding_box()["y"]
+    page.locator("#road-style").click()
+    page.locator("#santa-mode").click()
+    page.set_viewport_size({"width": 390, "height": 844})
     page.clock.run_for(200)
     screenshot(page, "mobile-flight")
     assert page.locator("#mission-name").is_visible() and page.locator("#hint").bounding_box()["height"] >= 44

@@ -191,7 +191,7 @@ dialog a { color: var(--cp-link); }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
 .cockpit-tools { position: absolute; top: 12px; left: 12px; display: flex; gap: 6px; }
-body:not([data-playing="true"]) .cockpit-tools button:not(#road-style) { display: none; }
+body:not([data-playing="true"]) .cockpit-tools button:not(#road-style):not(#santa-mode) { display: none; }
 #road-credit { position: absolute; top: calc(max(12px,env(safe-area-inset-top)) + 40px); left: 12px; padding: 2px 6px; border-radius: 4px; background: var(--cp-panel-strong); font-size: 10px; }
 #road-credit a { color: var(--cp-text-muted); }
 body[data-playing="true"] #road-credit:not([hidden]) ~ .scale { top: 84px; }
@@ -379,3 +379,21 @@ body[data-fuel="critical"] .map-wrap::after { opacity: 1; box-shadow: inset 0 0 
 body[data-fuel="critical"] .fuel-gauge span { color: var(--cp-sun); font-weight: 800; }
 body[data-fuel="critical"] .fuel-gauge span::after { content: " · BIJNA OP!"; }
 @media (prefers-reduced-motion: reduce) { body[data-fuel="critical"] .map-wrap::after { animation: none; } }
+
+/* Festive decorations stay clear of map controls and fuel warnings. */
+body[data-santa="true"] .map-wrap::before {
+  content: ""; position: absolute; z-index: 1; pointer-events: none; left: 0; right: 0; bottom: 0; height: 14px;
+  background: radial-gradient(circle at 8px 7px, #ffdd57 0 3px, transparent 4px) 0 0 / 48px 14px,
+    radial-gradient(circle at 24px 7px, #ff5364 0 3px, transparent 4px) 0 0 / 48px 14px,
+    radial-gradient(circle at 40px 7px, #54d6a0 0 3px, transparent 4px) 0 0 / 48px 14px;
+  filter: drop-shadow(0 0 3px #fff4bb);
+}
+body[data-santa="true"] .map-top, body[data-santa="true"][data-playing="true"] .mission-panel { background: #8d2434; }
+.cockpit-tools { flex-wrap: wrap; max-width: calc(100% - 24px); }
+@media (max-width: 430px) {
+  body[data-playing="true"] .cockpit-tools button { font-size: 12px !important; }
+  body[data-playing="true"] .scale { top: 112px; }
+  body[data-playing="true"] #road-credit { top: 108px; max-width: calc(100% - 96px); }
+  body[data-playing="true"] #road-credit:not([hidden]) ~ .scale { top: 150px; }
+  body[data-playing="true"] .flight-toast { top: 180px; }
+}
