@@ -31,13 +31,15 @@ Zet in de hangar één of meer uitdagingen aan. Elke uitdaging geeft **+50%** op
 
 Straffen voor een verkeerde plek, een hint of de drone worden niet vermenigvuldigd.
 
-Alleen Drenthe is speelbaar. De overige provincies staan als *binnenkort* in de keuzelijst; zie [Een provincie toevoegen](#een-provincie-toevoegen).
+Drenthe en Centraal-Europa zijn speelbaar. De overige provincies staan als *binnenkort* in de keuzelijst; zie [Een provincie toevoegen](#een-provincie-toevoegen).
 
 ## Oefenstof
 
 **12 plaatsen:** Roden, Assen, Zuidlaren, Meppel, Beilen, Westerbork, Borger, Hoogeveen, Emmen, Klazienaveen, Coevorden en Schoonebeek.
 
 **Hele werkblad:** bovenstaande plaatsen plus de Drentsche Hoofdvaart, Groningen, Friesland, Overijssel en Duitsland. Bij het kanaal telt elk punt op de getekende lijn; bij een regio telt het binnenvliegen van het juiste gebied. De bonusroute van Assen via Westerbork naar Emmen is geen aparte spelmodus.
+
+**Centraal-Europa:** Ljubljana, Salzburg, Oostenrijk, de Alpen, het Meer van Genève, Basel, Zwitserland, Bled, de Donau, Genève, Tirol, Bern, Liechtenstein, Innsbruck, Slovenië, de Rhône, Zürich, Wenen en de Rijn.
 
 De provinciegrenzen zijn echte, vereenvoudigde geografische contouren. De plaatsen gebruiken lengte- en breedtegraden. De ondergrond toont echte akkers, wegen, meren, bossen en bebouwing. Alleen de oefenlijn voor het kanaal is schematisch. De pompen en de drone zijn verzonnen.
 
@@ -46,6 +48,7 @@ Bron luchtfoto: Samenwerkingsverband Beeldmateriaal, 2025, via de [PDOK WMS](htt
 Bron wegenkaart: [OpenFreeMap](https://openfreemap.org/), © [OpenMapTiles](https://openmaptiles.org/), gegevens © [OpenStreetMap-bijdragers (ODbL)](https://www.openstreetmap.org/copyright). `scripts\import-imagery.py` tekent de naamloze kaart uit openbare vectortegels op zoomniveau 10. De ingebouwde WebP is op dezelfde uitsnede geprojecteerd als de luchtfoto; er worden tijdens het spelen geen tegels opgehaald.
 
 Bron provinciegeometrie: [DataLab Emmen, nederland_provincies.geojson](https://github.com/DataLabEmmen/public-files/blob/main/nederland_provincies.geojson). Deze bron wordt ook in het spel vermeld. Er worden geen externe kaarttegels, lettertypen of afbeeldingen geladen.
+De landsgrenzen van Centraal-Europa zijn vereenvoudigd uit [Natural Earth](https://www.naturalearthdata.com/).
 
 ## Ontwikkelen
 
@@ -78,7 +81,7 @@ npm run test:browser
 1. Maak `src\provinces\<id>\province.json`, met Drenthe als voorbeeld. Velden:
    - `bounds` (graden) en `size` (wereldeenheden, ongeveer 1000 breed in dezelfde verhouding als de kilometers);
    - `start`, `towns`, `water` en `regions` als `[naam, lengtegraad, breedtegraad]`;
-   - `abroad` voor buurlanden, als ruwe veelhoek;
+   - `abroad` voor buurlanden, als ruwe veelhoek; `outlines.json` in dezelfde map kan de standaard provinciecontouren vervangen;
    - `sets` voor de oefenmodi, `pumps` voor de pompen en `patrol` voor de droneroute.
 2. Haal de kaartbeelden op met `python scripts\import-imagery.py <id>`. Hiervoor zijn `Pillow` en `mapbox-vector-tile` nodig.
 3. Bouw het spel en draai de tests met `npm run build` en `npm test`. `npm test` controleert automatisch dat plaatsen, pompen, droneroute en startpunt binnen de provincie liggen, dat regio's kloppen en dat beide kaartbeelden bestaan.

@@ -8,7 +8,8 @@ const read = (...parts) => fs.readFileSync(src(...parts), "utf8");
 const provinces = fs.readdirSync(src("provinces"), { withFileTypes: true }).filter(d => d.isDirectory()).map(({ name: id }) => {
   const def = JSON.parse(read("provinces", id, "province.json"));
   if (def.id !== id) throw new Error(`src/provinces/${id}/province.json has id "${def.id}"; it must match its folder`);
-  return def;
+  const outlines = path.join(root, "src", "provinces", id, "outlines.json");
+  return fs.existsSync(outlines) ? { ...def, outlines: JSON.parse(fs.readFileSync(outlines, "utf8")) } : def;
 });
 
 const imagery = provinces.flatMap(({ id }) => ["aerial", "roads"].map(layer => {

@@ -80,6 +80,7 @@
     $("province-title").textContent = world.name;
     $("province-tag").textContent = world.name.toUpperCase();
     $("town-count").textContent = world.towns.length;
+    $("border-legend").textContent = world.id === "central-europe" ? "Landgrens" : "Provinciegrens";
     paintTerrain();
     hangar();
     describe();
@@ -204,7 +205,13 @@
     $("fuel-gauge").classList.toggle("low", game.alarm > 1);
   }
   function brief() {
-    const target = game.queue[game.index], [kind, verb, help] = BRIEFS[target.type];
+    const target = game.queue[game.index];
+    let [kind, verb, help] = BRIEFS[target.type];
+    if (target.type === "region") {
+      kind = world.regionLabel ?? kind;
+      verb = world.regionVerb ?? verb;
+      help = world.regionHelp ?? help;
+    }
     const abroad = target.type === "region" && !world.provinces.some(p => p.name === target.name);
     $("mission-count").textContent = `OPDRACHT ${game.index + 1} / ${game.queue.length}`;
     $("mission-type").textContent = abroad ? "LAND" : kind;

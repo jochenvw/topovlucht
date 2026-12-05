@@ -14,13 +14,33 @@ const fly = (flight, input, seconds, type) => {
 test("every province directory registers a playable, self-consistent definition", () => {
   const fs = require("node:fs"), path = require("node:path"), dir = path.join(__dirname, "../src/provinces");
   for (const id of fs.readdirSync(dir)) {
-    const def = require(path.join(dir, id, "province.json")), w = T.world(def, globalThis.OUTLINES);
+    const def = require(path.join(dir, id, "province.json"));
+    const outlineFile = path.join(dir, id, "outlines.json");
+    const w = T.world(fs.existsSync(outlineFile) ? { ...def, outlines: require(outlineFile) } : def, globalThis.OUTLINES);
     assert.equal(def.id, id);
     assert.ok(w.home, `${def.name} needs an outline in outlines.js`);
-    for (const p of [...w.towns, w.start, ...w.pumps, ...w.patrol]) assert.equal(w.regionAt(p), def.name, JSON.stringify(p));
+    for (const p of [...w.towns, w.start, ...w.pumps, ...w.patrol]) {
+      assert.ok(T.inArea(p, w.home), `${def.name} does not contain ${JSON.stringify(p)}`);
+    }
     for (const r of w.regions) assert.equal(w.regionAt(r), r.name, r.name);
     for (const set of def.sets) assert.ok(w.missions(set.id).length, set.id);
     for (const layer of ["aerial", "roads"]) assert.ok(fs.existsSync(path.join(dir, id, `${layer}.webp`)), `${id}/${layer}.webp`);
+  }
+});
+
+test("the Central Europe worksheet has all nineteen places, countries and waters", () => {
+  const def = require("../src/provinces/central-europe/province.json");
+  const w = T.world({ ...def, outlines: require("../src/provinces/central-europe/outlines.json") }, globalThis.OUTLINES);
+  const deck = w.missions("worksheet", () => .5);
+  assert.equal(deck.length, 19);
+  assert.equal(new Set(deck.map(t => t.name)).size, 19);
+  for (const name of ["Ljubljana", "Salzburg", "Oostenrijk", "Alpen", "Meer van Genève",
+    "Basel", "Zwitserland", "Bled", "Donau", "Genève", "Tirol", "Bern",
+    "Liechtenstein", "Innsbruck", "Slovenië", "Rhône", "Zürich", "Wenen", "Rijn"]) {
+    assert.ok(deck.some(t => t.name === name), `missing ${name}`);
+  }
+  for (const water of w.waters) {
+    assert.ok(w.reached(water, water.path[0], water.path[0]), water.name);
   }
 });
 
