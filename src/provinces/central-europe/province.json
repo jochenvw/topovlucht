@@ -6,9 +6,8 @@
   "regionHelp": "Vlieg het juiste land of gebied binnen.",
   "clock": 90,
   "bounds": { "west": 5.4, "east": 17.6, "south": 42, "north": 50 },
-  "size": [5000, 4765],
+  "size": [1000, 953],
   "zoom": 11,
-  "viewScale": 0.24,
   "borders": [
     "Frankrijk", "Tsjechië", "Duitsland", "Hongarije", "Slowakije", "Oostenrijk",
     "Italië", "Zwitserland", "Liechtenstein", "Kroatië", "Slovenië"

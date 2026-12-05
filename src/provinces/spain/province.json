@@ -3,7 +3,7 @@
   "name": "Spanje",
   "countryCode": "ES",
   "bounds": { "west": -10.1, "east": 4.5, "south": 35.2, "north": 44.5 },
-  "size": [1200, 980],
+  "size": [1000, 816.6666666666666],
   "start": [-3.7038, 40.4168],
   "towns": [
     ["Madrid", -3.7038, 40.4168], ["Ibiza", 1.432, 38.9067], ["Valencia", -0.3763, 39.4699],

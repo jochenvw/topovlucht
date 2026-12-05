@@ -19,6 +19,9 @@ test("every province directory registers a playable, self-consistent definition"
     if (fs.existsSync(outlineFile)) def.outlines = require(outlineFile);
     const w = T.world(def, globalThis.OUTLINES);
     assert.equal(def.id, id);
+    assert.equal(w.width, world.width, `${def.name} should use the shared horizontal flight scale`);
+    assert.equal(T.camera(900, 600, w.start, true, w).scale,
+      T.camera(900, 600, world.start, true, world).scale, `${def.name} should use the shared camera scale`);
     assert.ok(w.home, `${def.name} needs an outline in outlines.js`);
     for (const p of [w.start, ...w.pumps, ...w.patrol]) {
       assert.ok(T.inArea(p, w.home), `${def.name} does not contain ${JSON.stringify(p)}`);
@@ -66,8 +69,11 @@ test("Spain and Central Europe use detailed offline raster maps", () => {
 test("the Central Europe worksheet has all nineteen places, countries and waters", () => {
   const def = require("../src/provinces/central-europe/province.json");
   const w = T.world({ ...def, outlines: require("../src/provinces/central-europe/outlines.json") }, globalThis.OUTLINES);
-  assert.equal(w.viewScale, .24);
-  assert.ok(T.camera(900, 600, w.start, true, w).scale < T.camera(900, 600, world.start, true, world).scale);
+  assert.equal(w.width, world.width);
+  for (const type of Object.keys(T.AIRCRAFT)) {
+    assert.equal(w.width / T.AIRCRAFT[type].speed, world.width / T.AIRCRAFT[type].speed,
+      `${type} should take the same time to cross either map`);
+  }
   assert.deepEqual(w.borders.map(({ name }) => name), def.borders);
   for (const name of ["Frankrijk", "Tsjechië", "Duitsland", "Hongarije", "Slowakije", "Oostenrijk",
     "Italië", "Zwitserland", "Liechtenstein", "Kroatië", "Slovenië"]) {
