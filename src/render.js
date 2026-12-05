@@ -53,7 +53,7 @@
   }
 
   function terrain(c, world, image, colors, roads) {
-    const { width, height, provinces, home, waters } = world, faint = colors["text-muted"];
+    const { width, height, provinces, borders = provinces, home, waters } = world, faint = colors["text-muted"];
     c.setTransform(1, 0, 0, 1, 0, 0);
     c.fillStyle = colors.bg;
     c.fillRect(0, 0, c.canvas.width, c.canvas.height);
@@ -65,13 +65,20 @@
     c.globalAlpha = .035;
     c.fillStyle = colors.success;
     c.fillRect(0, 0, width, height);
-    Object.assign(c, { strokeStyle: faint, lineWidth: 1.3 });
-    c.setLineDash([5, 5]);
     for (const p of provinces) {
       outline(c, p);
       c.globalAlpha = p === home ? .105 : .035;
       c.fill("evenodd");
-      c.globalAlpha = .28;
+    }
+    for (const p of borders) {
+      outline(c, p);
+      c.globalAlpha = .65;
+      c.strokeStyle = colors.ink;
+      c.lineWidth = width / c.canvas.clientWidth * 2.4;
+      c.stroke();
+      c.globalAlpha = .95;
+      c.strokeStyle = colors.paper;
+      c.lineWidth = width / c.canvas.clientWidth * 1.1;
       c.stroke();
     }
     c.setLineDash([]);
