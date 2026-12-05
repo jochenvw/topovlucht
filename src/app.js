@@ -75,10 +75,13 @@
 
   // —— Province, hangar and phases ——
   function loadProvince(id) {
+    $("province").value = id;
     world = T.world(T.provinces[id], OUTLINES);
     $("mode").replaceChildren(...world.sets.map(s => new Option(s.label, s.id)));
     $("province-title").textContent = world.name;
     $("province-tag").textContent = world.name.toUpperCase();
+    $("province-prefix").textContent = world.id === "central-europe" ? "EU" : "NL";
+    $("road-credit").hidden = !roads || world.id === "central-europe";
     $("town-count").textContent = world.towns.length;
     $("border-legend").textContent = world.id === "central-europe" ? "Landgrens" : "Provinciegrens";
     paintTerrain();
@@ -439,7 +442,7 @@
   function toggleRoads() {
     roads = !roads;
     $("road-style").setAttribute("aria-pressed", roads);
-    $("road-credit").hidden = !roads;
+    $("road-credit").hidden = !roads || world.id === "central-europe";
     paintTerrain();
     if (phase === "flying") canvas.focus({ preventScroll: true });
   }
@@ -482,7 +485,7 @@
   const later = OUTLINES.map(o => o.name).filter(name => !playable.some(p => p.name === name)).sort((a, b) => a.localeCompare(b, "nl"));
   $("province").replaceChildren(...playable.map(p => new Option(p.name, p.id)),
     ...later.map(name => Object.assign(new Option(`${name} · binnenkort`), { disabled: true })));
-  loadProvince(playable[0].id);
+  loadProvince(playable.find(p => p.id === "drenthe")?.id ?? playable[0].id);
   pick();
   new ResizeObserver(resize).observe($("map-wrap"));
   requestAnimationFrame(frame);

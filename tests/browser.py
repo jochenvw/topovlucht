@@ -111,9 +111,23 @@ with sync_playwright() as p:
     # —— Hangar ——
     assert page.title().startswith("Topovlucht") and page.locator("#setup").is_visible()
     assert page.locator("#province-title").inner_text() == "Drenthe"
-    assert page.locator("#province option:not([disabled])").all_inner_texts() == ["Drenthe"]
+    assert page.locator("#province").input_value() == "drenthe"
+    assert set(page.locator("#province option:not([disabled])").all_inner_texts()) == {"Centraal-Europa", "Drenthe"}
     assert page.locator("#province option[disabled]").count() == 11
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    page.locator("#province").select_option("central-europe")
+    assert page.locator("#province-title").inner_text() == "Centraal-Europa"
+    assert page.locator("#province-prefix").inner_text() == "EU"
+    assert page.locator("#border-legend").inner_text() == "Landgrens"
+    assert page.locator("#town-count").inner_text() == "9"
+    page.locator("#road-style").click()
+    assert page.locator("#road-credit").is_hidden(), "The schematic map must not claim OpenFreeMap attribution"
+    page.locator("#province").select_option("drenthe")
+    assert page.locator("#road-credit").is_visible()
+    page.locator("#road-style").click()
+    page.locator("#province").select_option("central-europe")
+    assert "19 opdrachten" in page.locator("#mode option").inner_text()
+    page.locator("#province").select_option("drenthe")
     screenshot(page, "desktop-hangar")
     page.locator("#theme").click()
     assert page.locator("html").get_attribute("data-theme") == "dark"

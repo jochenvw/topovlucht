@@ -39,13 +39,13 @@ Drenthe en Centraal-Europa zijn speelbaar. De overige provincies staan als *binn
 
 **Hele werkblad:** bovenstaande plaatsen plus de Drentsche Hoofdvaart, Groningen, Friesland, Overijssel en Duitsland. Bij het kanaal telt elk punt op de getekende lijn; bij een regio telt het binnenvliegen van het juiste gebied. De bonusroute van Assen via Westerbork naar Emmen is geen aparte spelmodus.
 
-**Centraal-Europa:** Ljubljana, Salzburg, Oostenrijk, de Alpen, het Meer van Genève, Basel, Zwitserland, Bled, de Donau, Genève, Tirol, Bern, Liechtenstein, Innsbruck, Slovenië, de Rhône, Zürich, Wenen en de Rijn.
+**Centraal-Europa:** Ljubljana, Salzburg, Oostenrijk, de Alpen, het Meer van Genève, Basel, Zwitserland, Bled, de Donau, Genève, Tirol, Bern, Liechtenstein, Innsbruck, Slovenië, de Rhône, Zürich, Wenen en de Rijn. De kaartondergrond is schematisch; rivieren en routes volgen globale lijnen.
 
-De provinciegrenzen zijn echte, vereenvoudigde geografische contouren. De plaatsen gebruiken lengte- en breedtegraden. De ondergrond toont echte akkers, wegen, meren, bossen en bebouwing. Alleen de oefenlijn voor het kanaal is schematisch. De pompen en de drone zijn verzonnen.
+De Drentse provinciegrenzen zijn vereenvoudigde geografische contouren. Plaatsen gebruiken lengte- en breedtegraden. De Drentse ondergrond toont echte akkers, wegen, meren, bossen en bebouwing. De landsgrenzen van Centraal-Europa zijn vereenvoudigd uit Natural Earth. De pompen en de drone zijn verzonnen.
 
 Bron luchtfoto: Samenwerkingsverband Beeldmateriaal, 2025, via de [PDOK WMS](https://service.pdok.nl/hwh/luchtfotorgb/wms/v1_0?SERVICE=WMS&REQUEST=GetCapabilities), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Laag `2025_ortho25`, EPSG:4326, uitsnede 5.98–7.24° O en 52.57–53.25° N; verkleind naar 2400 × 2160 pixels, gecomprimeerd als WebP en gemengd met kaartkleuren. De foto is in `speel.html` ingebouwd.
 
-Bron wegenkaart: [OpenFreeMap](https://openfreemap.org/), © [OpenMapTiles](https://openmaptiles.org/), gegevens © [OpenStreetMap-bijdragers (ODbL)](https://www.openstreetmap.org/copyright). `scripts\import-imagery.py` tekent de naamloze kaart uit openbare vectortegels op zoomniveau 10. De ingebouwde WebP is op dezelfde uitsnede geprojecteerd als de luchtfoto; er worden tijdens het spelen geen tegels opgehaald.
+Bron Drentse wegenkaart: [OpenFreeMap](https://openfreemap.org/), © [OpenMapTiles](https://openmaptiles.org/), gegevens © [OpenStreetMap-bijdragers (ODbL)](https://www.openstreetmap.org/copyright). `scripts\import-imagery.py` tekent die naamloze kaart uit openbare vectortegels. Beide regio's werken offline; er worden tijdens het spelen geen tegels opgehaald.
 
 Bron provinciegeometrie: [DataLab Emmen, nederland_provincies.geojson](https://github.com/DataLabEmmen/public-files/blob/main/nederland_provincies.geojson). Deze bron wordt ook in het spel vermeld. Er worden geen externe kaarttegels, lettertypen of afbeeldingen geladen.
 De landsgrenzen van Centraal-Europa zijn vereenvoudigd uit [Natural Earth](https://www.naturalearthdata.com/).
