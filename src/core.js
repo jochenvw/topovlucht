@@ -49,6 +49,7 @@
     const provinces = (def.outlines ?? outlines).map(area);
     const targets = new Set(def.regions.map(([name]) => name));
     const areas = [
+      ...(def.areas ?? []).map(area),
       ...def.regions.map(([name]) => provinces.find(p => p.name === name)).filter(Boolean),
       ...provinces.filter(p => !targets.has(p.name)),
       ...(def.abroad ?? []).map(area),

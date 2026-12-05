@@ -14,7 +14,7 @@
   const BRIEFS = {
     town: ["PLAATS", "Vlieg naar", "Vlieg over de juiste rode stip."],
     water: ["WATERWEG", "Vlieg naar", "Vlieg over het kanaal. Elk punt telt."],
-    region: ["PROVINCIE", "Steek de grens over naar", "Vlieg het juiste gebied binnen."],
+    region: ["GEBIED", "Vlieg naar", "Vlieg het juiste gebied binnen."],
   };
   const LANDINGS = {
     done: ["MISSIE VOLBRACHT", "Goed gevlogen"],
@@ -81,13 +81,14 @@
     $("mode").replaceChildren(...world.sets.map(s => new Option(s.label, s.id)));
     $("province-title").textContent = world.name;
     $("province-tag").textContent = world.name.toUpperCase();
-    $("province-prefix").textContent = world.id === "central-europe" ? "EU" : "NL";
-    $("road-credit").hidden = !roads || world.id === "central-europe";
+    $("province-prefix").textContent = world.countryCode ?? (world.id === "central-europe" ? "EU" : "NL");
+    $("road-credit").hidden = !roads || world.id !== "drenthe";
     $("mission-time").textContent = clock(seconds);
     document.querySelector(".start-note").textContent =
       `⏱ Je hebt ${seconds} seconden per plek. Gevonden? Dan krijg je weer ${seconds} seconden!`;
     $("town-count").textContent = world.towns.length;
-    $("border-legend").textContent = world.id === "central-europe" ? "Landgrens" : "Provinciegrens";
+    $("border-legend").textContent = world.id === "drenthe" ? "Provinciegrens"
+      : world.id === "central-europe" ? "Landgrens" : "Landsgrens";
     paintTerrain();
     hangar();
     describe();
@@ -446,7 +447,7 @@
   function toggleRoads() {
     roads = !roads;
     $("road-style").setAttribute("aria-pressed", roads);
-    $("road-credit").hidden = !roads || world.id === "central-europe";
+    $("road-credit").hidden = !roads || world.id !== "drenthe";
     paintTerrain();
     if (phase === "flying") canvas.focus({ preventScroll: true });
   }

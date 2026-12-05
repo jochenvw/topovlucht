@@ -8,13 +8,17 @@ const read = (...parts) => fs.readFileSync(src(...parts), "utf8");
 const provinces = fs.readdirSync(src("provinces"), { withFileTypes: true }).filter(d => d.isDirectory()).map(({ name: id }) => {
   const def = JSON.parse(read("provinces", id, "province.json"));
   if (def.id !== id) throw new Error(`src/provinces/${id}/province.json has id "${def.id}"; it must match its folder`);
-  const outlines = path.join(root, "src", "provinces", id, "outlines.json");
-  return fs.existsSync(outlines) ? { ...def, outlines: JSON.parse(fs.readFileSync(outlines, "utf8")) } : def;
+  const outlines = src("provinces", id, "outlines.json");
+  if (fs.existsSync(outlines)) def.outlines = JSON.parse(fs.readFileSync(outlines, "utf8"));
+  return def;
 });
 
 const imagery = provinces.flatMap(({ id }) => ["aerial", "roads"].map(layer => {
-  const data = fs.readFileSync(src("provinces", id, `${layer}.webp`)).toString("base64");
-  return `<img hidden alt="" data-province="${id}" data-layer="${layer}" src="data:image/webp;base64,${data}">`;
+  const extension = ["webp", "svg"].find(ext => fs.existsSync(src("provinces", id, `${layer}.${ext}`)));
+  if (!extension) throw new Error(`src/provinces/${id} needs ${layer}.webp or ${layer}.svg`);
+  const data = fs.readFileSync(src("provinces", id, `${layer}.${extension}`)).toString("base64");
+  const mime = extension === "svg" ? "image/svg+xml" : "image/webp";
+  return `<img hidden alt="" data-province="${id}" data-layer="${layer}" src="data:${mime};base64,${data}">`;
 })).join("\n");
 const scripts = [
   read("outlines.js"), read("core.js"),
