@@ -1,103 +1,69 @@
 # Topovlucht
 
-**[Speel Topovlucht online](https://jochenvw.github.io/topovlucht/)** via GitHub Pages. Een push naar `main` test het spel en publiceert een nieuwe versie.
+**[Speel Topovlucht online](https://jochenvw.github.io/topovlucht/)**. Een push naar `main` test het spel en publiceert een nieuwe versie. Je kunt ook `speel.html` openen in een moderne browser: installeren, internet of een account is niet nodig.
 
-Open **speel.html** in een moderne browser. Geen installatie, server, account of internet nodig.
+Topovlucht is een Nederlandstalig topografiespel. Vlieg met een helikopter of straaljager over een kaart zonder plaatsnamen en land bij de gevraagde bestemming om punten te verdienen.
 
 Elke Pages-publicatie serveert het spel ook onder een URL met de commit-ID, zodat een nieuwe versie een nieuwe cachekey krijgt. `speel.html` blijft zelfstandig en offline speelbaar.
 
-Een Nederlandstalig topografiespel: vlieg met een helikopter of straaljager over een kaart zonder namen. Vind de gevraagde plek, verdien punten en klim op het podium.
-
 ## Spelen
 
-- Stuur met de pijltjestoetsen of WASD. Boven is noord.
-- Met **Wegenkaart** wissel je vóór of tijdens de vlucht tussen de luchtfoto en een kaart met wegen, water, bos en bebouwing. Beide kaarten werken offline en tonen geen plaatsnamen.
-- Zet **🎅 Kerst** vóór of tijdens de vlucht aan voor de kerstman in zijn slee, sneeuw en feestverlichting. De vlieg- en spelregels van je gekozen toestel blijven gelijk.
-- Tijdens de vlucht vult de kaart het venster en scrollt het landschap onder je toestel. **Overzicht** toont de hele provincie; **Terug naar toestel** volgt je weer. **Volledig scherm** verbergt ook de browserrand waar de browser dit ondersteunt.
-- Houd de muisknop of je vinger op de kaart om naar die plek te vliegen. Loslaten remt af.
-- Vlieg over een stip om een plaats te bezoeken. Een verkeerde plaats kost 25 punten; je score wordt nooit negatief.
-- Een goede aankomst levert 100 punten plus maximaal 100 snelheidspunten op. De bonus loopt in 40 seconden af.
-- **Even spieken** markeert het doel voor 25 punten, eenmaal per opdracht.
-- Pauzeer met P, Escape of de pauzeknop. De vlucht pauzeert ook bij het verlaten van het venster.
-- Elke bestemming heeft een aftelklok: 45 seconden in Drenthe en Spanje, 90 seconden in Centraal-Europa. Een goede aankomst geeft je opnieuw tijd. Is de tijd op? Je vlucht stopt en je kunt weer vanaf de eerste opdracht beginnen.
-- Kies een verzonnen pilotennaam. Het **Pilotenpodium** bewaart op dit apparaat de beste score per bijnaam en toont de top vijf per provincie en oefenmodus, met het toestel en de gekozen uitdagingen. Ook punten vóór een time-out of noodlanding tellen mee. De jet vliegt sneller en kan daardoor een hogere snelheidsbonus verdienen.
+- Vlieg met de pijltjestoetsen of WASD. Houd de muisknop of vinger op de kaart om daarheen te vliegen; loslaten remt af.
+- Wissel met **Wegenkaart** tussen luchtfoto en wegenkaart. **Overzicht** toont de hele provincie; **Terug naar toestel** volgt je vlucht. Volledig scherm is beschikbaar waar je browser het ondersteunt.
+- Met **🎅 Kerst** zet je de slee, sneeuw en feestverlichting aan.
+- Vlieg over een stip om een plaats te bezoeken. Een goede aankomst levert 100 punten plus maximaal 100 snelheidspunten op; een verkeerde plek kost 25 punten. Je score wordt niet negatief.
+- **Even spieken** markeert het doel en kost 25 punten. Pauzeer met P, Escape of de pauzeknop.
+- De klok geeft 45 seconden in Drenthe en Spanje, 90 seconden in Centraal-Europa; elke goede aankomst geeft nieuwe tijd. Bij time-out stopt de vlucht.
+- Het podium bewaart op dit apparaat je beste score per naam, gebied en oefenmodus en toont de top vijf.
 
 ### Uitdagingen
 
-Zet in de hangar één of meer uitdagingen aan. Elke uitdaging geeft **+50%** op elke goede aankomst; alle drie samen **×3**.
+Schakel in de hangar één of meer uitdagingen in. Elke uitdaging geeft 50% extra punten per goede aankomst; met alle drie krijg je driemaal zoveel.
 
-| Uitdaging | Wat verandert |
+| Uitdaging | Effect |
 |---|---|
-| 📡 **Radarpiloot** | Rode stippen verschijnen pas binnen ongeveer 7 km van je toestel. Gevonden plaatsen blijven zichtbaar. |
-| ⛽ **Brandstof** | Vliegen kost brandstof per afgelegde afstand; stilhangen kost niets. Vlieg over een pomp om vol te tanken. De jet is twee keer zo snel leeg als de helikopter. Bij een halve tank volgt een melding; bij bijna leeg een pieptoon, een gloeiende kaartrand en een pijl naar de dichtstbijzijnde pomp; bij bijna op een knipperende rode rand en een sirene. Leeg betekent een noodlanding. |
-| 🛸 **Drone** | Een paarse drone patrouilleert, achtervolgt je als je dichtbij komt en pikt dan 40 punten. Daarna rust hij 5 seconden. Bij een pomp ben je veilig; de helikopter is net sneller. |
+| 📡 **Radarpiloot** | Plaatsen verschijnen pas dichtbij; bezochte plaatsen blijven zichtbaar. |
+| ⛽ **Brandstof** | Vliegen verbruikt brandstof. Tank bij een pomp; zonder brandstof volgt een noodlanding. |
+| 🛸 **Drone** | Een drone achtervolgt je en kan punten afpakken. Bij een pomp ben je veilig. |
 
-Straffen voor een verkeerde plek, een hint of de drone worden niet vermenigvuldigd.
+Drenthe, Centraal-Europa en Spanje zijn speelbaar. Andere provincies staan als *binnenkort* in de keuzelijst.
 
-Drenthe, Centraal-Europa en Spanje zijn speelbaar. De overige provincies staan als *binnenkort* in de keuzelijst; zie [Een provincie toevoegen](#een-provincie-toevoegen).
+## Oefenstof en kaartbronnen
 
-## Oefenstof
+- **Drenthe:** 12 plaatsen en een werkblad met onder meer provincies, buurlanden en de Drentsche Hoofdvaart.
+- **Centraal-Europa:** plaatsen, landen, gebergten, meren en rivieren.
+- **Spanje:** steden, eilanden en een werkblad met landen, zeeën, gebergten en rivieren.
 
-**12 plaatsen:** Roden, Assen, Zuidlaren, Meppel, Beilen, Westerbork, Borger, Hoogeveen, Emmen, Klazienaveen, Coevorden en Schoonebeek.
+De Drentse luchtfoto is van Samenwerkingsverband Beeldmateriaal (2025), via de [PDOK WMS](https://service.pdok.nl/hwh/luchtfotorgb/wms/v1_0?SERVICE=WMS&REQUEST=GetCapabilities), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). De luchtbeelden van Spanje en Centraal-Europa zijn van [IGN/PNOA](https://www.ign.es/wms-inspire/pnoa-ma?SERVICE=WMS&REQUEST=GetCapabilities), © IGN / SCNE, PNOA, Copernicus Sentinel-2 en NASA/MODIS, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
-**Hele werkblad:** bovenstaande plaatsen plus de Drentsche Hoofdvaart, Groningen, Friesland, Overijssel en Duitsland. Bij het kanaal telt elk punt op de getekende lijn; bij een regio telt het binnenvliegen van het juiste gebied. De bonusroute van Assen via Westerbork naar Emmen is geen aparte spelmodus.
-
-**Centraal-Europa:** Ljubljana, Salzburg, Oostenrijk, de Alpen, het Meer van Genève, Basel, Zwitserland, Bled, de Donau, Genève, Tirol, Bern, Liechtenstein, Innsbruck, Slovenië, de Rhône, Zürich, Wenen en de Rijn. De kaartondergrond is schematisch; rivieren en routes volgen globale lijnen.
-
-**Spanje:** Madrid, Ibiza, Valencia, Lisboa, Mallorca, Sevilla, Barcelona, Santiago de Compostela en Porto. Het hele werkblad bevat ook de Straat van Gibraltar, de Middellandse Zee, Portugal, Andorra, Sierra Nevada, Spanje, de Atlantische Oceaan, de Pyreneeën en de Taag.
-
-De Drentse provinciegrenzen zijn vereenvoudigde geografische contouren. Plaatsen gebruiken lengte- en breedtegraden. De Drentse ondergrond toont echte akkers, wegen, meren, bossen en bebouwing. De landsgrenzen van Centraal-Europa en Spanje zijn vereenvoudigd uit Natural Earth. De kaartbeelden van Spanje en Centraal-Europa zijn echte lucht- en satellietbeelden met een afzonderlijke OpenStreetMap-wegenkaart. De pompen en drone zijn verzonnen.
-
-Bron luchtfoto: Samenwerkingsverband Beeldmateriaal, 2025, via de [PDOK WMS](https://service.pdok.nl/hwh/luchtfotorgb/wms/v1_0?SERVICE=WMS&REQUEST=GetCapabilities), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Laag `2025_ortho25`, EPSG:4326, uitsnede 5.98–7.24° O en 52.57–53.25° N; verkleind naar 2400 × 2160 pixels, gecomprimeerd als WebP en gemengd met kaartkleuren. De foto is in `speel.html` ingebouwd.
-
-Bron luchtfoto's Spanje en Centraal-Europa: [IGN/PNOA WMS](https://www.ign.es/wms-inspire/pnoa-ma?SERVICE=WMS&REQUEST=GetCapabilities), © IGN / SCNE, PNOA, Copernicus Sentinel-2 en NASA/MODIS, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). PNOA en Sentinel-2 leveren de beelden in Spanje; de wereldachtergrond komt van NASA/MODIS.
-
-Bron wegenkaarten: [OpenFreeMap](https://openfreemap.org/), © [OpenMapTiles](https://openmaptiles.org/), gegevens © [OpenStreetMap-bijdragers (ODbL)](https://www.openstreetmap.org/copyright). `scripts\import-imagery.py` tekent de naamloze kaart uit openbare vectortegels. Alle kaartbeelden zijn in `speel.html` ingebouwd; er worden tijdens het spelen geen tegels opgehaald.
-
-Bron provinciegeometrie: [DataLab Emmen, nederland_provincies.geojson](https://github.com/DataLabEmmen/public-files/blob/main/nederland_provincies.geojson). Deze bron wordt ook in het spel vermeld. Er worden geen externe kaarttegels, lettertypen of afbeeldingen geladen.
-De landsgrenzen van Centraal-Europa, Spanje en buurlanden zijn vereenvoudigd uit [Natural Earth](https://www.naturalearthdata.com/), public domain.
+De wegenkaarten zijn van [OpenFreeMap](https://openfreemap.org/), © [OpenMapTiles](https://openmaptiles.org/), gegevens © [OpenStreetMap-bijdragers (ODbL)](https://www.openstreetmap.org/copyright). Provinciegrenzen: [DataLab Emmen](https://github.com/DataLabEmmen/public-files/blob/main/nederland_provincies.geojson). Landsgrenzen: [Natural Earth](https://www.naturalearthdata.com/), public domain. Kaarten zijn ingebouwd in `speel.html`; er worden tijdens het spelen geen externe tegels, lettertypen of afbeeldingen geladen.
 
 ## Ontwikkelen
 
-Node.js 18+ voor de bouw en logische tests; geen npm-pakketten nodig.
+Voor bouwen en logische tests is Node.js 18+ nodig. Er zijn geen npm-pakketten nodig.
 
 ```powershell
 npm run build
 npm test
 ```
 
-`scripts\build.cjs` voegt alles samen tot het zelfstandige `speel.html`: opmaak, scripts, elke map in `src\provinces\` en de kaartbeelden. Bewerk de bronbestanden en bouw daarna opnieuw.
+`scripts\build.cjs` voegt bronbestanden en kaartbeelden samen tot het zelfstandige `speel.html`. Bewerk bestanden in `src\` en bouw daarna opnieuw.
 
-| Bestand | Rol |
-|---|---|
-| `src\core.js` | Spelregels zonder DOM: projectie, vliegfysica, drone, scores. Getest met `node --test`. |
-| `src\render.js` | Alle canvas-tekeningen: terrein, stippen, pompen, drone, toestellen. |
-| `src\app.js` | Hangar, cockpit, podium, invoer en de spellus. |
-| `src\outlines.js` | Vereenvoudigde contouren van alle twaalf provincies. |
-| `src\provinces\<id>\` | Eén speelgebied: `province.json`, optioneel `outlines.json`, `aerial.webp`/`roads.webp` of schematische SVG-kaartlagen. |
-
-Optionele browsertests gebruiken Python met Playwright en Microsoft Edge:
+Optionele browsertests vereisen Python, Playwright en Microsoft Edge:
 
 ```powershell
 python -m pip install playwright
 npm run test:browser
 ```
 
-### Een provincie toevoegen
+### Een speelgebied toevoegen
 
-1. Maak `src\provinces\<id>\province.json`, met Drenthe als voorbeeld. Velden:
-   - `bounds` (graden) en `size` (wereldeenheden, ongeveer 1000 breed in dezelfde verhouding als de kilometers);
-   - optioneel `borders` met de namen van landscontouren in `outlines.json`, en `viewScale` om de volgzoom aan te passen;
-   - `start`, `towns`, `water` en `regions` als `[naam, lengtegraad, breedtegraad]`;
-   - optioneel `outlines.json` met de contouren van het eigen land en omliggende landen, en `areas` met oefengebieden als veelhoeken;
-   - `abroad` voor buurlanden, als ruwe veelhoek;
-   - `sets` voor de oefenmodi, `pumps` voor de pompen en `patrol` voor de droneroute.
-2. Haal de kaartbeelden op met `python scripts\import-imagery.py <id>`. Hiervoor zijn `Pillow` en `mapbox-vector-tile` nodig; schematische SVG-kaartlagen kunnen ook rechtstreeks worden ingebouwd.
-3. Bouw het spel en draai de tests met `npm run build` en `npm test`. `npm test` controleert automatisch dat plaatsen, pompen, droneroute en startpunt binnen de provincie liggen, dat regio's kloppen en dat beide kaartbeelden bestaan.
+1. Maak `src\provinces\<id>\province.json` naar het voorbeeld van een bestaand gebied. Definieer onder meer de kaartgrenzen, afmetingen, startpositie, doelen en oefenmodi. Optioneel kun je eigen `outlines.json`, oefengebieden, pompen en een dronepatrouille toevoegen.
+   Voeg eventueel `borders` toe om landscontouren uit `outlines.json` te benoemen en `viewScale` om de volgzoom aan te passen.
+2. Voeg `aerial`- en `roads`-kaartlagen toe als WebP of SVG. Voor rasterkaarten kun je `python scripts\import-imagery.py <id>` gebruiken; hiervoor zijn Pillow en mapbox-vector-tile nodig.
+3. Voer `npm run build` en `npm test` uit. Het gebied verschijnt daarna automatisch in de keuzelijst.
 
-Het speelgebied verschijnt vanzelf in de keuzelijst. Rasterkaartlagen kunnen enkele MB aan `speel.html` toevoegen; schematische SVG-kaartlagen zijn veel kleiner.
-
-Provinciegrenzen hoeven alleen bij een bewuste kaartupdate opnieuw te worden ingelezen:
+Werk provinciegrenzen alleen bij als de kaart bewust wordt bijgewerkt:
 
 ```powershell
 node scripts\import-outlines.cjs C:\pad\naar\nederland_provincies.geojson
