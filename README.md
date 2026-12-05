@@ -43,14 +43,16 @@ Drenthe, Centraal-Europa en Spanje zijn speelbaar. De overige provincies staan a
 
 **Spanje:** Madrid, Ibiza, Valencia, Lisboa, Mallorca, Sevilla, Barcelona, Santiago de Compostela en Porto. Het hele werkblad bevat ook de Straat van Gibraltar, de Middellandse Zee, Portugal, Andorra, Sierra Nevada, Spanje, de Atlantische Oceaan, de Pyreneeën en de Taag.
 
-De Drentse provinciegrenzen zijn vereenvoudigde geografische contouren. Plaatsen gebruiken lengte- en breedtegraden. De Drentse ondergrond toont echte akkers, wegen, meren, bossen en bebouwing. De landsgrenzen van Centraal-Europa en Spanje zijn vereenvoudigd uit Natural Earth. De Centraal-Europese en Spaanse kaartlagen zijn schematisch. De pompen en drone zijn verzonnen.
+De Drentse provinciegrenzen zijn vereenvoudigde geografische contouren. Plaatsen gebruiken lengte- en breedtegraden. De Drentse ondergrond toont echte akkers, wegen, meren, bossen en bebouwing. De landsgrenzen van Centraal-Europa en Spanje zijn vereenvoudigd uit Natural Earth. De kaartbeelden van Spanje en Centraal-Europa zijn echte lucht- en satellietbeelden met een afzonderlijke OpenStreetMap-wegenkaart. De pompen en drone zijn verzonnen.
 
 Bron luchtfoto: Samenwerkingsverband Beeldmateriaal, 2025, via de [PDOK WMS](https://service.pdok.nl/hwh/luchtfotorgb/wms/v1_0?SERVICE=WMS&REQUEST=GetCapabilities), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Laag `2025_ortho25`, EPSG:4326, uitsnede 5.98–7.24° O en 52.57–53.25° N; verkleind naar 2400 × 2160 pixels, gecomprimeerd als WebP en gemengd met kaartkleuren. De foto is in `speel.html` ingebouwd.
 
-Bron Drentse wegenkaart: [OpenFreeMap](https://openfreemap.org/), © [OpenMapTiles](https://openmaptiles.org/), gegevens © [OpenStreetMap-bijdragers (ODbL)](https://www.openstreetmap.org/copyright). `scripts\import-imagery.py` tekent die naamloze kaart uit openbare vectortegels. Beide regio's werken offline; er worden tijdens het spelen geen tegels opgehaald.
+Bron luchtfoto's Spanje en Centraal-Europa: [IGN/PNOA WMS](https://www.ign.es/wms-inspire/pnoa-ma?SERVICE=WMS&REQUEST=GetCapabilities), © IGN / SCNE, PNOA, Copernicus Sentinel-2 en NASA/MODIS, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). PNOA en Sentinel-2 leveren de beelden in Spanje; de wereldachtergrond komt van NASA/MODIS.
+
+Bron wegenkaarten: [OpenFreeMap](https://openfreemap.org/), © [OpenMapTiles](https://openmaptiles.org/), gegevens © [OpenStreetMap-bijdragers (ODbL)](https://www.openstreetmap.org/copyright). `scripts\import-imagery.py` tekent de naamloze kaart uit openbare vectortegels. Alle kaartbeelden zijn in `speel.html` ingebouwd; er worden tijdens het spelen geen tegels opgehaald.
 
 Bron provinciegeometrie: [DataLab Emmen, nederland_provincies.geojson](https://github.com/DataLabEmmen/public-files/blob/main/nederland_provincies.geojson). Deze bron wordt ook in het spel vermeld. Er worden geen externe kaarttegels, lettertypen of afbeeldingen geladen.
-De landsgrenzen van Centraal-Europa, Spanje en buurlanden zijn vereenvoudigd uit [Natural Earth](https://www.naturalearthdata.com/), public domain. De kaartlagen van Centraal-Europa en Spanje zijn schematisch en gebruiken geen externe kaarttegels.
+De landsgrenzen van Centraal-Europa, Spanje en buurlanden zijn vereenvoudigd uit [Natural Earth](https://www.naturalearthdata.com/), public domain.
 
 ## Ontwikkelen
 
