@@ -75,11 +75,20 @@
 
   // —— Province, hangar and phases ——
   function loadProvince(id) {
+    $("province").value = id;
     world = T.world(T.provinces[id], OUTLINES);
+    const seconds = world.clock ?? RULES.clock;
     $("mode").replaceChildren(...world.sets.map(s => new Option(s.label, s.id)));
     $("province-title").textContent = world.name;
-    $("province-tag").textContent = `${world.countryCode ?? "NL"} · ${world.name.toUpperCase()}`;
+    $("province-tag").textContent = world.name.toUpperCase();
+    $("province-prefix").textContent = world.countryCode ?? (world.id === "central-europe" ? "EU" : "NL");
+    $("road-credit").hidden = !roads || world.id !== "drenthe";
+    $("mission-time").textContent = clock(seconds);
+    document.querySelector(".start-note").textContent =
+      `⏱ Je hebt ${seconds} seconden per plek. Gevonden? Dan krijg je weer ${seconds} seconden!`;
     $("town-count").textContent = world.towns.length;
+    $("border-legend").textContent = world.id === "drenthe" ? "Provinciegrens"
+      : world.id === "central-europe" ? "Landgrens" : "Landsgrens";
     paintTerrain();
     hangar();
     describe();
@@ -197,14 +206,20 @@
       Object.assign(document.createElement("i"), { className: i < index ? "visited" : "" })));
   }
   function gauges() {
-    const left = Math.max(0, Math.ceil(RULES.clock - game.clock));
+    const left = Math.max(0, Math.ceil((world.clock ?? RULES.clock) - game.clock));
     $("mission-time").textContent = clock(left);
     $("mission-time").classList.toggle("urgent", left <= 10);
     $("fuel-level").style.width = `${game.fuel * 100}%`;
     $("fuel-gauge").classList.toggle("low", game.alarm > 1);
   }
   function brief() {
-    const target = game.queue[game.index], [kind, verb, help] = BRIEFS[target.type];
+    const target = game.queue[game.index];
+    let [kind, verb, help] = BRIEFS[target.type];
+    if (target.type === "region") {
+      kind = world.regionLabel ?? kind;
+      verb = world.regionVerb ?? verb;
+      help = world.regionHelp ?? help;
+    }
     const abroad = target.type === "region" && !world.provinces.some(p => p.name === target.name);
     $("mission-count").textContent = `OPDRACHT ${game.index + 1} / ${game.queue.length}`;
     $("mission-type").textContent = abroad ? "LAND" : kind;
@@ -299,7 +314,7 @@
     game.clock += dt;
     game.total += dt;
     gauges();
-    if (game.clock >= RULES.clock) return land("time");
+    if (game.clock >= (world.clock ?? RULES.clock)) return land("time");
     dt = Math.min(dt, .05);
     const input = { x: held("arrowright", "d") - held("arrowleft", "a"), y: held("arrowdown", "s") - held("arrowup", "w"), pointer };
     const previous = T.advanceFlight(flight, input, dt, game.aircraft, world);
@@ -432,7 +447,7 @@
   function toggleRoads() {
     roads = !roads;
     $("road-style").setAttribute("aria-pressed", roads);
-    $("road-credit").hidden = !roads;
+    $("road-credit").hidden = !roads || world.id !== "drenthe";
     paintTerrain();
     if (phase === "flying") canvas.focus({ preventScroll: true });
   }
@@ -475,7 +490,7 @@
   const later = OUTLINES.map(o => o.name).filter(name => !playable.some(p => p.name === name)).sort((a, b) => a.localeCompare(b, "nl"));
   $("province").replaceChildren(...playable.map(p => new Option(p.name, p.id)),
     ...later.map(name => Object.assign(new Option(`${name} · binnenkort`), { disabled: true })));
-  loadProvince(playable[0].id);
+  loadProvince(playable.find(p => p.id === "drenthe")?.id ?? playable[0].id);
   pick();
   new ResizeObserver(resize).observe($("map-wrap"));
   requestAnimationFrame(frame);

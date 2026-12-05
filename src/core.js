@@ -47,16 +47,24 @@
     const place = type => ([name, ...at]) => ({ name, type, ...project(at) });
     const area = ({ name, polygons }) => ({ name, polygons: polygons.map(poly => poly.map(ring => ring.map(project))) });
     const provinces = (def.outlines ?? outlines).map(area);
-    const areas = [...(def.areas ?? []).map(area), ...provinces, ...(def.abroad ?? []).map(area)];
-    const canal = def.water.path.map(project);
+    const targets = new Set(def.regions.map(([name]) => name));
+    const areas = [
+      ...(def.areas ?? []).map(area),
+      ...def.regions.map(([name]) => provinces.find(p => p.name === name)).filter(Boolean),
+      ...provinces.filter(p => !targets.has(p.name)),
+      ...(def.abroad ?? []).map(area),
+    ];
+    const waters = (def.waters ?? [def.water]).map(({ name, beacon, path }) => ({
+      name, type: "water", ...project(beacon), path: path.map(project),
+    }));
     const pool = {
       town: def.towns.map(place("town")),
-      water: [{ name: def.water.name, type: "water", ...project(def.water.beacon) }],
+      water: waters,
       region: def.regions.map(place("region")),
     };
     const regionAt = p => areas.find(a => inArea(p, a))?.name ?? null;
     return {
-      ...def, width, height, project, provinces, canal, regionAt,
+      ...def, width, height, project, provinces, waters, canal: waters[0]?.path ?? [], regionAt,
       home: provinces.find(p => p.name === def.name),
       towns: pool.town, water: pool.water[0], regions: pool.region,
       start: project(def.start), pumps: def.pumps.map(project), patrol: def.patrol.map(project),
@@ -64,7 +72,7 @@
       missions: (set, random) => shuffle(def.sets.find(s => s.id === set).targets.flatMap(t => pool[t]), random),
       reached: (target, p, previous) =>
         target.type === "town" ? toSegment(target, previous, p) <= RULES.reach
-        : target.type === "water" ? toPath(p, canal) <= RULES.canal
+        : target.type === "water" ? toPath(p, target.path) <= RULES.canal
         : regionAt(p) === target.name,
     };
   }

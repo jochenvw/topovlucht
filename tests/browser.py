@@ -111,9 +111,29 @@ with sync_playwright() as p:
     # —— Hangar ——
     assert page.title().startswith("Topovlucht") and page.locator("#setup").is_visible()
     assert page.locator("#province-title").inner_text() == "Drenthe"
-    assert page.locator("#province option:not([disabled])").all_inner_texts() == ["Drenthe", "Spanje"]
+    assert page.locator("#province").input_value() == "drenthe"
+    assert set(page.locator("#province option:not([disabled])").all_inner_texts()) == {
+        "Centraal-Europa", "Drenthe", "Spanje",
+    }
     assert page.locator("#province option[disabled]").count() == 11
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    page.locator("#province").select_option("central-europe")
+    assert page.locator("#province-title").inner_text() == "Centraal-Europa"
+    assert page.locator("#province-prefix").inner_text() == "EU"
+    assert page.locator("#border-legend").inner_text() == "Landgrens"
+    assert page.locator("#town-count").inner_text() == "9"
+    assert page.locator("#mission-time").inner_text() == "01:30"
+    assert "90 seconden per plek" in page.locator(".start-note").inner_text()
+    page.locator("#road-style").click()
+    assert page.locator("#road-credit").is_hidden(), "The schematic map must not claim OpenFreeMap attribution"
+    page.locator("#province").select_option("drenthe")
+    assert page.locator("#mission-time").inner_text() == "00:45"
+    assert "45 seconden per plek" in page.locator(".start-note").inner_text()
+    assert page.locator("#road-credit").is_visible()
+    page.locator("#road-style").click()
+    page.locator("#province").select_option("central-europe")
+    assert "19 opdrachten" in page.locator("#mode option").inner_text()
+    page.locator("#province").select_option("drenthe")
     screenshot(page, "desktop-hangar")
     page.locator("#theme").click()
     assert page.locator("html").get_attribute("data-theme") == "dark"
@@ -122,7 +142,8 @@ with sync_playwright() as p:
 
     page.locator("#province").select_option("spain")
     assert page.locator("#province-title").inner_text() == "Spanje"
-    assert page.locator("#province-tag").inner_text() == "ES · SPANJE"
+    assert page.locator("#province-prefix").inner_text() == "ES"
+    assert page.locator("#province-tag").inner_text() == "SPANJE"
     assert page.locator("#town-count").inner_text() == "9"
     assert page.locator("#mode option").all_inner_texts() == ["De 9 plaatsen", "Hele werkblad · 18 opdrachten"]
     page.locator("#mode").select_option("worksheet")

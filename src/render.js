@@ -49,7 +49,7 @@
   }
 
   function terrain(c, world, image, colors, roads) {
-    const { width, height, provinces, home, canal } = world, faint = colors["text-muted"];
+    const { width, height, provinces, home, waters } = world, faint = colors["text-muted"];
     c.setTransform(1, 0, 0, 1, 0, 0);
     c.fillStyle = colors.bg;
     c.fillRect(0, 0, c.canvas.width, c.canvas.height);
@@ -72,11 +72,13 @@
     }
     c.setLineDash([]);
     c.globalAlpha = .07;
-    for (let x = 0; x <= width; x += 100) line(c, [{ x, y: 0 }, { x, y: height }], faint, .7);
-    for (let y = 0; y <= height; y += 100) line(c, [{ x: 0, y }, { x: width, y }], faint, .7);
+    for (let x = 0; x <= width; x += width / 10) line(c, [{ x, y: 0 }, { x, y: height }], faint, .7);
+    for (let y = 0; y <= height; y += height / 9) line(c, [{ x: 0, y }, { x: width, y }], faint, .7);
     c.globalAlpha = .65;
-    line(c, canal, colors.surface, 7);
-    line(c, canal, colors.sky, 3.2);
+    for (const water of waters) {
+      line(c, water.path, colors.surface, 7);
+      line(c, water.path, colors.sky, 3.2);
+    }
     outline(c, home);
     c.globalAlpha = roads ? .85 : .4;
     c.setLineDash(roads ? [3, 3] : []);
@@ -102,7 +104,7 @@
     c.globalAlpha = .12 * pulse;
     c.fillStyle = colors.accent;
     if (area) { outline(c, area); c.fill("evenodd"); }
-    if (target.type === "water") line(c, world.canal, colors.accent, 22);
+    if (target.type === "water") line(c, target.path, colors.accent, 22);
     dot(c, target, 30, colors.accent);
     c.globalAlpha = .7;
     dot(c, target, 36 + pulse * 8, null, colors.accent, 2);
