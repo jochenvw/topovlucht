@@ -34,7 +34,19 @@ jobs:
       - name: Prepare site
         run: |
           mkdir site
-          cp speel.html site/index.html
+          versioned_file="speel-${GITHUB_SHA}.html"
+          cp speel.html "site/$versioned_file"
+          cat > site/index.html <<EOF
+          <!doctype html>
+          <html lang="nl">
+          <head>
+            <meta charset="utf-8">
+            <title>Topovlucht</title>
+            <script>window.location.replace("./${versioned_file}");</script>
+          </head>
+          <body><noscript><a href="./${versioned_file}">Speel Topovlucht</a></noscript></body>
+          </html>
+          EOF
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
