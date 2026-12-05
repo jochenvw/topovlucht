@@ -22,7 +22,7 @@ PROVINCE = json.loads((HERE / "province.json").read_text(encoding="utf-8"))
 WEST, EAST, SOUTH, NORTH = (PROVINCE["bounds"][k] for k in ("west", "east", "south", "north"))
 OUT = (2400, round(2400 * PROVINCE["size"][1] / PROVINCE["size"][0]))
 W, H = OUT[0] * 2, OUT[1] * 2  # Roads render at double size, then downsample for smooth lines.
-Z = 10
+Z = PROVINCE.get("zoom", 10)
 N = 2 ** Z
 LAND = {"wood": "#b1d5b5", "forest": "#b1d5b5", "grass": "#c7e4c4", "farmland": "#dfead3",
         "residential": "#ecebe5", "industrial": "#dfdeda", "commercial": "#e6e3de"}

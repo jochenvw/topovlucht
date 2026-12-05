@@ -17,7 +17,7 @@ Een Nederlandstalig topografiespel: vlieg met een helikopter of straaljager over
 - Een goede aankomst levert 100 punten plus maximaal 100 snelheidspunten op. De bonus loopt in 40 seconden af.
 - **Even spieken** markeert het doel voor 25 punten, eenmaal per opdracht.
 - Pauzeer met P, Escape of de pauzeknop. De vlucht pauzeert ook bij het verlaten van het venster.
-- Elke bestemming heeft een aftelklok van 45 seconden. Een goede aankomst geeft je opnieuw 45 seconden. Is de tijd op? Je vlucht stopt en je kunt weer vanaf de eerste opdracht beginnen.
+- Elke bestemming heeft een aftelklok: 45 seconden in Drenthe en Spanje, 90 seconden in Centraal-Europa. Een goede aankomst geeft je opnieuw tijd. Is de tijd op? Je vlucht stopt en je kunt weer vanaf de eerste opdracht beginnen.
 - Kies een verzonnen pilotennaam. Het **Pilotenpodium** bewaart op dit apparaat de beste score per bijnaam en toont de top vijf per provincie en oefenmodus, met het toestel en de gekozen uitdagingen. Ook punten vóór een time-out of noodlanding tellen mee. De jet vliegt sneller en kan daardoor een hogere snelheidsbonus verdienen.
 
 ### Uitdagingen
@@ -32,7 +32,7 @@ Zet in de hangar één of meer uitdagingen aan. Elke uitdaging geeft **+50%** op
 
 Straffen voor een verkeerde plek, een hint of de drone worden niet vermenigvuldigd.
 
-Alleen Drenthe is speelbaar. De overige provincies staan als *binnenkort* in de keuzelijst; zie [Een provincie toevoegen](#een-provincie-toevoegen).
+Drenthe, Centraal-Europa en Spanje zijn speelbaar. De overige provincies staan als *binnenkort* in de keuzelijst; zie [Een provincie toevoegen](#een-provincie-toevoegen).
 
 ## Oefenstof
 
@@ -40,13 +40,18 @@ Alleen Drenthe is speelbaar. De overige provincies staan als *binnenkort* in de 
 
 **Hele werkblad:** bovenstaande plaatsen plus de Drentsche Hoofdvaart, Groningen, Friesland, Overijssel en Duitsland. Bij het kanaal telt elk punt op de getekende lijn; bij een regio telt het binnenvliegen van het juiste gebied. De bonusroute van Assen via Westerbork naar Emmen is geen aparte spelmodus.
 
-De provinciegrenzen zijn echte, vereenvoudigde geografische contouren. De plaatsen gebruiken lengte- en breedtegraden. De ondergrond toont echte akkers, wegen, meren, bossen en bebouwing. Alleen de oefenlijn voor het kanaal is schematisch. De pompen en de drone zijn verzonnen.
+**Centraal-Europa:** Ljubljana, Salzburg, Oostenrijk, de Alpen, het Meer van Genève, Basel, Zwitserland, Bled, de Donau, Genève, Tirol, Bern, Liechtenstein, Innsbruck, Slovenië, de Rhône, Zürich, Wenen en de Rijn. De kaartondergrond is schematisch; rivieren en routes volgen globale lijnen.
+
+**Spanje:** Madrid, Ibiza, Valencia, Lisboa, Mallorca, Sevilla, Barcelona, Santiago de Compostela en Porto. Het hele werkblad bevat ook de Straat van Gibraltar, de Middellandse Zee, Portugal, Andorra, Sierra Nevada, Spanje, de Atlantische Oceaan, de Pyreneeën en de Taag.
+
+De Drentse provinciegrenzen zijn vereenvoudigde geografische contouren. Plaatsen gebruiken lengte- en breedtegraden. De Drentse ondergrond toont echte akkers, wegen, meren, bossen en bebouwing. De landsgrenzen van Centraal-Europa en Spanje zijn vereenvoudigd uit Natural Earth. De Centraal-Europese en Spaanse kaartlagen zijn schematisch. De pompen en drone zijn verzonnen.
 
 Bron luchtfoto: Samenwerkingsverband Beeldmateriaal, 2025, via de [PDOK WMS](https://service.pdok.nl/hwh/luchtfotorgb/wms/v1_0?SERVICE=WMS&REQUEST=GetCapabilities), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Laag `2025_ortho25`, EPSG:4326, uitsnede 5.98–7.24° O en 52.57–53.25° N; verkleind naar 2400 × 2160 pixels, gecomprimeerd als WebP en gemengd met kaartkleuren. De foto is in `speel.html` ingebouwd.
 
-Bron wegenkaart: [OpenFreeMap](https://openfreemap.org/), © [OpenMapTiles](https://openmaptiles.org/), gegevens © [OpenStreetMap-bijdragers (ODbL)](https://www.openstreetmap.org/copyright). `scripts\import-imagery.py` tekent de naamloze kaart uit openbare vectortegels op zoomniveau 10. De ingebouwde WebP is op dezelfde uitsnede geprojecteerd als de luchtfoto; er worden tijdens het spelen geen tegels opgehaald.
+Bron Drentse wegenkaart: [OpenFreeMap](https://openfreemap.org/), © [OpenMapTiles](https://openmaptiles.org/), gegevens © [OpenStreetMap-bijdragers (ODbL)](https://www.openstreetmap.org/copyright). `scripts\import-imagery.py` tekent die naamloze kaart uit openbare vectortegels. Beide regio's werken offline; er worden tijdens het spelen geen tegels opgehaald.
 
 Bron provinciegeometrie: [DataLab Emmen, nederland_provincies.geojson](https://github.com/DataLabEmmen/public-files/blob/main/nederland_provincies.geojson). Deze bron wordt ook in het spel vermeld. Er worden geen externe kaarttegels, lettertypen of afbeeldingen geladen.
+De landsgrenzen van Centraal-Europa, Spanje en buurlanden zijn vereenvoudigd uit [Natural Earth](https://www.naturalearthdata.com/), public domain. De kaartlagen van Centraal-Europa en Spanje zijn schematisch en gebruiken geen externe kaarttegels.
 
 ## Ontwikkelen
 
@@ -65,7 +70,7 @@ npm test
 | `src\render.js` | Alle canvas-tekeningen: terrein, stippen, pompen, drone, toestellen. |
 | `src\app.js` | Hangar, cockpit, podium, invoer en de spellus. |
 | `src\outlines.js` | Vereenvoudigde contouren van alle twaalf provincies. |
-| `src\provinces\<id>\` | Eén provincie: `province.json`, `aerial.webp`, `roads.webp`. |
+| `src\provinces\<id>\` | Eén speelgebied: `province.json`, optioneel `outlines.json`, `aerial.webp`/`roads.webp` of schematische SVG-kaartlagen. |
 
 Optionele browsertests gebruiken Python met Playwright en Microsoft Edge:
 
@@ -79,12 +84,13 @@ npm run test:browser
 1. Maak `src\provinces\<id>\province.json`, met Drenthe als voorbeeld. Velden:
    - `bounds` (graden) en `size` (wereldeenheden, ongeveer 1000 breed in dezelfde verhouding als de kilometers);
    - `start`, `towns`, `water` en `regions` als `[naam, lengtegraad, breedtegraad]`;
+   - optioneel `outlines.json` met de contouren van het eigen land en omliggende landen, en `areas` met oefengebieden als veelhoeken;
    - `abroad` voor buurlanden, als ruwe veelhoek;
    - `sets` voor de oefenmodi, `pumps` voor de pompen en `patrol` voor de droneroute.
-2. Haal de kaartbeelden op met `python scripts\import-imagery.py <id>`. Hiervoor zijn `Pillow` en `mapbox-vector-tile` nodig.
+2. Haal de kaartbeelden op met `python scripts\import-imagery.py <id>`. Hiervoor zijn `Pillow` en `mapbox-vector-tile` nodig; schematische SVG-kaartlagen kunnen ook rechtstreeks worden ingebouwd.
 3. Bouw het spel en draai de tests met `npm run build` en `npm test`. `npm test` controleert automatisch dat plaatsen, pompen, droneroute en startpunt binnen de provincie liggen, dat regio's kloppen en dat beide kaartbeelden bestaan.
 
-De provincie verschijnt vanzelf in de keuzelijst. Elke provincie voegt ongeveer 4 MB beelden toe aan `speel.html`.
+Het speelgebied verschijnt vanzelf in de keuzelijst. Rasterkaartlagen kunnen enkele MB aan `speel.html` toevoegen; schematische SVG-kaartlagen zijn veel kleiner.
 
 Provinciegrenzen hoeven alleen bij een bewuste kaartupdate opnieuw te worden ingelezen:
 
