@@ -66,6 +66,13 @@ test("Spain and Central Europe use detailed offline raster maps", () => {
 test("the Central Europe worksheet has all nineteen places, countries and waters", () => {
   const def = require("../src/provinces/central-europe/province.json");
   const w = T.world({ ...def, outlines: require("../src/provinces/central-europe/outlines.json") }, globalThis.OUTLINES);
+  assert.equal(w.viewScale, .24);
+  assert.ok(T.camera(900, 600, w.start, true, w).scale < T.camera(900, 600, world.start, true, world).scale);
+  assert.deepEqual(w.borders.map(({ name }) => name), def.borders);
+  for (const name of ["Frankrijk", "Tsjechië", "Duitsland", "Hongarije", "Slowakije", "Oostenrijk",
+    "Italië", "Zwitserland", "Liechtenstein", "Kroatië", "Slovenië"]) {
+    assert.ok(w.borders.some(p => p.name === name && p.polygons.length), `${name} border`);
+  }
   const deck = w.missions("worksheet", () => .5);
   assert.equal(w.clock, 90);
   assert.equal(deck.length, 19);

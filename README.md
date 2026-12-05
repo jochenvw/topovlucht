@@ -85,6 +85,7 @@ npm run test:browser
 
 1. Maak `src\provinces\<id>\province.json`, met Drenthe als voorbeeld. Velden:
    - `bounds` (graden) en `size` (wereldeenheden, ongeveer 1000 breed in dezelfde verhouding als de kilometers);
+   - optioneel `borders` met de namen van landscontouren in `outlines.json`, en `viewScale` om de volgzoom aan te passen;
    - `start`, `towns`, `water` en `regions` als `[naam, lengtegraad, breedtegraad]`;
    - optioneel `outlines.json` met de contouren van het eigen land en omliggende landen, en `areas` met oefengebieden als veelhoeken;
    - `abroad` voor buurlanden, als ruwe veelhoek;
