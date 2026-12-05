@@ -40,7 +40,7 @@
   const held = (...names) => names.some(n => keys.has(n));
   const parked = () => ({ ...world.start, vx: 0, vy: 0, heading: -Math.PI / 2 });
   const imagery = layer => document.querySelector(`img[data-province="${world.id}"][data-layer="${layer}"]`);
-  const frameCamera = () => Object.assign(view, T.camera(view.w, view.h, flight, phase !== "hangar" && !overview, world));
+  const frameCamera = () => Object.assign(view, T.camera(view.w, view.h, flight, phase !== "hangar" && !overview, world, view.bottomInset));
 
   // —— Podium: top five per province and exercise set, stored on this device ——
   const boardKey = () => `topovlucht:podium:${world.id}:${$("mode").value}:v2`;
@@ -361,10 +361,13 @@
     T.draw.terrain(terrain.getContext("2d"), world, image, colors, roads);
   }
   function resize() {
-    const { width: w, height: h } = canvas.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2);
+    const rect = canvas.getBoundingClientRect(), { width: w, height: h } = rect, dpr = Math.min(devicePixelRatio || 1, 2);
+    const mobileFlight = phase !== "hangar" && !overview && matchMedia("(max-width: 760px)").matches;
+    const dashboardTop = $("mission-panel").getBoundingClientRect().top - rect.top;
+    const bottomInset = mobileFlight ? h - Math.max(1, Math.min(h, dashboardTop)) : 0;
     canvas.width = Math.round(w * dpr);
     canvas.height = Math.round(h * dpr);
-    view = { dpr, w, h };
+    view = { dpr, w, h, bottomInset };
     frameCamera();
     document.querySelector(".scale span").style.width = `${5 / world.km * view.scale}px`;
   }
@@ -501,6 +504,8 @@
     ...later.map(name => Object.assign(new Option(`${name} · binnenkort`), { disabled: true })));
   loadProvince(playable.find(p => p.id === "drenthe")?.id ?? playable[0].id);
   pick();
-  new ResizeObserver(resize).observe($("map-wrap"));
+  const mapResize = new ResizeObserver(resize);
+  mapResize.observe($("map-wrap"));
+  mapResize.observe($("mission-panel"));
   requestAnimationFrame(frame);
 })();

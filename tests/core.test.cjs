@@ -201,6 +201,12 @@ test("any canal segment counts, not just its hint marker", () => {
   assert.ok(!world.reached(world.water, at(6.99, 52.9), segment));
 });
 
+test("the follow camera keeps the map boundary above a bottom dashboard inset", () => {
+  const height = 844, inset = 144, safeHeight = height - inset;
+  const camera = T.camera(390, height, { x: 500, y: world.height - 18 }, true, world, inset);
+  assert.equal(Math.round(camera.oy + world.height * camera.scale), safeHeight);
+});
+
 test("regions require the correct geographic area, not proximity to a label", () => {
   const groningen = named("Groningen");
   assert.ok(world.reached(groningen, at(6.80, 53.20), at(6.80, 53.19)));
