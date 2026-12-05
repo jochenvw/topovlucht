@@ -46,7 +46,8 @@
     const project = ([lon, lat]) => ({ x: (lon - west) / (east - west) * width, y: (north - lat) / (north - south) * height });
     const place = type => ([name, ...at]) => ({ name, type, ...project(at) });
     const area = ({ name, polygons }) => ({ name, polygons: polygons.map(poly => poly.map(ring => ring.map(project))) });
-    const provinces = outlines.map(area), areas = [...provinces, ...(def.abroad ?? []).map(area)];
+    const provinces = (def.outlines ?? outlines).map(area);
+    const areas = [...(def.areas ?? []).map(area), ...provinces, ...(def.abroad ?? []).map(area)];
     const canal = def.water.path.map(project);
     const pool = {
       town: def.towns.map(place("town")),
