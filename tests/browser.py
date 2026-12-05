@@ -111,7 +111,7 @@ with sync_playwright() as p:
     # —— Hangar ——
     assert page.title().startswith("Topovlucht") and page.locator("#setup").is_visible()
     assert page.locator("#province-title").inner_text() == "Drenthe"
-    assert page.locator("#province option:not([disabled])").all_inner_texts() == ["Drenthe"]
+    assert page.locator("#province option:not([disabled])").all_inner_texts() == ["Drenthe", "Spanje"]
     assert page.locator("#province option[disabled]").count() == 11
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     screenshot(page, "desktop-hangar")
@@ -119,6 +119,15 @@ with sync_playwright() as p:
     assert page.locator("html").get_attribute("data-theme") == "dark"
     screenshot(page, "desktop-dark")
     page.locator("#theme").click()
+
+    page.locator("#province").select_option("spain")
+    assert page.locator("#province-title").inner_text() == "Spanje"
+    assert page.locator("#province-tag").inner_text() == "ES · SPANJE"
+    assert page.locator("#town-count").inner_text() == "9"
+    assert page.locator("#mode option").all_inner_texts() == ["De 9 plaatsen", "Hele werkblad · 18 opdrachten"]
+    page.locator("#mode").select_option("worksheet")
+    assert "8 gebieden" in page.locator("#mode-description").inner_text()
+    page.locator("#province").select_option("drenthe")
 
     meppel = target(page, "Meppel")
     assert RED(pixel(page, meppel)), "Dots are visible without radar"

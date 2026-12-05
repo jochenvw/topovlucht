@@ -14,14 +14,55 @@ const fly = (flight, input, seconds, type) => {
 test("every province directory registers a playable, self-consistent definition", () => {
   const fs = require("node:fs"), path = require("node:path"), dir = path.join(__dirname, "../src/provinces");
   for (const id of fs.readdirSync(dir)) {
-    const def = require(path.join(dir, id, "province.json")), w = T.world(def, globalThis.OUTLINES);
+    const def = require(path.join(dir, id, "province.json"));
+    const outlines = path.join(dir, id, "outlines.json");
+    if (fs.existsSync(outlines)) def.outlines = require(outlines);
+    const w = T.world(def, globalThis.OUTLINES);
     assert.equal(def.id, id);
     assert.ok(w.home, `${def.name} needs an outline in outlines.js`);
-    for (const p of [...w.towns, w.start, ...w.pumps, ...w.patrol]) assert.equal(w.regionAt(p), def.name, JSON.stringify(p));
+    for (const p of [w.start, ...w.pumps, ...w.patrol]) assert.equal(w.regionAt(p), def.name, JSON.stringify(p));
+    for (const p of w.towns) assert.ok(w.regionAt(p), `${p.name} needs a country outline`);
     for (const r of w.regions) assert.equal(w.regionAt(r), r.name, r.name);
     for (const set of def.sets) assert.ok(w.missions(set.id).length, set.id);
-    for (const layer of ["aerial", "roads"]) assert.ok(fs.existsSync(path.join(dir, id, `${layer}.webp`)), `${id}/${layer}.webp`);
+    for (const layer of ["aerial", "roads"]) {
+      assert.ok(["webp", "svg"].some(ext => fs.existsSync(path.join(dir, id, `${layer}.${ext}`))), `${id}/${layer} map`);
+    }
   }
+});
+
+test("Spain has a nine-city mode and the complete 18-target worksheet", () => {
+  const fs = require("node:fs"), path = require("node:path");
+  const def = require("../src/provinces/spain/province.json");
+  def.outlines = require("../src/provinces/spain/outlines.json");
+  const spain = T.world(def, globalThis.OUTLINES);
+  const cities = {
+    Madrid: [-3.7038, 40.4168], Ibiza: [1.432, 38.9067], Valencia: [-0.3763, 39.4699],
+    Lisboa: [-9.1393, 38.7223], Mallorca: [2.6502, 39.5696], Sevilla: [-5.9845, 37.3891],
+    Barcelona: [2.1734, 41.3851], "Santiago de Compostela": [-8.5448, 42.8782], Porto: [-8.6291, 41.1579],
+  };
+  const worksheet = [
+    ...Object.keys(cities), "Straat van Gibraltar", "Middellandse Zee", "Portugal", "Andorra", "Sierra Nevada",
+    "Spanje", "Atlantische Oceaan", "Pyreneeën", "Taag",
+  ];
+  assert.equal(spain.home.name, "Spanje");
+  assert.deepEqual(spain.towns.map(t => t.name), Object.keys(cities));
+  for (const [name, coordinates] of Object.entries(cities)) {
+    assert.deepEqual(def.towns.find(([town]) => town === name).slice(1), coordinates, `${name} worksheet location`);
+  }
+  assert.equal(spain.missions("towns").length, 9);
+  assert.equal(spain.missions("worksheet").length, 18);
+  assert.deepEqual(new Set(spain.missions("worksheet").map(t => t.name)), new Set(worksheet));
+  assert.equal(spain.regionAt(spain.project([-3.7038, 40.4168])), "Spanje");
+  assert.equal(spain.regionAt(spain.project([2.1734, 41.3851])), "Spanje");
+  assert.equal(spain.regionAt(spain.project([-8.6291, 41.1579])), "Portugal");
+  for (let i = 0; i < spain.towns.length; i++) {
+    for (const town of spain.towns.slice(i + 1)) {
+      const distance = T.dist(spain.towns[i], town);
+      assert.ok(distance <= T.AIRCRAFT.helicopter.range, `${spain.towns[i].name} to ${town.name} fits one helicopter tank`);
+      assert.ok(distance / T.AIRCRAFT.helicopter.speed < T.RULES.clock, `${town.name} is reachable before timeout`);
+    }
+  }
+  assert.ok(fs.existsSync(path.join(__dirname, "../src/provinces/spain/outlines.json")));
 });
 
 test("the worksheet deck has twelve towns and all five other learning targets", () => {

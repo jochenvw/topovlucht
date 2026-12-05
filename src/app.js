@@ -14,7 +14,7 @@
   const BRIEFS = {
     town: ["PLAATS", "Vlieg naar", "Vlieg over de juiste rode stip."],
     water: ["WATERWEG", "Vlieg naar", "Vlieg over het kanaal. Elk punt telt."],
-    region: ["PROVINCIE", "Steek de grens over naar", "Vlieg het juiste gebied binnen."],
+    region: ["GEBIED", "Vlieg naar", "Vlieg het juiste gebied binnen."],
   };
   const LANDINGS = {
     done: ["MISSIE VOLBRACHT", "Goed gevlogen"],
@@ -78,7 +78,7 @@
     world = T.world(T.provinces[id], OUTLINES);
     $("mode").replaceChildren(...world.sets.map(s => new Option(s.label, s.id)));
     $("province-title").textContent = world.name;
-    $("province-tag").textContent = world.name.toUpperCase();
+    $("province-tag").textContent = `${world.countryCode ?? "NL"} · ${world.name.toUpperCase()}`;
     $("town-count").textContent = world.towns.length;
     paintTerrain();
     hangar();
