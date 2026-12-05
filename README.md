@@ -4,6 +4,8 @@
 
 Open **speel.html** in een moderne browser. Geen installatie, server, account of internet nodig.
 
+Elke Pages-publicatie serveert het spel ook onder een URL met de commit-ID, zodat een nieuwe versie een nieuwe cachekey krijgt. `speel.html` blijft zelfstandig en offline speelbaar.
+
 Een Nederlandstalig topografiespel: vlieg met een helikopter of straaljager over een kaart zonder namen. Vind de gevraagde plek, verdien punten en klim op het podium.
 
 ## Spelen
