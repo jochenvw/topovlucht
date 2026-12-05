@@ -122,9 +122,10 @@ with sync_playwright() as p:
 
     # Santa mode is cosmetic, reversible, and available in the hangar and in flight.
     page.evaluate("""() => {
-      const aircraft = Topo.draw.aircraft, snow = Topo.draw.snow;
+      const aircraft = Topo.draw.aircraft, snow = Topo.draw.snow, town = Topo.draw.town;
       Topo.draw.aircraft = (...args) => { window.__santa = args.at(-1); return aircraft(...args); };
       Topo.draw.snow = (...args) => { window.__snow = (window.__snow || 0) + 1; return snow(...args); };
+      Topo.draw.town = (...args) => { (window.__towns ??= new Set()).add(args[1].name); return town(...args); };
     }""")
     toggle = page.locator("#santa-mode")
     assert toggle.is_visible() and toggle.get_attribute("aria-pressed") == "false"
@@ -133,6 +134,7 @@ with sync_playwright() as p:
     assert toggle.get_attribute("aria-pressed") == "true"
     assert page.locator("body").get_attribute("data-santa") == "true"
     assert page.evaluate("window.__santa && window.__snow > 0")
+    assert set(page.evaluate("Array.from(window.__towns)")) == set(world(page, "w.towns.map(t => t.name)"))
     screenshot(page, "desktop-santa")
     toggle.click()
     page.clock.run_for(100)
@@ -200,7 +202,11 @@ with sync_playwright() as p:
     assert page.locator("#pause-overlay").is_visible() and page.locator("#mission-time").inner_text() == timer
     assert page.evaluate("window.__flight") == position
     page.locator("#resume").click()
+    toggle.click()
+    page.clock.run_for(100)
+    assert page.evaluate("window.__santa")
     fly_mission(page, 1)
+    toggle.click()
     first = score(page)
     assert 100 <= first <= 200
     wrong = world(page, f"w.towns.find(t => t.name !== {json.dumps(page.locator('#mission-name').inner_text())} && t.name !== 'Roden')")
