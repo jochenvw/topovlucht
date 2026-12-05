@@ -16,6 +16,10 @@
     flashes: "M-28 11 L-8 -3 L-7 1 L-21 12 Z M28 11 L8 -3 L7 1 L21 12 Z M-12 25 L-6 20 L-5 23 L-12 27 Z M12 25 L6 20 L5 23 L12 27 Z",
     plume: "M-3.5 26 Q-4 32 0 42 Q4 32 3.5 26 Z",
   });
+  const SLEIGH = art({
+    hull: "M-15 -5 Q-17 18 -11 29 Q0 37 11 29 Q17 18 15 -5 Z",
+    hat: "M-9 5 Q-7 -8 2 -12 L10 2 Z",
+  });
 
   const fill = (c, path, color) => { c.fillStyle = color; c.fill(path); };
   const stroke = (c, path, color, width) => { c.strokeStyle = color; c.lineWidth = width; c.stroke(path); };
@@ -222,9 +226,41 @@
     line(c, [{ x: -2.5, y: 26 }, { x: 2.5, y: 26 }], colors.ink, 3);
   }
 
+  function sleigh(c, colors) {
+    line(c, [{ x: -13, y: -3 }, { x: -7, y: -33 }], "#d9a441", 2);
+    line(c, [{ x: 13, y: -3 }, { x: 7, y: -33 }], "#d9a441", 2);
+    line(c, [{ x: -9, y: -45 }, { x: -15, y: -53 }, { x: -18, y: -59 }], "#70472e", 2.5);
+    line(c, [{ x: 9, y: -45 }, { x: 15, y: -53 }, { x: 18, y: -59 }], "#70472e", 2.5);
+    line(c, [{ x: -15, y: -53 }, { x: -20, y: -53 }], "#70472e", 2.5);
+    line(c, [{ x: 15, y: -53 }, { x: 20, y: -53 }], "#70472e", 2.5);
+    dot(c, { x: 0, y: -37 }, 10, "#9a633d", colors.ink, 2);
+    dot(c, { x: 0, y: -47 }, 6, "#b67a49", colors.ink, 1.5);
+    dot(c, { x: 0, y: -52 }, 3, "#f22d42", colors.rim, 1);
+    line(c, [{ x: -19, y: -5 }, { x: -19, y: 29 }, { x: -13, y: 35 }], "#e9bd50", 3);
+    line(c, [{ x: 19, y: -5 }, { x: 19, y: 29 }, { x: 13, y: 35 }], "#e9bd50", 3);
+    stroke(c, SLEIGH.hull, colors.ink, 3);
+    fill(c, SLEIGH.hull, "#b71f38");
+    line(c, [{ x: -12, y: 22 }, { x: 12, y: 22 }], "#e9bd50", 3);
+    dot(c, { x: 0, y: 10 }, 10, "#fff5e3", colors.ink, 1.5);
+    fill(c, SLEIGH.hat, "#d7243d");
+    line(c, [{ x: -9, y: 5 }, { x: 10, y: 2 }], "#fff5e3", 3);
+    dot(c, { x: 2, y: -12 }, 3, "#fff5e3");
+  }
+
+  function snow(c, { dpr, w, h }, spin) {
+    c.save();
+    c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    c.globalAlpha = .7;
+    for (let i = 0; i < 55; i++) {
+      const x = (i * 137 + 23) % w, y = (i * 89 + spin * (.015 + i % 3 * .008)) % h;
+      dot(c, { x, y }, 1.5 + i % 3 * .6, "#fff");
+    }
+    c.restore();
+  }
+
   // `spin` is a timestamp while airborne and 0 when the scene should stand still.
-  function aircraft(c, type, flight, scale, colors, spin, thrust) {
-    const heading = flight.heading + Math.PI / 2, shape = type === "jet" ? JET : HELI;
+  function aircraft(c, type, flight, scale, colors, spin, thrust, santa) {
+    const heading = flight.heading + Math.PI / 2, shape = santa ? SLEIGH : type === "jet" ? JET : HELI;
     sprite(c, flight, scale, () => {
       c.save();
       c.translate(5, 8);
@@ -234,7 +270,9 @@
       c.restore();
       c.rotate(heading);
       c.lineJoin = c.lineCap = "round";
-      type === "jet" ? jet(c, colors, spin, thrust) : helicopter(c, colors, spin);
+      if (santa) sleigh(c, colors);
+      else if (type === "jet") jet(c, colors, spin, thrust);
+      else helicopter(c, colors, spin);
     });
   }
 
@@ -250,5 +288,5 @@
     });
   }
 
-  T.draw = { terrain, town, hint, trail, crosshair, radar, pump, pumpArrow, drone, aircraft };
+  T.draw = { terrain, town, hint, trail, crosshair, radar, pump, pumpArrow, drone, aircraft, snow };
 })(Topo);

@@ -10,6 +10,7 @@ Een Nederlandstalig topografiespel: vlieg met een helikopter of straaljager over
 
 - Stuur met de pijltjestoetsen of WASD. Boven is noord.
 - Met **Wegenkaart** wissel je vóór of tijdens de vlucht tussen de luchtfoto en een kaart met wegen, water, bos en bebouwing. Beide kaarten werken offline en tonen geen plaatsnamen.
+- Zet **🎅 Kerst** vóór of tijdens de vlucht aan voor de kerstman in zijn slee, sneeuw en feestverlichting. De vlieg- en spelregels van je gekozen toestel blijven gelijk.
 - Tijdens de vlucht vult de kaart het venster en scrollt het landschap onder je toestel. **Overzicht** toont de hele provincie; **Terug naar toestel** volgt je weer. **Volledig scherm** verbergt ook de browserrand waar de browser dit ondersteunt.
 - Houd de muisknop of je vinger op de kaart om naar die plek te vliegen. Loslaten remt af.
 - Vlieg over een stip om een plaats te bezoeken. Een verkeerde plaats kost 25 punten; je score wordt nooit negatief.

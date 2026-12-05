@@ -125,6 +125,26 @@ test("the worksheet deck has twelve towns and all five other learning targets", 
   assert.notDeepEqual(world.missions("towns", () => 0), world.towns);
 });
 
+test("all documented towns are mapped and reachable within a mission", () => {
+  const names = ["Roden", "Assen", "Zuidlaren", "Meppel", "Beilen", "Westerbork",
+    "Borger", "Hoogeveen", "Emmen", "Klazienaveen", "Coevorden", "Schoonebeek"];
+  assert.deepEqual(world.towns.map(t => t.name), names);
+  for (const town of world.towns) {
+    assert.ok(town.x >= 18 && town.x <= world.width - 18 && town.y >= 18 && town.y <= world.height - 18, town.name);
+    for (const type of Object.keys(T.AIRCRAFT)) {
+      for (const from of [world.start, ...world.towns]) {
+        const flight = { ...from, vx: 0, vy: 0, heading: -Math.PI / 2 };
+        let reached = false;
+        for (let i = 0; i < T.RULES.clock * 60 && !reached; i++) {
+          const previous = T.advanceFlight(flight, { pointer: town }, 1 / 60, type, world);
+          reached = world.reached(town, flight, previous);
+        }
+        assert.ok(reached, `${type}: ${from.name ?? "start"} → ${town.name}`);
+      }
+    }
+  }
+});
+
 test("north and east project in the expected directions", () => {
   const roden = named("Roden"), coevorden = named("Coevorden");
   assert.ok(roden.y < coevorden.y && roden.x < coevorden.x);
