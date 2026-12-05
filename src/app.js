@@ -77,11 +77,15 @@
   function loadProvince(id) {
     $("province").value = id;
     world = T.world(T.provinces[id], OUTLINES);
+    const seconds = world.clock ?? RULES.clock;
     $("mode").replaceChildren(...world.sets.map(s => new Option(s.label, s.id)));
     $("province-title").textContent = world.name;
     $("province-tag").textContent = world.name.toUpperCase();
     $("province-prefix").textContent = world.id === "central-europe" ? "EU" : "NL";
     $("road-credit").hidden = !roads || world.id === "central-europe";
+    $("mission-time").textContent = clock(seconds);
+    document.querySelector(".start-note").textContent =
+      `⏱ Je hebt ${seconds} seconden per plek. Gevonden? Dan krijg je weer ${seconds} seconden!`;
     $("town-count").textContent = world.towns.length;
     $("border-legend").textContent = world.id === "central-europe" ? "Landgrens" : "Provinciegrens";
     paintTerrain();
@@ -201,7 +205,7 @@
       Object.assign(document.createElement("i"), { className: i < index ? "visited" : "" })));
   }
   function gauges() {
-    const left = Math.max(0, Math.ceil(RULES.clock - game.clock));
+    const left = Math.max(0, Math.ceil((world.clock ?? RULES.clock) - game.clock));
     $("mission-time").textContent = clock(left);
     $("mission-time").classList.toggle("urgent", left <= 10);
     $("fuel-level").style.width = `${game.fuel * 100}%`;
@@ -309,7 +313,7 @@
     game.clock += dt;
     game.total += dt;
     gauges();
-    if (game.clock >= RULES.clock) return land("time");
+    if (game.clock >= (world.clock ?? RULES.clock)) return land("time");
     dt = Math.min(dt, .05);
     const input = { x: held("arrowright", "d") - held("arrowleft", "a"), y: held("arrowdown", "s") - held("arrowup", "w"), pointer };
     const previous = T.advanceFlight(flight, input, dt, game.aircraft, world);

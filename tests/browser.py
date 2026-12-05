@@ -120,9 +120,13 @@ with sync_playwright() as p:
     assert page.locator("#province-prefix").inner_text() == "EU"
     assert page.locator("#border-legend").inner_text() == "Landgrens"
     assert page.locator("#town-count").inner_text() == "9"
+    assert page.locator("#mission-time").inner_text() == "01:30"
+    assert "90 seconden per plek" in page.locator(".start-note").inner_text()
     page.locator("#road-style").click()
     assert page.locator("#road-credit").is_hidden(), "The schematic map must not claim OpenFreeMap attribution"
     page.locator("#province").select_option("drenthe")
+    assert page.locator("#mission-time").inner_text() == "00:45"
+    assert "45 seconden per plek" in page.locator(".start-note").inner_text()
     assert page.locator("#road-credit").is_visible()
     page.locator("#road-style").click()
     page.locator("#province").select_option("central-europe")

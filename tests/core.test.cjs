@@ -32,8 +32,11 @@ test("the Central Europe worksheet has all nineteen places, countries and waters
   const def = require("../src/provinces/central-europe/province.json");
   const w = T.world({ ...def, outlines: require("../src/provinces/central-europe/outlines.json") }, globalThis.OUTLINES);
   const deck = w.missions("worksheet", () => .5);
+  assert.equal(w.clock, 90);
   assert.equal(deck.length, 19);
   assert.equal(new Set(deck.map(t => t.name)).size, 19);
+  const longestTrip = Math.max(...[w.start, ...deck].flatMap(a => deck.map(b => T.dist(a, b))));
+  assert.ok(longestTrip < T.AIRCRAFT.helicopter.speed * w.clock * .85, "every straight-line trip fits the helicopter timer");
   for (const name of ["Ljubljana", "Salzburg", "Oostenrijk", "Alpen", "Meer van Genève",
     "Basel", "Zwitserland", "Bled", "Donau", "Genève", "Tirol", "Bern",
     "Liechtenstein", "Innsbruck", "Slovenië", "Rhône", "Zürich", "Wenen", "Rijn"]) {

@@ -4,8 +4,9 @@
   "regionLabel": "GEBIED",
   "regionVerb": "Vlieg naar",
   "regionHelp": "Vlieg het juiste land of gebied binnen.",
+  "clock": 90,
   "bounds": { "west": 5.4, "east": 17.6, "south": 42, "north": 50 },
-  "size": [10000, 9530],
+  "size": [5000, 4765],
   "zoom": 8,
   "start": [13, 47.8],
   "towns": [
