@@ -7,11 +7,12 @@ Topovlucht is een Nederlandstalig topografiespel. Vlieg met een helikopter of st
 ## Spelen
 
 - Vlieg met de pijltjestoetsen of WASD. Houd de muisknop of vinger op de kaart om daarheen te vliegen; loslaten remt af.
-- Wissel met **Wegenkaart** tussen luchtfoto en wegenkaart. Gebruik **Overzicht** om de hele provincie te zien en **Terug naar toestel** om je vlucht te volgen.
+- Wissel met **Wegenkaart** tussen luchtfoto en wegenkaart. **Overzicht** toont de hele provincie; **Terug naar toestel** volgt je vlucht. Volledig scherm is beschikbaar waar je browser het ondersteunt.
+- Met **🎅 Kerst** zet je de slee, sneeuw en feestverlichting aan.
 - Vlieg over een stip om een plaats te bezoeken. Een goede aankomst levert 100 punten plus maximaal 100 snelheidspunten op; een verkeerde plek kost 25 punten. Je score wordt niet negatief.
 - **Even spieken** markeert het doel en kost 25 punten. Pauzeer met P, Escape of de pauzeknop.
-- Elke bestemming heeft een tijdslimiet. Bij een time-out stopt je vlucht; je kunt opnieuw beginnen.
-- Kies een pilotennaam: het podium bewaart op dit apparaat je beste score per naam, gebied en oefenmodus.
+- De klok geeft 45 seconden in Drenthe en Spanje, 90 seconden in Centraal-Europa; elke goede aankomst geeft nieuwe tijd. Bij time-out stopt de vlucht.
+- Het podium bewaart op dit apparaat je beste score per naam, gebied en oefenmodus en toont de top vijf.
 
 ### Uitdagingen
 
@@ -25,22 +26,15 @@ Schakel in de hangar één of meer uitdagingen in. Elke uitdaging geeft 50% extr
 
 Drenthe, Centraal-Europa en Spanje zijn speelbaar. Andere provincies staan als *binnenkort* in de keuzelijst.
 
-## Oefenstof
+## Oefenstof en kaartbronnen
 
-- **Drenthe:** 12 plaatsen; het hele werkblad bevat ook provincies, buurlanden en de Drentsche Hoofdvaart.
+- **Drenthe:** 12 plaatsen en een werkblad met onder meer provincies, buurlanden en de Drentsche Hoofdvaart.
 - **Centraal-Europa:** plaatsen, landen, gebergten, meren en rivieren.
-- **Spanje:** steden en eilanden; het hele werkblad bevat ook landen, zeeën, gebergten en rivieren.
+- **Spanje:** steden, eilanden en een werkblad met landen, zeeën, gebergten en rivieren.
 
-De Drentse ondergrond gebruikt een luchtfoto en wegenkaart. Centraal-Europa en Spanje gebruiken schematische kaartlagen; provincie- en landsgrenzen zijn vereenvoudigd. Pompen en drone zijn verzonnen.
+De Drentse luchtfoto is van Samenwerkingsverband Beeldmateriaal (2025), via de [PDOK WMS](https://service.pdok.nl/hwh/luchtfotorgb/wms/v1_0?SERVICE=WMS&REQUEST=GetCapabilities), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). De luchtbeelden van Spanje en Centraal-Europa zijn van [IGN/PNOA](https://www.ign.es/wms-inspire/pnoa-ma?SERVICE=WMS&REQUEST=GetCapabilities), © IGN / SCNE, PNOA, Copernicus Sentinel-2 en NASA/MODIS, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
-## Kaartbronnen
-
-- **Luchtfoto Drenthe:** Samenwerkingsverband Beeldmateriaal, 2025, via de [PDOK WMS](https://service.pdok.nl/hwh/luchtfotorgb/wms/v1_0?SERVICE=WMS&REQUEST=GetCapabilities), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Laag `2025_ortho25`, EPSG:4326, uitsnede 5.98–7.24° O en 52.57–53.25° N; verkleind naar 2400 × 2160 pixels, gecomprimeerd als WebP en gemengd met kaartkleuren.
-- **Drentse wegenkaart:** [OpenFreeMap](https://openfreemap.org/), © [OpenMapTiles](https://openmaptiles.org/), gegevens © [OpenStreetMap-bijdragers (ODbL)](https://www.openstreetmap.org/copyright).
-- **Provinciegrenzen:** [DataLab Emmen](https://github.com/DataLabEmmen/public-files/blob/main/nederland_provincies.geojson).
-- **Landsgrenzen:** [Natural Earth](https://www.naturalearthdata.com/), public domain.
-
-Kaarten zijn ingebouwd in `speel.html`; tijdens het spelen worden geen externe kaarttegels, lettertypen of afbeeldingen geladen.
+De wegenkaarten zijn van [OpenFreeMap](https://openfreemap.org/), © [OpenMapTiles](https://openmaptiles.org/), gegevens © [OpenStreetMap-bijdragers (ODbL)](https://www.openstreetmap.org/copyright). Provinciegrenzen: [DataLab Emmen](https://github.com/DataLabEmmen/public-files/blob/main/nederland_provincies.geojson). Landsgrenzen: [Natural Earth](https://www.naturalearthdata.com/), public domain. Kaarten zijn ingebouwd in `speel.html`; er worden tijdens het spelen geen externe tegels, lettertypen of afbeeldingen geladen.
 
 ## Ontwikkelen
 

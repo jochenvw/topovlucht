@@ -30,7 +30,7 @@
   const FLIGHT_KEYS = new Set(["arrowup", "arrowdown", "arrowleft", "arrowright", "w", "a", "s", "d"]);
 
   let world, game = null, flight, phase = "hangar", aircraft = "helicopter";
-  let colors = {}, view = {}, roads = false, overview = false;
+  let colors = {}, view = {}, roads = false, overview = false, santa = false;
   let pointer = null, pointerEvent = null, last = 0, toastUntil = 0, audio;
   const keys = new Set(), boards = {};
 
@@ -82,7 +82,8 @@
     $("province-title").textContent = world.name;
     $("province-tag").textContent = world.name.toUpperCase();
     $("province-prefix").textContent = world.countryCode ?? (world.id === "central-europe" ? "EU" : "NL");
-    $("road-credit").hidden = !roads || world.id !== "drenthe";
+    $("road-credit").hidden = !roads;
+    $("aerial-credit").hidden = roads || world.id === "drenthe";
     $("mission-time").textContent = clock(seconds);
     document.querySelector(".start-note").textContent =
       `⏱ Je hebt ${seconds} seconden per plek. Gevonden? Dan krijg je weer ${seconds} seconden!`;
@@ -387,7 +388,8 @@
     if (game?.alarm > 1 && phase === "flying") D.pumpArrow(ctx, flight, nearestPump(), scale, colors, game.alarm === 3 ? now : 0);
     if (pointer && phase === "flying") D.crosshair(ctx, pointer, colors);
     if (has("drone")) D.drone(ctx, game?.drone ?? { ...world.patrol[0], rest: 0 }, scale, colors, now);
-    D.aircraft(ctx, aircraft, flight, scale, colors, spin, phase === "flying" ? Math.hypot(flight.vx, flight.vy) / AIRCRAFT.jet.speed : 0);
+    D.aircraft(ctx, aircraft, flight, scale, colors, spin, phase === "flying" ? Math.hypot(flight.vx, flight.vy) / AIRCRAFT.jet.speed : 0, santa);
+    if (santa) D.snow(ctx, view, spin);
   }
   function frame(now) {
     update(Math.max(0, (now - last) / 1000));
@@ -447,8 +449,15 @@
   function toggleRoads() {
     roads = !roads;
     $("road-style").setAttribute("aria-pressed", roads);
-    $("road-credit").hidden = !roads || world.id !== "drenthe";
+    $("road-credit").hidden = !roads;
+    $("aerial-credit").hidden = roads || world.id === "drenthe";
     paintTerrain();
+    if (phase === "flying") canvas.focus({ preventScroll: true });
+  }
+  function toggleSanta() {
+    santa = !santa;
+    document.body.dataset.santa = santa;
+    $("santa-mode").setAttribute("aria-pressed", santa);
     if (phase === "flying") canvas.focus({ preventScroll: true });
   }
   async function toggleFullscreen() {
@@ -466,7 +475,7 @@
     start, again: start, "result-settings": hangar, "leave-flight": hangar,
     pause: () => pause(true), resume: () => pause(false), quit: () => pause(true, true),
     hint: useHint, overview: () => { setOverview(!overview); canvas.focus(); },
-    "road-style": toggleRoads, fullscreen: toggleFullscreen, theme: toggleTheme,
+    "road-style": toggleRoads, "santa-mode": toggleSanta, fullscreen: toggleFullscreen, theme: toggleTheme,
     "about-button": () => { pause(true); $("about").showModal(); },
   }).forEach(([id, handler]) => { $(id).onclick = handler; });
   document.querySelectorAll("[data-aircraft]").forEach(button => {

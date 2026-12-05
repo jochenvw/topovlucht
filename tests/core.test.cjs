@@ -32,6 +32,37 @@ test("every province directory registers a playable, self-consistent definition"
   }
 });
 
+test("Spain and Central Europe use detailed offline raster maps", () => {
+  const fs = require("node:fs"), path = require("node:path");
+  const dimensions = image => {
+    let offset = 12;
+    while (offset + 8 <= image.length) {
+      const chunk = image.toString("ascii", offset, offset + 4);
+      const start = offset + 8, size = image.readUInt32LE(offset + 4);
+      if (chunk === "VP8X") return [1 + image.readUIntLE(start + 4, 3), 1 + image.readUIntLE(start + 7, 3)];
+      if (chunk === "VP8L") return [
+        1 + ((image[start + 1] | image[start + 2] << 8) & 0x3fff),
+        1 + ((image[start + 2] >> 6 | image[start + 3] << 2 | image[start + 4] << 10) & 0x3fff),
+      ];
+      if (chunk === "VP8 " && image[start + 3] === 0x9d && image[start + 4] === 0x01 && image[start + 5] === 0x2a) {
+        return [image.readUInt16LE(start + 6) & 0x3fff, image.readUInt16LE(start + 8) & 0x3fff];
+      }
+      offset = start + size + (size & 1);
+    }
+    return [];
+  };
+  for (const [id, height] of [["central-europe", 2287], ["spain", 1960]]) {
+    for (const layer of ["aerial", "roads"]) {
+      const file = path.join(__dirname, `../src/provinces/${id}/${layer}.webp`);
+      const image = fs.readFileSync(file);
+      assert.equal(image.toString("ascii", 0, 4), "RIFF", `${id}/${layer} is WebP`);
+      assert.equal(image.toString("ascii", 8, 12), "WEBP", `${id}/${layer} is WebP`);
+      assert.ok(image.length > 100_000, `${id}/${layer} contains detailed map data`);
+      assert.deepEqual(dimensions(image), [2400, height], `${id}/${layer} resolution`);
+    }
+  }
+});
+
 test("the Central Europe worksheet has all nineteen places, countries and waters", () => {
   const def = require("../src/provinces/central-europe/province.json");
   const w = T.world({ ...def, outlines: require("../src/provinces/central-europe/outlines.json") }, globalThis.OUTLINES);
@@ -123,6 +154,26 @@ test("the worksheet deck has twelve towns and all five other learning targets", 
     assert.ok(deck.some(t => t.name === name));
   }
   assert.notDeepEqual(world.missions("towns", () => 0), world.towns);
+});
+
+test("all documented towns are mapped and reachable within a mission", () => {
+  const names = ["Roden", "Assen", "Zuidlaren", "Meppel", "Beilen", "Westerbork",
+    "Borger", "Hoogeveen", "Emmen", "Klazienaveen", "Coevorden", "Schoonebeek"];
+  assert.deepEqual(world.towns.map(t => t.name), names);
+  for (const town of world.towns) {
+    assert.ok(town.x >= 18 && town.x <= world.width - 18 && town.y >= 18 && town.y <= world.height - 18, town.name);
+    for (const type of Object.keys(T.AIRCRAFT)) {
+      for (const from of [world.start, ...world.towns]) {
+        const flight = { ...from, vx: 0, vy: 0, heading: -Math.PI / 2 };
+        let reached = false;
+        for (let i = 0; i < T.RULES.clock * 60 && !reached; i++) {
+          const previous = T.advanceFlight(flight, { pointer: town }, 1 / 60, type, world);
+          reached = world.reached(town, flight, previous);
+        }
+        assert.ok(reached, `${type}: ${from.name ?? "start"} → ${town.name}`);
+      }
+    }
+  }
 });
 
 test("north and east project in the expected directions", () => {
