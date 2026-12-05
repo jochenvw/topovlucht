@@ -119,12 +119,13 @@
     return true;
   }
 
-  function camera(w, h, flight, follow, { width, height, viewScale = 1 }) {
-    const scale = follow ? Math.max(w / 670, h / 680) * viewScale : Math.min(w / width, h / height);
+  function camera(w, h, flight, follow, { width, height, viewScale = 1 }, bottomInset = 0) {
+    const visibleHeight = Math.max(1, h - bottomInset);
+    const scale = follow ? Math.max(w / 670, visibleHeight / 680) * viewScale : Math.min(w / width, h / height);
     const offset = (pixels, size, at) => follow
       ? clamp(pixels / 2 - at * scale, pixels - size * scale, 0)
       : (pixels - size * scale) / 2;
-    return { scale, ox: offset(w, width, flight.x), oy: offset(h, height, flight.y) };
+    return { scale, ox: offset(w, width, flight.x), oy: offset(follow ? visibleHeight : h, height, flight.y) };
   }
 
   const Topo = {

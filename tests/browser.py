@@ -360,6 +360,13 @@ with sync_playwright() as p:
     page.reload()
     page.clock.run_for(200)
     assert page.locator("#hangar-board li").all_inner_texts() == podium, "The podium survives a reload"
+    page.set_viewport_size({"width": 320, "height": 700})
+    page.locator("#start").click()
+    page.clock.run_for(200)
+    southern_town = world(page, "w.towns.reduce((a, b) => a.y > b.y ? a : b)")
+    fly_to(page, southern_town, steps=80)
+    town_y, dashboard_y = screen(page, southern_town)[1], page.locator("#mission-panel").bounding_box()["y"]
+    assert town_y < dashboard_y, f"{southern_town['name']} should remain visible above the dashboard"
     assert not errors, json.dumps(errors)
     assert not network, f"Works without network: {network}"
     print("PASS mobile: layout, touch-and-hold, auto-pause, timeout, restart, persistent podium, offline")
