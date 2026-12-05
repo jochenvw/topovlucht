@@ -4,6 +4,8 @@
 
 Topovlucht is een Nederlandstalig topografiespel. Vlieg met een helikopter of straaljager over een kaart zonder plaatsnamen en land bij de gevraagde bestemming om punten te verdienen.
 
+Elke Pages-publicatie serveert het spel ook onder een URL met de commit-ID, zodat een nieuwe versie een nieuwe cachekey krijgt. `speel.html` blijft zelfstandig en offline speelbaar.
+
 ## Spelen
 
 - Vlieg met de pijltjestoetsen of WASD. Houd de muisknop of vinger op de kaart om daarheen te vliegen; loslaten remt af.
@@ -57,6 +59,7 @@ npm run test:browser
 ### Een speelgebied toevoegen
 
 1. Maak `src\provinces\<id>\province.json` naar het voorbeeld van een bestaand gebied. Definieer onder meer de kaartgrenzen, afmetingen, startpositie, doelen en oefenmodi. Optioneel kun je eigen `outlines.json`, oefengebieden, pompen en een dronepatrouille toevoegen.
+   Voeg eventueel `borders` toe om landscontouren uit `outlines.json` te benoemen en `viewScale` om de volgzoom aan te passen.
 2. Voeg `aerial`- en `roads`-kaartlagen toe als WebP of SVG. Voor rasterkaarten kun je `python scripts\import-imagery.py <id>` gebruiken; hiervoor zijn Pillow en mapbox-vector-tile nodig.
 3. Voer `npm run build` en `npm test` uit. Het gebied verschijnt daarna automatisch in de keuzelijst.
 

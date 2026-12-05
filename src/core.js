@@ -54,6 +54,7 @@
       ...provinces.filter(p => !targets.has(p.name)),
       ...(def.abroad ?? []).map(area),
     ];
+    const borders = def.borders ? provinces.filter(p => def.borders.includes(p.name)) : provinces;
     const waters = (def.waters ?? [def.water]).map(({ name, beacon, path }) => ({
       name, type: "water", ...project(beacon), path: path.map(project),
     }));
@@ -64,7 +65,7 @@
     };
     const regionAt = p => areas.find(a => inArea(p, a))?.name ?? null;
     return {
-      ...def, width, height, project, provinces, waters, canal: waters[0]?.path ?? [], regionAt,
+      ...def, width, height, viewScale: def.viewScale ?? 1, project, provinces, borders, waters, canal: waters[0]?.path ?? [], regionAt,
       home: provinces.find(p => p.name === def.name),
       towns: pool.town, water: pool.water[0], regions: pool.region,
       start: project(def.start), pumps: def.pumps.map(project), patrol: def.patrol.map(project),
@@ -118,8 +119,8 @@
     return true;
   }
 
-  function camera(w, h, flight, follow, { width, height }) {
-    const scale = follow ? Math.max(w / 670, h / 680) : Math.min(w / width, h / height);
+  function camera(w, h, flight, follow, { width, height, viewScale = 1 }) {
+    const scale = follow ? Math.max(w / 670, h / 680) * viewScale : Math.min(w / width, h / height);
     const offset = (pixels, size, at) => follow
       ? clamp(pixels / 2 - at * scale, pixels - size * scale, 0)
       : (pixels - size * scale) / 2;

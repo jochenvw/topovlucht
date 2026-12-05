@@ -7,7 +7,12 @@
   "clock": 90,
   "bounds": { "west": 5.4, "east": 17.6, "south": 42, "north": 50 },
   "size": [5000, 4765],
-  "zoom": 10,
+  "zoom": 11,
+  "viewScale": 0.24,
+  "borders": [
+    "Frankrijk", "Tsjechië", "Duitsland", "Hongarije", "Slowakije", "Oostenrijk",
+    "Italië", "Zwitserland", "Liechtenstein", "Kroatië", "Slovenië"
+  ],
   "start": [13, 47.8],
   "towns": [
     ["Ljubljana", 14.5058, 46.0569], ["Salzburg", 13.055, 47.8095],
