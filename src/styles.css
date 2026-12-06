@@ -125,6 +125,7 @@ select { display: block; width: 100%; border: 1px solid var(--cp-border); backgr
 .instruction-row strong { color: var(--cp-text); font-weight: 600; }
 .instruction-number { width: 22px; height: 22px; display: grid; place-items: center; flex-shrink: 0; border: 1px solid var(--cp-border); border-radius: 50%; font: 10px Consolas, "Courier New", Courier, monospace; }
 kbd { display: inline-block; font: 10px Consolas, "Courier New", Courier, monospace; color: var(--cp-text-muted); border: 1px solid var(--cp-border); border-radius: 4px; padding: 1px 4px; background: var(--cp-bg-elevated); }
+:is(button, .challenge-option, .instruction-row) kbd { font-size: 13px; font-weight: 700; color: var(--cp-text); border-color: var(--cp-border-strong); border-bottom-width: 2px; padding: 0 6px; }
 .personal-best { padding: 8px 16px; }
 .personal-best > span { font-size: 9px; color: var(--cp-accent); letter-spacing: 1.3px; }
 .personal-best strong { display: block; font-size: 12px; font-weight: 500; color: var(--cp-text-muted); margin-top: 5px; }
@@ -357,6 +358,11 @@ body[data-playing="true"] #quit { color: var(--cp-paper); }
 .challenge-icon { font-size: 26px; line-height: 1; }
 .challenge strong { display: block; font-size: 15px; }
 .challenge small { display: block; color: var(--cp-text-muted); line-height: 1.35; }
+.setup .challenge-option { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 10px; margin: -4px 0 8px 24px; padding: 8px 12px; border: 2px dashed var(--cp-border); border-radius: 10px; font-weight: 400; cursor: pointer; }
+.challenge:not(:has(:checked)) + .challenge-option { display: none; }
+.challenge-option input { width: 22px; height: 22px; margin: 0; accent-color: var(--cp-sky); }
+.challenge-option strong { display: block; font-size: 14px; }
+.challenge-option small { display: block; color: var(--cp-text-muted); line-height: 1.35; }
 .challenges .field-note { min-height: 0; margin: 4px 0 16px; }
 .multiplier { display: inline-block; padding: 1px 8px; border-radius: 10px; background: var(--cp-sun); color: var(--cp-plum); font-weight: 800; font-size: 14px; letter-spacing: 0; }
 .multiplier[hidden] { display: none; }

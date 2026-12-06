@@ -161,7 +161,7 @@
       pilot, aircraft, challenges, bonus: T.multiplier(challenges),
       queue: world.missions(), index: 0, score: 0, errors: 0, hints: 0,
       clock: 0, total: 0, landing: 0, hinted: false, fuel: 1, alarm: 0, siren: 0,
-      tanker: null, calls: RULES.tanker.calls,
+      tanker: null, calls: $("tanker-help").checked ? RULES.tanker.calls : 0,
       found: new Set(), trail: [], crumbs: 0, occupied: new Set(), region: world.name,
       drone: { ...world.patrol[0], leg: 1 % world.patrol.length, rest: RULES.drone.rest, hunting: false },
     };
@@ -170,7 +170,8 @@
     setPhase("flying");
     $("multiplier").textContent = `×${nl(game.bonus)}`;
     $("multiplier").hidden = game.bonus === 1;
-    $("fuel-gauge").hidden = $("tanker").hidden = !has("fuel");
+    $("fuel-gauge").hidden = !has("fuel");
+    $("tanker").hidden = !has("fuel") || !game.calls;
     tankerButton();
     feedback("Rustig opstijgen. Jij kunt dit!");
     brief();
@@ -302,7 +303,7 @@
     const { calls, tanker } = game;
     $("tanker").disabled = !calls || !!tanker;
     $("tanker").innerHTML = tanker ? "🛩 Tankvliegtuig komt eraan…"
-      : calls ? `🛩 Tankvliegtuig <span><kbd>R</kbd> −${RULES.tanker.cost} punten · nog ${calls}×</span>`
+      : calls ? `🛩 Tankvliegtuig <kbd>R</kbd> <span>−${RULES.tanker.cost} punten · nog ${calls}×</span>`
       : "🛩 Geen tankvliegtuig meer";
   }
   function callTanker() {
@@ -555,6 +556,7 @@
     group.append(...playable.filter(p => p.group === label).map(p => new Option(p.name, p.id)));
     return group;
   }));
+  $("tanker-note").textContent = `Tijdens de vlucht ${RULES.tanker.calls}× bijtanken in de lucht. Kost ${RULES.tanker.cost} punten per keer.`;
   loadProvince($("province").options[0].value);
   pick();
   const mapResize = new ResizeObserver(resize);
