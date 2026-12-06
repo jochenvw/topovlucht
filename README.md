@@ -14,6 +14,7 @@ Elke Pages-publicatie serveert het spel ook onder een URL met de commit-ID, zoda
 - Vlieg over een stip om een plaats te bezoeken. Een goede aankomst levert 100 punten plus maximaal 100 snelheidspunten op; over een verkeerde stip vliegen kost 25 punten. Je score wordt niet negatief.
 - Een land, zee of gebied telt zodra je erin vliegt. Overvliegen van andere gebieden is gratis; je ziet alleen waar je bent. Ben je er al, dan vraagt het spel eerst een ander doel.
 - **Even spieken** markeert het doel en kost 25 punten. Pauzeer met P, Escape of de pauzeknop.
+- **Zoomen** met + en −, het muiswiel of de knoppen op de kaart. Vlieg je een hele opdracht ingezoomd, dan krijg je extra punten: +25% of +50%.
 - De klok geeft 45 seconden in Drenthe en Spanje, 90 seconden in Centraal-Europa; elke goede aankomst geeft nieuwe tijd. Bij time-out stopt de vlucht.
 - Elke vlucht vraagt alle plaatsen, wateren en gebieden van de kaart in willekeurige volgorde. Onder de kaartkeuze staat wat je gaat zoeken.
 - Het podium bewaart op dit apparaat je beste score per naam en kaart en toont de top vijf.

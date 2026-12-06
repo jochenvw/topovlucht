@@ -218,7 +218,14 @@ body[data-playing="true"] .stats > div + div { padding-left: 8px; }
 body[data-playing="true"] :is(#hint,#tanker,.flight-actions,.flight-actions .secondary) { width: auto; margin: 0; gap: 6px; }
 body[data-playing="true"] :is(#hint,#tanker,#pause) { padding: 6px 8px; }
 body[data-playing="true"] #tanker { gap: 8px; }
-body.modal-flight .mission-panel, body.modal-flight .cockpit-tools { visibility: hidden; }
+body.modal-flight .mission-panel, body.modal-flight .cockpit-tools, body.modal-flight .zoom { visibility: hidden; }
+.zoom { position: absolute; right: 24px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; align-items: center; gap: 6px; }
+body:not([data-playing="true"]) .zoom { display: none; }
+.zoom button { width: 48px; height: 48px; padding: 0; border-radius: 50%; border: 2px solid var(--cp-ocean); background: var(--cp-panel-strong); color: var(--cp-text); font-size: 26px; font-weight: 800; line-height: 1; box-shadow: 0 2px 0 var(--cp-border-strong); }
+.zoom button:disabled { opacity: .4; }
+.zoom output { min-width: 48px; padding: 2px 6px; border: 2px solid transparent; border-radius: 10px; background: var(--cp-panel-strong); font-size: 13px; font-weight: 800; text-align: center; }
+.zoom output[data-state="active"] { background: var(--cp-sun); color: var(--cp-plum); }
+.zoom output[data-state="pending"] { border: 2px dashed var(--cp-sun); color: var(--cp-text-muted); }
 body[data-playing="true"] .scale { bottom: auto; top: 62px; left: 14px; background: var(--cp-panel); padding: 4px; }
 body[data-playing="true"] .compass { background: var(--cp-panel); border-radius: 8px; padding: 6px; }
 body[data-playing="true"] .flight-toast { top: 92px; }
@@ -264,6 +271,7 @@ body[data-playing="true"] .mission-timer strong { background: var(--cp-accent-so
   body[data-playing="true"] #quit { padding-inline: 5px; font-size: 13px; }
   body[data-playing="true"] .cockpit-tools button { font-size: 14px !important; }
   body[data-playing="true"] .compass { top: 100px; right: 8px; }
+  body[data-playing="true"] .zoom { right: 8px; }
 }
 
 /* Flight-club colours are shared by the interface and the canvas renderer. */

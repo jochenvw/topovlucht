@@ -99,6 +99,19 @@ test("the follow camera keeps the map boundary above a bottom dashboard inset", 
   assert.equal(Math.round(camera.oy + world.height * camera.scale), safeHeight);
 });
 
+test("zooming in shows less of the map; zoomed out the whole map stays centred in view", () => {
+  const flight = { x: 100, y: 100 }, [w, h] = [1000, 700];
+  const base = T.camera(w, h, flight, true, world).scale;
+  assert.equal(T.camera(w, h, flight, true, world, 0, 2).scale, base * 2);
+  const out = T.camera(w, h, flight, true, world, 0, .01);
+  assert.equal(out.scale, Math.min(w / world.width, h / world.height));
+  assert.ok(out.ox >= 0 && out.oy >= 0 && out.ox + world.width * out.scale <= w + 1e-9 && out.oy + world.height * out.scale <= h + 1e-9);
+  for (const [i, { scale, bonus }] of T.RULES.zoom.entries()) {
+    assert.ok(scale > 1 || !bonus, "only zooming in earns a bonus");
+    if (i) assert.ok(scale > T.RULES.zoom[i - 1].scale && bonus >= T.RULES.zoom[i - 1].bonus, "levels run from out to in");
+  }
+});
+
 test("holes are excluded from area hit testing", () => {
   const square = [{ x: 0, y: 0 }, { x: 10, y: 0 }, { x: 10, y: 10 }, { x: 0, y: 10 }];
   const hole = [{ x: 4, y: 4 }, { x: 6, y: 4 }, { x: 6, y: 6 }, { x: 4, y: 6 }];

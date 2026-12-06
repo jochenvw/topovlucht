@@ -40,8 +40,8 @@
   const FLIGHT_KEYS = new Set(["arrowup", "arrowdown", "arrowleft", "arrowright", "w", "a", "s", "d"]);
 
   let world, game = null, flight, phase = "hangar", aircraft = "helicopter";
-  let colors = {}, view = {}, layer = 0, overview = false, santa = false;
-  let pointer = null, pointerEvent = null, last = 0, toastUntil = 0, audio;
+  let colors = {}, view = {}, layer = 0, overview = false, santa = false, zoom = RULES.zoom.findIndex(z => z.scale === 1);
+  let pointer = null, pointerEvent = null, last = 0, toastUntil = 0, wheelAt = 0, audio;
   const keys = new Set(), boards = {};
 
   // Challenges come from the running flight, or from the hangar checkboxes as a preview.
@@ -50,7 +50,10 @@
   const held = (...names) => names.some(n => keys.has(n));
   const parked = () => ({ ...world.start, vx: 0, vy: 0, heading: -Math.PI / 2 });
   const imagery = () => document.querySelector(`img[data-province="${world.id}"][data-layer="${LAYERS[layer].id}"]`);
-  const frameCamera = () => Object.assign(view, T.camera(view.w, view.h, flight, phase !== "hangar" && !overview, world, view.bottomInset));
+  const frameCamera = () => Object.assign(view, T.camera(view.w, view.h, flight, phase !== "hangar" && !overview, world, view.bottomInset, RULES.zoom[zoom].scale));
+  const percent = bonus => `+${Math.round(bonus * 100)}%`;
+  // The zoom bonus counts only for a mission flown zoomed in from start to finish (#22).
+  const zoomBonus = () => RULES.zoom[game?.zoomLow ?? zoom].bonus;
 
   // —— Podium: top five per area, stored on this device ——
   // Every flight covers all targets, like the former "worksheet" mode, so its podium stays valid.
@@ -136,6 +139,8 @@
   }
   function setOverview(on) {
     overview = on;
+    if (on && game) game.zoomLow = 0;
+    zoomControls();
     $("overview").textContent = on ? "Terug naar toestel" : "Overzicht";
     $("overview").setAttribute("aria-pressed", on);
     pointer = null;
@@ -240,11 +245,33 @@
     $("hint").disabled = false;
     $("hint").innerHTML = `Even spieken <span>−${RULES.hint} punten</span>`;
     Object.assign(game, {
-      clock: 0, hinted: false, region: world.regionAt(flight),
+      clock: 0, hinted: false, region: world.regionAt(flight), zoomLow: zoom,
       occupied: new Set(world.towns.filter(t => T.dist(t, flight) < 28).map(t => t.name)),
     });
     hud();
     gauges();
+    zoomControls();
+  }
+  function zoomControls() {
+    const { bonus } = RULES.zoom[zoom], earned = zoomBonus();
+    $("zoom-in").disabled = zoom === RULES.zoom.length - 1;
+    $("zoom-out").disabled = !zoom;
+    $("zoom-bonus").textContent = bonus ? percent(bonus) : "🔍";
+    $("zoom-bonus").dataset.state = !bonus ? "" : bonus > earned ? "pending" : "active";
+    $("zoom-bonus").title = !bonus ? "" : bonus > earned ? "Blijf ingezoomd: telt vanaf de volgende plek" : "Extra punten omdat je ingezoomd vliegt";
+  }
+  function setZoom(step) {
+    const next = T.clamp(zoom + step, 0, RULES.zoom.length - 1), had = zoomBonus();
+    if (phase !== "flying" || next === zoom) return;
+    zoom = next;
+    game.zoomLow = Math.min(game.zoomLow, zoom);
+    const { bonus } = RULES.zoom[zoom];
+    if (step > 0 && bonus) toast(`🔍 Ingezoomd! Blijf zo: vanaf de volgende plek ${percent(bonus)} punten.`);
+    else if (step < 0 && had > zoomBonus()) toast("🔍 Uitgezoomd: deze plek geen zoombonus.");
+    if (overview) setOverview(false);
+    zoomControls();
+    resize();
+    canvas.focus({ preventScroll: true });
   }
 
   // —— Flight events ——
@@ -255,7 +282,7 @@
     return lost;
   }
   function hit(target) {
-    const points = Math.round(T.reward(game.clock) * game.bonus);
+    const extra = zoomBonus(), points = Math.round(T.reward(game.clock) * game.bonus * (1 + extra));
     game.score += points;
     game.found.add(target.name);
     game.index++;
@@ -264,7 +291,7 @@
     pointer = null;
     keys.clear();
     $("hint").disabled = true;
-    feedback(`Goed zo! ${target.name} gevonden. +${points} punten.`, "success");
+    feedback(`Goed zo! ${target.name} gevonden. +${points} punten${extra ? ` (🔍 ${percent(extra)})` : ""}.`, "success");
     toast(`${target.name} ✓  +${points}`);
     hud();
   }
@@ -456,6 +483,9 @@
       if (phase !== "flying" && phase !== "paused") return;
       e.preventDefault();
       if (!e.repeat) pause(phase === "flying");
+    } else if (["+", "=", "-"].includes(key) && phase === "flying") {
+      e.preventDefault();
+      if (!e.repeat) setZoom(key === "-" ? -1 : 1);
     } else if (key === "r" && phase === "flying") {
       e.preventDefault();
       if (!e.repeat) callTanker();
@@ -478,6 +508,13 @@
     e.preventDefault();
   });
   canvas.addEventListener("pointermove", e => { if (pointer) pointerEvent = e; });
+  canvas.addEventListener("wheel", e => {
+    if (phase !== "flying" || !e.deltaY) return;
+    e.preventDefault();
+    if (e.timeStamp - wheelAt < 300) return;
+    wheelAt = e.timeStamp;
+    setZoom(e.deltaY < 0 ? 1 : -1);
+  }, { passive: false });
   for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) canvas.addEventListener(type, () => { pointer = null; });
 
   function useHint() {
@@ -528,7 +565,7 @@
   Object.entries({
     start, again: start, "result-settings": hangar, "leave-flight": hangar,
     pause: () => pause(true), resume: () => pause(false), quit: () => pause(true, true),
-    hint: useHint, tanker: callTanker, overview: () => { setOverview(!overview); canvas.focus(); },
+    hint: useHint, tanker: callTanker, "zoom-in": () => setZoom(1), "zoom-out": () => setZoom(-1), overview: () => { setOverview(!overview); canvas.focus(); },
     "map-layer": nextLayer, "santa-mode": toggleSanta, fullscreen: toggleFullscreen, theme: toggleTheme,
     "about-button": () => { pause(true); $("about").showModal(); },
   }).forEach(([id, handler]) => { $(id).onclick = handler; });

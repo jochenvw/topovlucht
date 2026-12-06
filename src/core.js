@@ -20,6 +20,8 @@
     drone: { cruise: 38, chase: 52, sight: 140, reach: 20, rest: 5, steal: 40 },
     // Mid-air refuel (#21): a few calls per flight, each costs points. Faster than the jet.
     tanker: { calls: 2, cost: 50, speed: 300, reach: 20, behind: 180 },
+    // Follow-camera zoom (#22), outermost first. Zooming in shows less of the map, so it pays extra.
+    zoom: [{ scale: .6, bonus: 0 }, { scale: 1, bonus: 0 }, { scale: 1.5, bonus: .25 }, { scale: 2, bonus: .5 }],
   };
 
   const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
@@ -162,10 +164,12 @@
     return dist(tanker, flight) <= reach;
   }
 
-  function camera(w, h, flight, follow, { width, height, viewScale = 1 }, bottomInset = 0) {
+  // Zoomed out, the follow camera never shows less than the whole map and centres it.
+  function camera(w, h, flight, follow, { width, height, viewScale = 1 }, bottomInset = 0, zoom = 1) {
     const visibleHeight = Math.max(1, h - bottomInset);
-    const scale = follow ? Math.max(w / 670, visibleHeight / 680) * viewScale : Math.min(w / width, h / height);
-    const offset = (pixels, size, at) => follow
+    const fit = Math.min(w / width, (follow ? visibleHeight : h) / height);
+    const scale = follow ? Math.max(fit, Math.max(w / 670, visibleHeight / 680) * viewScale * zoom) : fit;
+    const offset = (pixels, size, at) => follow && size * scale > pixels
       ? clamp(pixels / 2 - at * scale, pixels - size * scale, 0)
       : (pixels - size * scale) / 2;
     return { scale, ox: offset(w, width, flight.x), oy: offset(follow ? visibleHeight : h, height, flight.y) };

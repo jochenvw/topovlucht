@@ -325,6 +325,38 @@ with sync_playwright() as p:
     page.clock.fast_forward(46000)
     print("PASS tanker: R calls it, costs points, refuels in the air, two per flight")
 
+    # —— Zoom (#22) ——
+    to_hangar(page, pilot="Zoomer")
+    page.locator("#start").click()
+    page.clock.run_for(200)
+    km = lambda: int(page.locator("#scale-label").inner_text().split()[0])
+    zoom_state = lambda: page.locator("#zoom-bonus").get_attribute("data-state")
+    normal = km()
+    page.keyboard.press("+")
+    page.keyboard.press("+")
+    page.clock.run_for(100)
+    assert km() < normal and page.locator("#zoom-in").is_disabled(), "Zoomed in to the last level"
+    assert zoom_state() == "pending", "Zooming in halfway counts from the next place"
+    fly_mission(page, 1)
+    assert "🔍" not in page.locator("#feedback").inner_text()
+    assert zoom_state() == "active" and page.locator("#zoom-bonus").inner_text() == "+50%"
+    screenshot(page, "desktop-zoom")
+    fly_mission(page, 2)
+    assert "(🔍 +50%)" in page.locator("#feedback").inner_text(), page.locator("#feedback").inner_text()
+    page.mouse.move(*screen(page, page.evaluate("window.__flight")))
+    page.mouse.wheel(0, 200)
+    page.clock.run_for(100)
+    assert page.locator("#zoom-bonus").inner_text() == "+25%" and "Uitgezoomd" in page.locator("#flight-toast").inner_text()
+    page.keyboard.press("-")
+    page.keyboard.press("-")
+    assert page.locator("#zoom-out").is_disabled() and km() > normal
+    page.locator("#zoom-in").click()
+    page.clock.run_for(100)
+    assert km() == normal and page.locator("#zoom-bonus").inner_text() == "🔍"
+    page.locator("#quit").click()
+    page.locator("#leave-flight").click()  # Leave without a podium entry.
+    print("PASS zoom: keys, wheel and buttons; bonus only for a whole mission flown zoomed in")
+
     # —— Running dry ——
     to_hangar(page, "jet", challenges=("fuel",), pilot="Dorstig")
     page.locator("#tanker-help").uncheck()  # Plain fuel: pumps only.
