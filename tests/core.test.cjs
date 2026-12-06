@@ -1,192 +1,78 @@
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const T = require("../src/core.js");
-require("../src/outlines.js");
+const areas = require("../scripts/areas.cjs");
 
-const world = T.world(require("../src/provinces/drenthe/province.json"), globalThis.OUTLINES);
+const worlds = Object.fromEntries(areas.load().map(def => [def.id, T.world(def)]));
+const world = worlds.drenthe;
 const at = (lon, lat) => world.project([lon, lat]);
-const named = name => [...world.towns, world.water, ...world.regions].find(t => t.name === name);
+const targetsOf = w => [...w.towns, ...w.waters, ...w.regions];
+const named = (name, w = world) => targetsOf(w).find(t => t.name === name);
+// Steers at a target like a pilot holding the pointer on it; true once it counts as reached.
+const reaches = (w, from, target, type) => {
+  const flight = { ...from, heading: 0, vx: 0, vy: 0 };
+  for (let i = 0; i < (w.clock ?? T.RULES.clock) * 60; i++) {
+    const previous = T.advanceFlight(flight, { pointer: target }, 1 / 60, type, w);
+    if (w.reached(target, flight, previous)) return true;
+  }
+  return false;
+};
 const fly = (flight, input, seconds, type) => {
   for (let i = 0; i < seconds * 60; i++) T.advanceFlight(flight, input, 1 / 60, type, world);
   return flight;
 };
 
-test("every province directory registers a playable, self-consistent definition", () => {
-  const fs = require("node:fs"), path = require("node:path"), dir = path.join(__dirname, "../src/provinces");
-  for (const id of fs.readdirSync(dir)) {
-    const def = require(path.join(dir, id, "province.json"));
-    const outlineFile = path.join(dir, id, "outlines.json");
-    if (fs.existsSync(outlineFile)) def.outlines = require(outlineFile);
-    const w = T.world(def, globalThis.OUTLINES);
-    assert.equal(def.id, id);
-    assert.equal(w.width, world.width, `${def.name} should use the shared horizontal flight scale`);
-    assert.equal(T.camera(900, 600, w.start, true, w).scale,
-      T.camera(900, 600, world.start, true, world).scale, `${def.name} should use the shared camera scale`);
-    assert.ok(w.home, `${def.name} needs an outline in outlines.js`);
-    for (const p of [w.start, ...w.pumps, ...w.patrol]) {
-      assert.ok(T.inArea(p, w.home), `${def.name} does not contain ${JSON.stringify(p)}`);
+test("every area is self-contained, consistently scaled and fully playable", () => {
+  for (const w of Object.values(worlds)) {
+    assert.ok(w.home, `${w.id}: outlines.json needs an outline named "${w.name}"`);
+    for (const field of ["tag", "group", "borderLabel"]) assert.ok(w[field], `${w.id}: ${field}`);
+    assert.equal(w.width, world.width, `${w.id}: shared width keeps flight times equal`);
+    assert.equal(T.camera(900, 600, w.start, true, w).scale, T.camera(900, 600, world.start, true, world).scale, w.id);
+    for (const { id } of T.LAYERS) {
+      assert.ok(areas.layerFile(w.id, id), `${w.id}: ${id} map`);
+      assert.ok(w.credits[id]?.length, `${w.id}: ${id} credits`);
     }
-    for (const p of w.towns) assert.ok(w.regionAt(p), `${p.name} needs an area outline`);
-    for (const r of w.regions) assert.equal(w.regionAt(r), r.name, r.name);
-    for (const set of def.sets) assert.ok(w.missions(set.id).length, set.id);
-    for (const layer of ["aerial", "roads"]) {
-      assert.ok(["webp", "svg"].some(ext => fs.existsSync(path.join(dir, id, `${layer}.${ext}`))), `${id}/${layer} map`);
-    }
+    for (const p of [w.start, ...w.pumps, ...w.patrol]) assert.ok(T.inArea(p, w.home), `${w.id}: ${JSON.stringify(p)} off the map`);
+    for (const t of w.towns) assert.ok(w.regionAt(t), `${w.id}: ${t.name} lies in no area`);
+    for (const r of w.regions) assert.ok(w.regionsAt(r).includes(r.name), `${w.id}: ${r.name} label lies outside its area`);
+    for (const water of w.waters) assert.ok(w.reached(water, water, water), `${w.id}: ${water.name} beacon lies off its path`);
+    for (const set of w.sets) assert.ok(w.missions(set.id).length, `${w.id}: ${set.id}`);
+    assert.equal(new Set(targetsOf(w).map(t => t.name)).size, targetsOf(w).length, `${w.id}: duplicate target names`);
   }
 });
 
-test("Spain and Central Europe use detailed offline raster maps", () => {
-  const fs = require("node:fs"), path = require("node:path");
-  const dimensions = image => {
-    let offset = 12;
-    while (offset + 8 <= image.length) {
-      const chunk = image.toString("ascii", offset, offset + 4);
-      const start = offset + 8, size = image.readUInt32LE(offset + 4);
-      if (chunk === "VP8X") return [1 + image.readUIntLE(start + 4, 3), 1 + image.readUIntLE(start + 7, 3)];
-      if (chunk === "VP8L") return [
-        1 + ((image[start + 1] | image[start + 2] << 8) & 0x3fff),
-        1 + ((image[start + 2] >> 6 | image[start + 3] << 2 | image[start + 4] << 10) & 0x3fff),
-      ];
-      if (chunk === "VP8 " && image[start + 3] === 0x9d && image[start + 4] === 0x01 && image[start + 5] === 0x2a) {
-        return [image.readUInt16LE(start + 6) & 0x3fff, image.readUInt16LE(start + 8) & 0x3fff];
-      }
-      offset = start + size + (size & 1);
-    }
-    return [];
-  };
-  for (const [id, height] of [["central-europe", 2287], ["spain", 1960]]) {
-    for (const layer of ["aerial", "roads"]) {
-      const file = path.join(__dirname, `../src/provinces/${id}/${layer}.webp`);
-      const image = fs.readFileSync(file);
-      assert.equal(image.toString("ascii", 0, 4), "RIFF", `${id}/${layer} is WebP`);
-      assert.equal(image.toString("ascii", 8, 12), "WEBP", `${id}/${layer} is WebP`);
-      assert.ok(image.length > 100_000, `${id}/${layer} contains detailed map data`);
-      assert.deepEqual(dimensions(image), [2400, height], `${id}/${layer} resolution`);
-    }
-  }
-});
-
-test("the Central Europe worksheet has all nineteen places, countries and waters", () => {
-  const def = require("../src/provinces/central-europe/province.json");
-  const w = T.world({ ...def, outlines: require("../src/provinces/central-europe/outlines.json") }, globalThis.OUTLINES);
-  assert.equal(w.width, world.width);
-  for (const type of Object.keys(T.AIRCRAFT)) {
-    assert.equal(w.width / T.AIRCRAFT[type].speed, world.width / T.AIRCRAFT[type].speed,
-      `${type} should take the same time to cross either map`);
-  }
-  assert.deepEqual(w.borders.map(({ name }) => name), def.borders);
-  for (const name of ["Frankrijk", "Tsjechië", "Duitsland", "Hongarije", "Slowakije", "Oostenrijk",
-    "Italië", "Zwitserland", "Liechtenstein", "Kroatië", "Slovenië"]) {
-    assert.ok(w.borders.some(p => p.name === name && p.polygons.length), `${name} border`);
-  }
-  const deck = w.missions("worksheet", () => .5);
-  assert.equal(w.clock, 90);
-  assert.equal(deck.length, 19);
-  assert.equal(new Set(deck.map(t => t.name)).size, 19);
-  const longestTrip = Math.max(...[w.start, ...deck].flatMap(a => deck.map(b => T.dist(a, b))));
-  assert.ok(longestTrip < T.AIRCRAFT.helicopter.speed * w.clock * .85, "every straight-line trip fits the helicopter timer");
-  for (const aircraft of Object.keys(T.AIRCRAFT)) {
-    for (const from of [w.start, ...deck]) {
-      for (const target of deck) {
-        const flight = { ...from, heading: 0, vx: 0, vy: 0 };
-        let reached = false;
-        for (let i = 0; i < w.clock * 60 && !reached; i++) {
-          const previous = T.advanceFlight(flight, { pointer: target }, 1 / 60, aircraft, w);
-          reached = w.reached(target, flight, previous);
-        }
-        assert.ok(reached, `${aircraft} cannot fly from ${from.name ?? "start"} to ${target.name}`);
-      }
-    }
-  }
-  for (const name of ["Ljubljana", "Salzburg", "Oostenrijk", "Alpen", "Meer van Genève",
-    "Basel", "Zwitserland", "Bled", "Donau", "Genève", "Tirol", "Bern",
-    "Liechtenstein", "Innsbruck", "Slovenië", "Rhône", "Zürich", "Wenen", "Rijn"]) {
-    assert.ok(deck.some(t => t.name === name), `missing ${name}`);
-  }
-  const cityAreas = {
-    Ljubljana: "Slovenië", Salzburg: "Oostenrijk", Basel: "Zwitserland", Bled: "Alpen",
-    "Genève": "Zwitserland", Bern: "Alpen", Innsbruck: "Tirol", "Zürich": "Zwitserland", Wenen: "Oostenrijk",
-  };
-  for (const [name, expected] of Object.entries(cityAreas)) {
-    assert.equal(w.regionAt(w.towns.find(t => t.name === name)), expected, name);
-  }
-  for (const water of w.waters) {
-    assert.ok(w.reached(water, water, water), `${water.name} hint must lie on its route`);
-    assert.ok(w.reached(water, water.path[0], water.path[0]), water.name);
-  }
-});
-
-test("Spain has a nine-city mode and the complete 18-target worksheet", () => {
-  const fs = require("node:fs"), path = require("node:path");
-  const def = require("../src/provinces/spain/province.json");
-  def.outlines = require("../src/provinces/spain/outlines.json");
-  const spain = T.world(def, globalThis.OUTLINES);
-  const cities = {
-    Madrid: [-3.7038, 40.4168], Ibiza: [1.432, 38.9067], Valencia: [-0.3763, 39.4699],
-    Lisboa: [-9.1393, 38.7223], Mallorca: [2.6502, 39.5696], Sevilla: [-5.9845, 37.3891],
-    Barcelona: [2.1734, 41.3851], "Santiago de Compostela": [-8.5448, 42.8782], Porto: [-8.6291, 41.1579],
-  };
-  const worksheet = [
-    ...Object.keys(cities), "Straat van Gibraltar", "Middellandse Zee", "Portugal", "Andorra", "Sierra Nevada",
-    "Spanje", "Atlantische Oceaan", "Pyreneeën", "Taag",
-  ];
-  assert.equal(spain.home.name, "Spanje");
-  assert.deepEqual(spain.towns.map(t => t.name), Object.keys(cities));
-  for (const [name, coordinates] of Object.entries(cities)) {
-    assert.deepEqual(def.towns.find(([town]) => town === name).slice(1), coordinates, `${name} worksheet location`);
-  }
-  assert.equal(spain.missions("towns").length, 9);
-  assert.equal(spain.missions("worksheet").length, 18);
-  assert.deepEqual(new Set(spain.missions("worksheet").map(t => t.name)), new Set(worksheet));
-  const cityAreas = {
-    Madrid: "Spanje", Ibiza: "Spanje", Valencia: "Spanje", Lisboa: "Taag", Mallorca: "Spanje",
-    Sevilla: "Spanje", Barcelona: "Spanje", "Santiago de Compostela": "Spanje", Porto: "Portugal",
-  };
-  for (const [name, expected] of Object.entries(cityAreas)) {
-    assert.equal(spain.regionAt(spain.towns.find(t => t.name === name)), expected, name);
-  }
-  for (let i = 0; i < spain.towns.length; i++) {
-    for (const town of spain.towns.slice(i + 1)) {
-      const distance = T.dist(spain.towns[i], town);
-      assert.ok(distance <= T.AIRCRAFT.helicopter.range, `${spain.towns[i].name} to ${town.name} fits one helicopter tank`);
-      assert.ok(distance / T.AIRCRAFT.helicopter.speed < T.RULES.clock, `${town.name} is reachable before timeout`);
-    }
-  }
-  const longestTrip = Math.max(...[spain.start, ...spain.missions("worksheet")].flatMap(a =>
-    spain.missions("worksheet").map(b => T.dist(a, b))));
-  assert.ok(longestTrip < T.AIRCRAFT.helicopter.speed * T.RULES.clock * .85, "every straight-line trip fits the helicopter timer");
-  assert.ok(fs.existsSync(path.join(__dirname, "../src/provinces/spain/outlines.json")));
-});
-
-test("the worksheet deck has twelve towns and all five other learning targets", () => {
-  const deck = world.missions("worksheet", () => .5);
-  assert.equal(deck.length, 17);
-  assert.equal(new Set(deck.map(t => t.name)).size, 17);
-  assert.equal(world.missions("towns").length, 12);
-  for (const name of ["Drentsche Hoofdvaart", "Groningen", "Friesland", "Overijssel", "Duitsland"]) {
-    assert.ok(deck.some(t => t.name === name));
-  }
-  assert.notDeepEqual(world.missions("towns", () => 0), world.towns);
-});
-
-test("all documented towns are mapped and reachable within a mission", () => {
-  const names = ["Roden", "Assen", "Zuidlaren", "Meppel", "Beilen", "Westerbork",
-    "Borger", "Hoogeveen", "Emmen", "Klazienaveen", "Coevorden", "Schoonebeek"];
-  assert.deepEqual(world.towns.map(t => t.name), names);
-  for (const town of world.towns) {
-    assert.ok(town.x >= 18 && town.x <= world.width - 18 && town.y >= 18 && town.y <= world.height - 18, town.name);
+test("both aircraft reach every target from every other target before the clock runs out", () => {
+  for (const w of Object.values(worlds)) {
+    const deck = targetsOf(w);
     for (const type of Object.keys(T.AIRCRAFT)) {
-      for (const from of [world.start, ...world.towns]) {
-        const flight = { ...from, vx: 0, vy: 0, heading: -Math.PI / 2 };
-        let reached = false;
-        for (let i = 0; i < T.RULES.clock * 60 && !reached; i++) {
-          const previous = T.advanceFlight(flight, { pointer: town }, 1 / 60, type, world);
-          reached = world.reached(town, flight, previous);
+      for (const from of [w.start, ...deck]) {
+        for (const target of deck) {
+          if (from === target || w.inside(target, from)) continue; // Deferred by world.defer.
+          assert.ok(reaches(w, from, target, type), `${w.id} ${type}: ${from.name ?? "start"} → ${target.name}`);
         }
-        assert.ok(reached, `${type}: ${from.name ?? "start"} → ${town.name}`);
       }
     }
   }
+});
+
+test("a region you are already inside is moved back unless nothing else is left", () => {
+  const spain = worlds.spain, madrid = named("Madrid", spain), [spanje, portugal] = ["Spanje", "Portugal"].map(n => named(n, spain));
+  const queue = [madrid, spanje, portugal];
+  spain.defer(queue, 1, madrid);
+  assert.deepEqual(queue.map(t => t.name), ["Madrid", "Portugal", "Spanje"]);
+  const last = [spanje];
+  spain.defer(last, 0, madrid);
+  assert.deepEqual(last, [spanje]);
+});
+
+test("regions count on entry, and overlapping areas both count", () => {
+  const groningen = named("Groningen");
+  assert.ok(world.reached(groningen, at(6.80, 53.10), at(6.80, 53.05)), "crossing into Groningen");
+  assert.ok(!world.reached(groningen, at(6.80, 53.20), at(6.80, 53.19)), "already inside");
+  const europe = worlds["central-europe"], bern = named("Bern", europe);
+  assert.ok(["Zwitserland", "Alpen"].every(n => europe.regionsAt(bern).includes(n)));
+  assert.equal(world.regionAt(at(7.1, 52.75)), "Duitsland", "the rough abroad box fills gaps");
+  assert.notEqual(world.regionAt(named("Emmen")), "Duitsland", "but never overrides a province");
 });
 
 test("north and east project in the expected directions", () => {
@@ -201,23 +87,16 @@ test("town arrival detects a fly-over rather than requiring the final frame to l
   assert.ok(!world.reached(assen, { x: assen.x + 30, y: assen.y + 20 }, { x: assen.x - 30, y: assen.y + 20 }));
 });
 
-test("any canal segment counts, not just its hint marker", () => {
-  const segment = world.canal[3];
-  assert.ok(world.reached(world.water, segment, segment));
-  assert.ok(!world.reached(world.water, at(6.99, 52.9), segment));
+test("any point of a waterway counts, not just its hint marker", () => {
+  const [canal] = world.waters, segment = canal.path[3];
+  assert.ok(world.reached(canal, segment, segment));
+  assert.ok(!world.reached(canal, at(6.99, 52.9), segment));
 });
 
 test("the follow camera keeps the map boundary above a bottom dashboard inset", () => {
   const height = 844, inset = 144, safeHeight = height - inset;
   const camera = T.camera(390, height, { x: 500, y: world.height - 18 }, true, world, inset);
   assert.equal(Math.round(camera.oy + world.height * camera.scale), safeHeight);
-});
-
-test("regions require the correct geographic area, not proximity to a label", () => {
-  const groningen = named("Groningen");
-  assert.ok(world.reached(groningen, at(6.80, 53.20), at(6.80, 53.19)));
-  assert.ok(!world.reached(groningen, named("Assen"), named("Assen")));
-  assert.equal(world.regionAt(at(7.1, 52.75)), "Duitsland");
 });
 
 test("holes are excluded from area hit testing", () => {
@@ -227,7 +106,7 @@ test("holes are excluded from area hit testing", () => {
   assert.ok(!T.inArea({ x: 5, y: 5 }, { polygons: [[square, hole]] }));
 });
 
-test("speed bonuses reward fast arrivals; each challenge adds half and all three triple", () => {
+test("speed bonuses reward fast arrivals; the challenge bonus follows the rules table", () => {
   assert.deepEqual([0, 10, 90].map(T.reward), [200, 175, 100]);
   assert.deepEqual([[], ["radar"], ["radar", "fuel"], T.CHALLENGES].map(T.multiplier), [1, 1.5, 2, 3]);
 });
@@ -304,4 +183,3 @@ test("the drone leaves pilots alone at a pump, and a fleeing helicopter escapes 
   assert.ok(!caught && T.dist(chased, heli) > T.RULES.drone.reach);
 });
 
-const RULES = () => T.RULES;

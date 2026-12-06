@@ -1,2 +1,5 @@
 node_modules/
 __pycache__/
+# Build output: download it from GitHub Pages, or run npm run build
+speel.html
+site/

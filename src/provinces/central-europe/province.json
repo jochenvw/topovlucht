@@ -1,13 +1,28 @@
 {
   "id": "central-europe",
   "name": "Centraal-Europa",
-  "regionLabel": "GEBIED",
-  "regionVerb": "Vlieg naar",
-  "regionHelp": "Vlieg het juiste land of gebied binnen.",
+  "tag": "EU",
+  "group": "Europa",
+  "borderLabel": "Landsgrens",
+  "credits": {
+    "aerial": [
+      { "text": "© IGN · PNOA · Copernicus Sentinel-2 · NASA/MODIS", "href": "https://www.ign.es/wms-inspire/pnoa-ma?SERVICE=WMS&REQUEST=GetCapabilities" },
+      { "text": "CC BY 4.0", "href": "https://creativecommons.org/licenses/by/4.0/" },
+      { "text": "Grenzen: Natural Earth", "href": "https://www.naturalearthdata.com/" }
+    ],
+    "roads": [
+      { "text": "OpenFreeMap", "href": "https://openfreemap.org/" },
+      { "text": "© OpenMapTiles", "href": "https://openmaptiles.org/" },
+      { "text": "© OpenStreetMap", "href": "https://www.openstreetmap.org/copyright" }
+    ]
+  },
+  "imagery": {
+    "aerial": { "url": "https://www.ign.es/wms-inspire/pnoa-ma", "layers": "fondo,OI.OrthoimageCoverage", "format": "image/jpeg" },
+    "roadZoom": 11
+  },
   "clock": 90,
   "bounds": { "west": 5.4, "east": 17.6, "south": 42, "north": 50 },
   "size": [1000, 953],
-  "zoom": 11,
   "borders": [
     "Frankrijk", "Tsjechië", "Duitsland", "Hongarije", "Slowakije", "Oostenrijk",
     "Italië", "Zwitserland", "Liechtenstein", "Kroatië", "Slovenië"
@@ -23,30 +38,48 @@
   "waters": [
     {
       "name": "Meer van Genève",
-      "beacon": [6.45, 46.43],
-      "path": [[6.15, 46.35], [6.35, 46.41], [6.55, 46.44], [6.75, 46.43], [6.9, 46.42]]
+      "kind": "MEER",
+      "beacon": [6.55, 46.45],
+      "path": [[6.2, 46.27], [6.28, 46.34], [6.4, 46.4], [6.55, 46.45], [6.7, 46.45], [6.85, 46.41]]
     },
     {
       "name": "Donau",
-      "beacon": [13.1, 48.205],
-      "path": [[9.5, 48.1], [10, 48.05], [11, 48.05], [12, 48.12], [13, 48.2], [14, 48.25], [15, 48.22], [16.4, 48.2], [17.6, 48]]
+      "kind": "RIVIER",
+      "beacon": [14.29, 48.31],
+      "path": [
+        [8.5, 47.95], [8.82, 47.98], [9.22, 48.09], [9.99, 48.4], [10.78, 48.72], [11.42, 48.76],
+        [11.88, 48.92], [12.1, 49.02], [12.57, 48.88], [12.96, 48.84], [13.46, 48.57], [14.29, 48.31],
+        [14.85, 48.23], [15.33, 48.23], [15.6, 48.41], [16.05, 48.33], [16.4, 48.23], [16.94, 48.15],
+        [17.11, 48.14], [17.6, 47.95]
+      ]
     },
     {
       "name": "Rhône",
-      "beacon": [8.8, 46.1],
-      "path": [[8.2, 46.35], [8.45, 46.25], [8.7, 46.14], [9, 46.02], [9.3, 45.9]]
+      "kind": "RIVIER",
+      "beacon": [7.36, 46.23],
+      "path": [
+        [8.37, 46.58], [7.99, 46.32], [7.88, 46.29], [7.53, 46.29], [7.36, 46.23], [7.07, 46.1],
+        [7.0, 46.22], [6.9, 46.39], [6.7, 46.45], [6.5, 46.43], [6.3, 46.35], [6.15, 46.21],
+        [5.97, 46.14], [5.82, 46.11], [5.83, 45.96], [5.6, 45.78], [5.4, 45.8]
+      ]
     },
     {
       "name": "Rijn",
-      "beacon": [9.5696, 47.1019],
-      "path": [[9.4, 46.5], [9.55, 46.7], [9.6, 46.95], [9.55, 47.2], [9.55, 47.5], [9.65, 47.8], [9.5, 48.05]]
+      "kind": "RIVIER",
+      "beacon": [8.63, 47.69],
+      "path": [
+        [8.67, 46.66], [9.0, 46.75], [9.41, 46.82], [9.53, 46.86], [9.5, 47.05], [9.55, 47.25],
+        [9.62, 47.45], [9.4, 47.6], [9.17, 47.66], [8.95, 47.69], [8.63, 47.69], [8.3, 47.58],
+        [7.9, 47.55], [7.59, 47.56], [7.55, 47.8], [7.62, 48.1], [7.8, 48.58], [8.2, 48.97],
+        [8.44, 49.3], [8.46, 49.5], [8.35, 49.85], [8.27, 50.0]
+      ]
     }
   ],
   "regions": [
-    ["Liechtenstein", 9.56, 47.17], ["Tirol", 11.2, 47.2],
-    ["Oostenrijk", 14.7, 48.2], ["Alpen", 8.5, 46.6],
-    ["Zwitserland", 7.95, 47.55],
-    ["Slovenië", 14.9, 45.9]
+    ["Liechtenstein", 9.56, 47.17, "LAND"], ["Tirol", 11.2, 47.2, "GEBIED"],
+    ["Oostenrijk", 14.7, 48.2, "LAND"], ["Alpen", 8.5, 46.6, "GEBERGTE"],
+    ["Zwitserland", 7.95, 47.55, "LAND"],
+    ["Slovenië", 14.9, 45.9, "LAND"]
   ],
   "areas": [
     {
@@ -59,9 +92,11 @@
   ],
   "sets": [
     {
-      "id": "worksheet",
-      "label": "Zwitserland, Oostenrijk & Slovenië · 19 opdrachten",
-      "targets": ["town", "region", "water"],
+      "id": "towns", "label": "Alle plaatsen", "targets": ["town"],
+      "note": "Van Genève tot Wenen. Vind alle rode stippen."
+    },
+    {
+      "id": "worksheet", "label": "Hele werkblad", "targets": ["town", "region", "water"],
       "note": "Ljubljana, Salzburg, Basel en andere plaatsen, landen, gebieden en rivieren."
     }
   ],

@@ -1,5 +1,6 @@
 // Usage: node scripts/import-outlines.cjs nederland_provincies.geojson
 // Source: https://github.com/DataLabEmmen/public-files (nederland_provincies.geojson).
+// Writes src/provinces/drenthe/outlines.json: every Dutch province, so neighbours can be targets.
 const fs = require("node:fs");
 const path = require("node:path");
 
@@ -26,7 +27,5 @@ const outlines = features.map(({ properties: { pvnaam }, geometry }) => ({
   name: pvnaam === "Fryslân" ? "Friesland" : pvnaam,
   polygons: geometry.coordinates.map(polygon => polygon.map(ring => simplify(ring))),
 }));
-fs.writeFileSync(path.join(__dirname, "..", "src", "outlines.js"),
-  "// Simplified Dutch province outlines: DataLabEmmen/public-files, nederland_provincies.geojson.\n" +
-  `globalThis.OUTLINES = ${JSON.stringify(outlines)};\n`);
+fs.writeFileSync(path.join(__dirname, "..", "src", "provinces", "drenthe", "outlines.json"), JSON.stringify(outlines));
 console.log(`Imported ${outlines.length} provinces: ${outlines.map(o => o.name).join(", ")}`);

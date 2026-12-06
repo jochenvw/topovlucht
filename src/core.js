@@ -7,8 +7,15 @@
     jet: { name: "Straaljager", short: "Jet", code: "J02", speed: 160, turn: 6.5, grip: 5, range: 2400 },
   };
   const CHALLENGES = ["radar", "fuel", "drone"];
+  // Map backgrounds, in button order. Each area ships `<id>.webp` or `<id>.svg` per layer.
+  const LAYERS = [
+    { id: "aerial", name: "Luchtfoto", alpha: .76 },
+    { id: "roads", name: "Wegenkaart", alpha: 1, dashed: true },
+  ];
   const RULES = {
     clock: 45, reach: 16, canal: 10, penalty: 25, hint: 25, radar: 80, pump: 22,
+    // Score multiplier by number of active challenges.
+    bonus: [1, 1.5, 2, 3],
     fuelAlarms: [.5, .25, .1],
     drone: { cruise: 38, chase: 52, sight: 140, reach: 20, rest: 5, steal: 40 },
   };
@@ -37,44 +44,59 @@
     return a;
   };
   const reward = seconds => 100 + Math.max(0, Math.round(100 - seconds * 2.5));
-  // Each challenge adds half; taking on all of them triples the score.
-  const multiplier = active => active.length === CHALLENGES.length ? 3 : 1 + active.length / 2;
+  const multiplier = active => RULES.bonus[active.length];
 
-  // Projects a province definition (see src/provinces/*/province.json) into world units.
-  function world(def, outlines) {
+  // Projects an area definition (src/provinces/<id>/province.json + outlines.json) into world units.
+  function world(def) {
     const { west, east, south, north } = def.bounds, [width, height] = def.size;
     const project = ([lon, lat]) => ({ x: (lon - west) / (east - west) * width, y: (north - lat) / (north - south) * height });
-    const place = type => ([name, ...at]) => ({ name, type, ...project(at) });
     const area = ({ name, polygons }) => ({ name, polygons: polygons.map(poly => poly.map(ring => ring.map(project))) });
-    const provinces = (def.outlines ?? outlines).map(area);
+    const outlines = def.outlines.map(area);
     const targets = new Set(def.regions.map(([name]) => name));
+    // Hand-drawn areas first, then target outlines, then the rest: the first match names a spot.
     const areas = [
       ...(def.areas ?? []).map(area),
-      ...def.regions.map(([name]) => provinces.find(p => p.name === name)).filter(Boolean),
-      ...provinces.filter(p => !targets.has(p.name)),
-      ...(def.abroad ?? []).map(area),
+      ...def.regions.flatMap(([name]) => outlines.filter(p => p.name === name)),
+      ...outlines.filter(p => !targets.has(p.name)),
     ];
-    const borders = def.borders ? provinces.filter(p => def.borders.includes(p.name)) : provinces;
-    const waters = (def.waters ?? [def.water]).map(({ name, beacon, path }) => ({
-      name, type: "water", ...project(beacon), path: path.map(project),
-    }));
+    const borders = def.borders ? outlines.filter(p => def.borders.includes(p.name)) : outlines;
+    // `abroad` areas are rough fallbacks that only count where no other area matches.
+    const abroad = (def.abroad ?? []).map(area);
     const pool = {
-      town: def.towns.map(place("town")),
-      water: waters,
-      region: def.regions.map(place("region")),
+      town: def.towns.map(([name, ...at]) => ({ name, type: "town", kind: "PLAATS", ...project(at) })),
+      water: def.waters.map(({ name, kind = "WATER", beacon, path }) => ({
+        name, type: "water", kind, ...project(beacon), path: path.map(project),
+      })),
+      region: def.regions.map(([name, lon, lat, kind = "GEBIED"]) => ({ name, type: "region", kind, ...project([lon, lat]) })),
     };
-    const regionAt = p => areas.find(a => inArea(p, a))?.name ?? null;
+    // Areas overlap (Bern lies in Zwitserland and the Alpen), so a spot can have several names.
+    const regionsAt = p => {
+      const hits = areas.filter(a => inArea(p, a));
+      return (hits.length ? hits : abroad.filter(a => inArea(p, a))).map(a => a.name);
+    };
+    const inside = (target, p) => target.type === "region" && regionsAt(p).includes(target.name);
     return {
-      ...def, width, height, viewScale: def.viewScale ?? 1, project, provinces, borders, waters, canal: waters[0]?.path ?? [], regionAt,
-      home: provinces.find(p => p.name === def.name),
-      towns: pool.town, water: pool.water[0], regions: pool.region,
+      ...def, width, height, viewScale: def.viewScale ?? 1, project, outlines, borders, regionsAt,
+      regionAt: p => regionsAt(p)[0] ?? null,
+      // Rough `abroad` fallbacks are never drawn.
+      areaOf: name => ({ name, polygons: areas.filter(a => a.name === name).flatMap(a => a.polygons) }),
+      home: outlines.find(p => p.name === def.name),
+      towns: pool.town, waters: pool.water, regions: pool.region,
       start: project(def.start), pumps: def.pumps.map(project), patrol: def.patrol.map(project),
       km: (east - west) * 111.32 * Math.cos((north + south) / 360 * Math.PI) / width,
       missions: (set, random) => shuffle(def.sets.find(s => s.id === set).targets.flatMap(t => pool[t]), random),
+      inside,
+      // Moves a region the pilot is already inside further back, so no mission starts out solved.
+      defer(queue, index, p) {
+        if (!inside(queue[index], p)) return;
+        const later = queue.findIndex((t, i) => i > index && !inside(t, p));
+        if (later > 0) [queue[index], queue[later]] = [queue[later], queue[index]];
+      },
+      // Regions count on entry, so hovering inside one from the previous mission never scores.
       reached: (target, p, previous) =>
         target.type === "town" ? toSegment(target, previous, p) <= RULES.reach
         : target.type === "water" ? toPath(p, target.path) <= RULES.canal
-        : regionAt(p) === target.name,
+        : inside(target, p) && !inside(target, previous),
     };
   }
 
@@ -129,7 +151,7 @@
   }
 
   const Topo = {
-    AIRCRAFT, CHALLENGES, RULES, provinces: {},
+    AIRCRAFT, CHALLENGES, LAYERS, RULES, provinces: {},
     register: def => { Topo.provinces[def.id] = def; },
     world, advanceFlight, advanceDrone, camera, reward, multiplier, shuffle,
     clamp, dist, toSegment, inArea,

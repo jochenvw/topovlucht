@@ -1,0 +1,75 @@
+# Topovlucht: agent instructions
+
+A Dutch topography flight game for children aged about 10. The kid flies a helicopter or jet over an unlabelled map and finds towns, waters and regions. Everything ships as one offline file, `speel.html`.
+
+## 1. Architecture
+
+| File | Role | Rule |
+|---|---|---|
+| `src/core.js` | Pure rules: projection, physics, `world(def)`, scoring, `RULES`, `LAYERS`, `AIRCRAFT` | No DOM. UMD, so `require()` works in Node tests. All game numbers belong here. |
+| `src/render.js` | Canvas drawing (`Topo.draw`) | Stateless; it only receives `world`, the layer and colours. It can't be required in Node because it builds `Path2D` objects. |
+| `src/app.js` | DOM, hangar, game loop | Reads data and `world` only. **Never branch on `world.id`.** |
+| `src/index.html`, `src/styles.css` | Markup and theme | IDs are part of the browser-test contract. |
+| `src/provinces/<id>/` | One playable area ("province" is a legacy name for any area) | Self-contained: see §2. |
+| `scripts/areas.cjs` | The single loader for area folders | Used by both the build and the tests. |
+| `scripts/build.cjs` | Inlines JS, CSS, area JSON and images into `speel.html`; syntax-checks the bundle with `vm.Script` | Zero npm dependencies. |
+
+`speel.html` is a build artifact and is git-ignored. Never commit it; it caused repeated merge conflicts. CI builds it and publishes it to Pages, including `/speel.html` for offline download.
+
+## 2. Extension points (Open/Closed)
+
+| To add | Do this | Don't |
+|---|---|---|
+| A map or area | Add a folder with `province.json`, `outlines.json`, and one image per `LAYERS` id. It then appears automatically under its `group` in the dropdown. | Edit `app.js`, add `id ===` branches, or add "coming soon" entries. |
+| A target type label | Set `kind` on the data: waters `{kind:"RIVIER"}`, regions as the 4th element `[name, lon, lat, "GEBERGTE"]`. | Hardcode labels in the UI. |
+| A map layer (e.g. #25 white map, #26 night) | Add an entry to `LAYERS` in `core.js` (`id`, `name`, `alpha`, `dashed`), plus image files and `credits[id]` per area. | Use boolean flags such as `roads`. |
+| Scoring or balance | Change `RULES` (e.g. `RULES.bonus` is the challenge table). The UI text is generated from it. | Repeat numbers in HTML or the README. |
+| A challenge (#21 refuel, #29 fire squad) | **Known seam:** challenges are currently `has("x")` checks spread across `app.js` (tick, draw, HUD). Before adding a 4th, extract a challenge object with hooks such as `{id, tick(game, flight, dt), draw(ctx, …), hud()}` and iterate over it. | Add a 4th scattered `has()` set. |
+
+Area data contract (`province.json`): `id` = folder name, `name`, `tag`, `group`, `borderLabel`, `credits{layerId:[{text,href}]}`, `imagery` (import-script sources only), `bounds`, `size:[1000,h]` (the shared width keeps flight times equal), `start`, `towns`, `waters[{name,kind,beacon,path}]`, `regions`, `sets[{id,label,targets,note}]`, `pumps` and `patrol`. Optional: `areas` (custom polygons, checked first), `abroad` (a coarse fallback used only when nothing else matches), `borders`, `clock` and `viewScale`. In `outlines.json`, the outline that has the area's own name is the playable border.
+
+## 3. Kid UX rules (target: 10-year-olds)
+
+- **Honest numbers.** Every number shown must be what the rules do. Generate the text from `RULES`/data; don't write it by hand.
+- **Never punish the unavoidable.** Flying *through* a country on the way to another is free; the game shows a toast "Je vliegt boven X". A region counts when you *enter* it. `world.defer` postpones a region target that the pilot is already inside. Penalties apply only to clear mistakes: landing on a wrong town dot, or a hint.
+- **Simple choices.** No disabled or "binnenkort" teaser options. Group the dropdowns (`<optgroup>` by `group`). Hide a selector that has only one choice. Labels are short Dutch words; counts go in the option text ("Hele werkblad · 18 opdrachten").
+- **Dutch copy, child-friendly**, with Dutch names for places (Genève, Wenen, Taag). Avoid jargon. Buttons are at least 44 px high and work by touch.
+- **Correct geography.** Check coordinates against real data (Natural Earth, OSM) before adding rivers or borders. Render the paths over the `roads` image and look at the result. Earlier rivers were drawn ~100 km off.
+
+## 4. Testing
+
+- `npm test` (Node, ~5 s) checks generic **invariants over every area** through `scripts/areas.cjs`:
+  - Each area is in its own folder, uses the shared width and camera scale, and has a file and credits for every layer.
+  - Every town lies in some area, and every region label lies inside its region.
+  - Water beacons lie on their path.
+  - Every target is reachable from every other target, within the clock, for both aircraft.
+- New areas get tested automatically. **Don't write tests that copy JSON data** (lists of names, counts, coordinates); test behaviour and invariants.
+- `npm run build`, then `python tests/browser.py [screenshot-dir]`: Playwright end-to-end tests on the real `speel.html`. They use Edge by default (`BROWSER_CHANNEL=chromium` in CI). Run them after any UI, HTML ID or flow change. Advance the fake clock (`page.clock.run_for`) before reading canvas pixels. Call `instrument(page)` again after any `reload()`.
+- CI (`.github/workflows/pages.yml`) runs unit tests, the build and browser tests on every PR. Only `main` deploys.
+
+## 5. Working conventions
+
+- Keep it simple: plain JS, no frameworks, no npm dependencies. A minifier isn't worth it, because over 97% of `speel.html` is base64 WebP. Recompressing images is the real lever for size.
+- Files use CRLF line endings. Scripted edits must handle `\r\n`.
+- Before closing an issue, check:
+  - The code style matches.
+  - Flight times work for the map size (the reachability test).
+  - Every town and region sits on the right spot (render and look).
+  - The README is updated.
+  - The browser tests pass.
+- Pick the smallest change that fits an existing extension point in §2. If none fits, add the seam first (one small refactor), then the feature.
+
+## 6. Readiness for open issues
+
+| Issue | Status / approach |
+|---|---|
+| #22 zoom with bonus, #23 study the map before take-off | The camera supports overview and follow modes; add a hangar "bekijk kaart" (view map) state that reuses overview. |
+| #24 show the current map on the button | Done: the button shows "🗺 {layer name}". |
+| #25 white map | A `LAYERS` entry plus a plain SVG per area. |
+| #26 night flight | A `LAYERS` entry (dark image or canvas filter). Consider limiting visibility like radar does. |
+| #21 mid-air refuel, #29 fire squad | Need the challenge-hook seam first (§2). |
+| #27 share homework / request a map | Add an issue template that asks for the place list, waters and regions (the `province.json` shape). |
+| #28 banner behind the plane | Cosmetic, in `render.js` `aircraft()`; reuse the Santa-mode pattern. |
+| #30 border/river accuracy | Rivers are fixed. Borders are still the simplified Natural Earth outlines; use a higher resolution if needed. |
+| #31 bonus math | Done: `RULES.bonus` with a generated table. |
+| #32 share highscore | `canvas.toBlob` plus the Web Share API, with a download fallback. Keep it offline-safe. |

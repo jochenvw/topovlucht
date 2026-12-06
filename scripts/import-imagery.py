@@ -2,7 +2,7 @@
 
 Reads bounds and size from src/provinces/<id>/province.json and writes aerial.webp and roads.webp
 next to it. Needs Pillow and mapbox-vector-tile.
-  aerial: Drenthe PDOK 2025 ortho; other areas IGN/PNOA, Sentinel-2 and NASA/MODIS (CC BY 4.0)
+  aerial: the WMS in province.json "imagery.aerial"; credit it in "credits.aerial"
   roads:  OpenFreeMap vector tiles, © OpenMapTiles, © OpenStreetMap contributors (ODbL); no labels
 """
 import gzip
@@ -22,7 +22,7 @@ PROVINCE = json.loads((HERE / "province.json").read_text(encoding="utf-8"))
 WEST, EAST, SOUTH, NORTH = (PROVINCE["bounds"][k] for k in ("west", "east", "south", "north"))
 OUT = (2400, round(2400 * PROVINCE["size"][1] / PROVINCE["size"][0]))
 W, H = OUT[0] * 2, OUT[1] * 2  # Roads render at double size, then downsample for smooth lines.
-Z = PROVINCE.get("zoom", 10)
+Z = PROVINCE["imagery"].get("roadZoom", 10)
 N = 2 ** Z
 LAND = {"wood": "#b1d5b5", "forest": "#b1d5b5", "grass": "#c7e4c4", "farmland": "#dfead3",
         "residential": "#ecebe5", "industrial": "#dfdeda", "commercial": "#e6e3de"}
@@ -37,17 +37,11 @@ def fetch(url):
 
 
 def aerial():
-    if PROVINCE["id"] == "drenthe":
-        url = "https://service.pdok.nl/hwh/luchtfotorgb/wms/v1_0"
-        params = {"SERVICE": "WMS", "VERSION": "1.1.1", "REQUEST": "GetMap", "LAYERS": "2025_ortho25",
-                  "STYLES": "", "SRS": "EPSG:4326", "BBOX": f"{WEST},{SOUTH},{EAST},{NORTH}",
-                  "WIDTH": OUT[0], "HEIGHT": OUT[1], "FORMAT": "image/png"}
-    else:
-        url = "https://www.ign.es/wms-inspire/pnoa-ma"
-        params = {"SERVICE": "WMS", "VERSION": "1.1.1", "REQUEST": "GetMap",
-                  "LAYERS": "fondo,OI.OrthoimageCoverage", "STYLES": "", "SRS": "EPSG:4326",
-                  "BBOX": f"{WEST},{SOUTH},{EAST},{NORTH}",
-                  "WIDTH": OUT[0], "HEIGHT": OUT[1], "FORMAT": "image/jpeg"}
+    source = PROVINCE["imagery"]["aerial"]
+    params = {"SERVICE": "WMS", "VERSION": "1.1.1", "REQUEST": "GetMap", "LAYERS": source["layers"],
+              "STYLES": "", "SRS": "EPSG:4326", "BBOX": f"{WEST},{SOUTH},{EAST},{NORTH}",
+              "WIDTH": OUT[0], "HEIGHT": OUT[1], "FORMAT": source["format"]}
+    url = source["url"]
     image = Image.open(BytesIO(fetch(f"{url}?{urlencode(params)}")))
     image.convert("RGB").save(HERE / "aerial.webp", quality=84, method=5)
 

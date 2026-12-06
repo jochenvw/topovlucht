@@ -1,6 +1,7 @@
-"""End-to-end tests against the offline artifact, using installed Microsoft Edge."""
+"""End-to-end tests against the offline artifact. Uses installed Microsoft Edge; set BROWSER_CHANNEL=chromium in CI."""
 import json
 import math
+import os
 import sys
 from pathlib import Path
 
@@ -8,7 +9,7 @@ from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
 SHOTS = Path(sys.argv[1]) if len(sys.argv) > 1 else None
-WORLD = "Topo.world(Topo.provinces.drenthe, OUTLINES)"
+WORLD = "Topo.world(Topo.provinces.drenthe)"
 RED = lambda rgba: rgba[0] > 150 and rgba[1] < 90 and rgba[2] < 100
 
 
@@ -23,7 +24,7 @@ def world(page, expression):
 
 
 def target(page, name):
-    return page.evaluate(f"name => [...{WORLD}.towns, {WORLD}.water, ...{WORLD}.regions].find(t => t.name === name)", name)
+    return page.evaluate(f"name => [...{WORLD}.towns, ...{WORLD}.waters, ...{WORLD}.regions].find(t => t.name === name)", name)
 
 
 def screen(page, point):
@@ -98,7 +99,7 @@ def to_hangar(page, aircraft="helicopter", mode="towns", challenges=(), pilot="P
 
 
 with sync_playwright() as p:
-    browser = p.chromium.launch(channel="msedge", headless=True)
+    browser = p.chromium.launch(channel=os.environ.get("BROWSER_CHANNEL", "msedge"), headless=True)
     page = browser.new_page(viewport={"width": 1440, "height": 1100}, device_scale_factor=1)
     errors, network = [], []
     page.on("pageerror", lambda error: (errors.append(str(error)), print(f"BROWSER ERROR: {error}", flush=True)))
@@ -112,27 +113,30 @@ with sync_playwright() as p:
     assert page.title().startswith("Topovlucht") and page.locator("#setup").is_visible()
     assert page.locator("#province-title").inner_text() == "Drenthe"
     assert page.locator("#province").input_value() == "drenthe"
-    assert set(page.locator("#province option:not([disabled])").all_inner_texts()) == {
-        "Centraal-Europa", "Drenthe", "Spanje",
-    }
-    assert page.locator("#province option[disabled]").count() == 11
+    assert page.locator("#province optgroup").evaluate_all("gs => gs.map(g => [g.label, ...[...g.children].map(o => o.text)])") == [
+        ["Nederland", "Drenthe"], ["Europa", "Centraal-Europa", "Spanje"],
+    ], "Grouped, sorted, and no greyed-out teasers"
+    assert page.locator("#province option[disabled]").count() == 0
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     page.locator("#province").select_option("central-europe")
     assert page.locator("#province-title").inner_text() == "Centraal-Europa"
     assert page.locator("#province-prefix").inner_text() == "EU"
-    assert page.locator("#border-legend").inner_text() == "Landgrens"
+    assert page.locator("#border-legend").inner_text() == "Landsgrens"
     assert page.locator("#town-count").inner_text() == "9"
     assert page.locator("#mission-time").inner_text() == "01:30"
     assert "90 seconden per plek" in page.locator(".start-note").inner_text()
-    page.locator("#road-style").click()
-    assert page.locator("#road-credit").is_hidden(), "The schematic map must not claim OpenFreeMap attribution"
+    assert "Natural Earth" in page.locator("#map-credit").inner_text(), "Each area credits its own sources"
+    page.locator("#map-layer").click()
+    assert page.locator("#map-layer").inner_text().endswith("Wegenkaart")
+    assert "OpenStreetMap" in page.locator("#map-credit").inner_text()
     page.locator("#province").select_option("drenthe")
     assert page.locator("#mission-time").inner_text() == "00:45"
     assert "45 seconden per plek" in page.locator(".start-note").inner_text()
-    assert page.locator("#road-credit").is_visible()
-    page.locator("#road-style").click()
+    assert "OpenStreetMap" in page.locator("#map-credit").inner_text(), "The chosen layer survives switching areas"
+    page.locator("#map-layer").click()
+    assert "PDOK" in page.locator("#map-credit").inner_text()
     page.locator("#province").select_option("central-europe")
-    assert "19 opdrachten" in page.locator("#mode option").inner_text()
+    assert page.locator("#mode option").all_inner_texts() == ["Alle plaatsen · 9 opdrachten", "Hele werkblad · 19 opdrachten"]
     page.locator("#province").select_option("drenthe")
     screenshot(page, "desktop-hangar")
     page.locator("#theme").click()
@@ -167,12 +171,13 @@ with sync_playwright() as p:
     assert page.locator("#province-prefix").inner_text() == "ES"
     assert page.locator("#province-tag").inner_text() == "SPANJE"
     assert page.locator("#town-count").inner_text() == "9"
-    assert page.locator("#mode option").all_inner_texts() == ["De 9 plaatsen", "Hele werkblad · 18 opdrachten"]
+    assert page.locator("#mode option").all_inner_texts() == ["Alle plaatsen · 9 opdrachten", "Hele werkblad · 18 opdrachten"]
     page.locator("#mode").select_option("worksheet")
-    assert "8 gebieden" in page.locator("#mode-description").inner_text()
+    assert "de Taag" in page.locator("#mode-description").inner_text()
     page.locator("#province").select_option("drenthe")
 
     meppel = target(page, "Meppel")
+    page.clock.run_for(100)
     assert RED(pixel(page, meppel)), "Dots are visible without radar"
     page.locator("#challenge-radar").check()
     page.clock.run_for(100)
@@ -195,9 +200,9 @@ with sync_playwright() as p:
 
     sample = lambda: page.locator("#map").evaluate("c => Array.from(c.getContext('2d').getImageData(c.width/2, c.height/2, 8, 8).data)")
     aerial = sample()
-    page.locator("#road-style").click()
+    page.locator("#map-layer").click()
     page.clock.run_for(100)
-    assert page.locator("#road-credit").is_visible() and sample() != aerial
+    assert "OpenStreetMap" in page.locator("#map-credit").inner_text() and sample() != aerial
     print("PASS hangar: province list, theme, radar preview, multiplier preview, road map")
 
     # —— Classic helicopter flight ——
@@ -216,8 +221,8 @@ with sync_playwright() as p:
     assert page.locator("#map").bounding_box() == {"x": 0, "y": 0, "width": 1440, "height": 1100}
     assert page.locator("#multiplier").is_hidden() and page.locator("#fuel-gauge").is_hidden()
     mission = page.locator("#mission-name").inner_text()
-    page.locator("#road-style").click()
-    assert not page.locator("#road-credit").is_visible() and page.locator("#mission-name").inner_text() == mission
+    page.locator("#map-layer").click()
+    assert "PDOK" in page.locator("#map-credit").inner_text() and page.locator("#mission-name").inner_text() == mission
     landmark = screen(page, before)
     page.keyboard.down("ArrowRight")
     page.clock.run_for(1000)
@@ -323,13 +328,13 @@ with sync_playwright() as p:
     page.clock.run_for(200)
     page.set_viewport_size({"width": 320, "height": 700})
     page.locator("#santa-mode").click()
-    page.locator("#road-style").click()
+    page.locator("#map-layer").click()
     page.clock.run_for(200)
     assert page.locator("#santa-mode").get_attribute("aria-pressed") == "true"
-    tools, credit = page.locator(".cockpit-tools").bounding_box(), page.locator("#road-credit").bounding_box()
+    tools, credit = page.locator(".cockpit-tools").bounding_box(), page.locator("#map-credit").bounding_box()
     assert tools["y"] + tools["height"] <= credit["y"]
     assert credit["y"] + credit["height"] <= page.locator(".scale").bounding_box()["y"]
-    page.locator("#road-style").click()
+    page.locator("#map-layer").click()
     page.locator("#santa-mode").click()
     page.set_viewport_size({"width": 390, "height": 844})
     page.clock.run_for(200)
@@ -360,6 +365,7 @@ with sync_playwright() as p:
     page.reload()
     page.clock.run_for(200)
     assert page.locator("#hangar-board li").all_inner_texts() == podium, "The podium survives a reload"
+    instrument(page)
     page.set_viewport_size({"width": 320, "height": 700})
     page.locator("#start").click()
     page.clock.run_for(200)

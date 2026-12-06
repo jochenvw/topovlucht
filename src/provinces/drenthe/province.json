@@ -1,6 +1,24 @@
 {
   "id": "drenthe",
   "name": "Drenthe",
+  "tag": "NL",
+  "group": "Nederland",
+  "borderLabel": "Provinciegrens",
+  "credits": {
+    "aerial": [
+      { "text": "Luchtfoto © Beeldmateriaal Nederland (PDOK)", "href": "https://service.pdok.nl/hwh/luchtfotorgb/wms/v1_0?SERVICE=WMS&REQUEST=GetCapabilities" },
+      { "text": "CC BY 4.0", "href": "https://creativecommons.org/licenses/by/4.0/" },
+      { "text": "Grenzen: DataLab Emmen", "href": "https://github.com/DataLabEmmen/public-files" }
+    ],
+    "roads": [
+      { "text": "OpenFreeMap", "href": "https://openfreemap.org/" },
+      { "text": "© OpenMapTiles", "href": "https://openmaptiles.org/" },
+      { "text": "© OpenStreetMap", "href": "https://www.openstreetmap.org/copyright" }
+    ]
+  },
+  "imagery": {
+    "aerial": { "url": "https://service.pdok.nl/hwh/luchtfotorgb/wms/v1_0", "layers": "2025_ortho25", "format": "image/png" }
+  },
   "bounds": { "west": 5.98, "east": 7.24, "south": 52.57, "north": 53.25 },
   "size": [1000, 900],
   "start": [6.61, 52.975],
@@ -10,8 +28,9 @@
     ["Borger", 6.7931, 52.9247], ["Hoogeveen", 6.4767, 52.7260], ["Emmen", 6.8976, 52.7858],
     ["Klazienaveen", 6.9875, 52.7247], ["Coevorden", 6.7406, 52.6611], ["Schoonebeek", 6.8847, 52.6625]
   ],
-  "water": {
+  "waters": [{
     "name": "Drentsche Hoofdvaart",
+    "kind": "KANAAL",
     "beacon": [6.366, 52.876],
     "path": [
       [6.1944, 52.6958], [6.207, 52.712], [6.222, 52.731], [6.237, 52.744], [6.256, 52.769],
@@ -19,21 +38,21 @@
       [6.423, 52.928], [6.449, 52.950], [6.478, 52.968], [6.509, 52.983], [6.536, 52.990],
       [6.5624, 52.9928]
     ]
-  },
+  }],
   "regions": [
-    ["Groningen", 6.72, 53.205], ["Friesland", 6.10, 53.035],
-    ["Overijssel", 6.42, 52.605], ["Duitsland", 7.16, 52.80]
+    ["Groningen", 6.72, 53.205, "PROVINCIE"], ["Friesland", 6.10, 53.035, "PROVINCIE"],
+    ["Overijssel", 6.42, 52.605, "PROVINCIE"], ["Duitsland", 7.16, 52.80, "LAND"]
   ],
   "abroad": [
     { "name": "Duitsland", "polygons": [[[[6.7, 53.6], [7.8, 53.6], [7.8, 52.2], [6.7, 52.2]]]] }
   ],
   "sets": [
     {
-      "id": "towns", "label": "De 12 plaatsen", "targets": ["town"],
+      "id": "towns", "label": "Alle plaatsen", "targets": ["town"],
       "note": "Van Roden tot Schoonebeek. Vind alle rode stippen."
     },
     {
-      "id": "worksheet", "label": "Hele werkblad · 17 opdrachten", "targets": ["town", "water", "region"],
+      "id": "worksheet", "label": "Hele werkblad", "targets": ["town", "water", "region"],
       "note": "12 plaatsen, de Drentsche Hoofdvaart, 3 buurprovincies en Duitsland."
     }
   ],

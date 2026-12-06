@@ -1,41 +1,48 @@
-name: Publish Topovlucht
+name: Test and publish Topovlucht
 
 on:
   push:
     branches: [main]
+  pull_request:
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
-
-concurrency:
-  group: pages
-  cancel-in-progress: false
 
 jobs:
-  publish:
+  build:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Test game logic
-        working-directory: tests
-        run: node --test core.test.cjs
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Test game rules and every map
+        run: npm test
       - name: Build offline game
-        working-directory: scripts
-        run: node build.cjs
+        run: npm run build
+      - name: Test in a browser
+        env:
+          BROWSER_CHANNEL: chromium
+        run: |
+          pip install --quiet playwright
+          python -m playwright install --with-deps chromium
+          python tests/browser.py screenshots
+      - name: Keep screenshots of a failed run
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: screenshots
       - name: Prepare site
         run: |
           mkdir site
           versioned_file="speel-${GITHUB_SHA}.html"
           cp speel.html "site/$versioned_file"
+          cp speel.html site/speel.html
           cat > site/index.html <<EOF
           <!doctype html>
           <html lang="nl">
@@ -47,9 +54,24 @@ jobs:
           <body><noscript><a href="./${versioned_file}">Speel Topovlucht</a></noscript></body>
           </html>
           EOF
-      - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
+
+  publish:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/configure-pages@v5
       - id: deploy
         uses: actions/deploy-pages@v4

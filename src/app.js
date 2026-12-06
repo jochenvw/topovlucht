@@ -1,7 +1,7 @@
 // Hangar, cockpit and podium: DOM, input and the game loop.
 (() => {
   "use strict";
-  const T = Topo, { AIRCRAFT, CHALLENGES, RULES } = T;
+  const T = Topo, { AIRCRAFT, CHALLENGES, LAYERS, RULES } = T;
   const $ = id => document.getElementById(id);
   const canvas = $("map"), ctx = canvas.getContext("2d"), terrain = document.createElement("canvas");
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -11,11 +11,14 @@
   const ICONS = { radar: "📡", fuel: "⛽", drone: "🛸" };
   const PALETTE = ["bg", "surface", "text", "text-muted", "accent", "success", "warning",
     "plum", "ocean", "sky", "mint", "sun", "amber", "beacon", "paper"];
-  const BRIEFS = {
-    town: ["PLAATS", "Vlieg naar", "Vlieg over de juiste rode stip."],
-    water: ["WATERWEG", "Vlieg naar", "Vlieg over het kanaal. Elk punt telt."],
-    region: ["GEBIED", "Vlieg naar", "Vlieg het juiste gebied binnen."],
+  // Mission help per target type; the label above it is the target's own kind (PLAATS, RIVIER, LAND...).
+  const HELP = {
+    town: "Vlieg over de juiste rode stip.",
+    water: "Raak het water ergens. Elk punt telt.",
+    region: "Vlieg erin. Het hele gebied telt.",
   };
+  const GROUPS = ["Nederland", "Europa"];
+  const SCALE_KM = [1, 2, 5, 10, 20, 50, 100, 200, 500];
   const LANDINGS = {
     done: ["MISSIE VOLBRACHT", "Goed gevlogen"],
     time: ["TIJD IS OM", "Tijd om te landen"],
@@ -30,7 +33,7 @@
   const FLIGHT_KEYS = new Set(["arrowup", "arrowdown", "arrowleft", "arrowright", "w", "a", "s", "d"]);
 
   let world, game = null, flight, phase = "hangar", aircraft = "helicopter";
-  let colors = {}, view = {}, roads = false, overview = false, santa = false;
+  let colors = {}, view = {}, layer = 0, overview = false, santa = false;
   let pointer = null, pointerEvent = null, last = 0, toastUntil = 0, audio;
   const keys = new Set(), boards = {};
 
@@ -39,7 +42,7 @@
   const has = challenge => (game?.challenges ?? chosen()).includes(challenge);
   const held = (...names) => names.some(n => keys.has(n));
   const parked = () => ({ ...world.start, vx: 0, vy: 0, heading: -Math.PI / 2 });
-  const imagery = layer => document.querySelector(`img[data-province="${world.id}"][data-layer="${layer}"]`);
+  const imagery = () => document.querySelector(`img[data-province="${world.id}"][data-layer="${LAYERS[layer].id}"]`);
   const frameCamera = () => Object.assign(view, T.camera(view.w, view.h, flight, phase !== "hangar" && !overview, world, view.bottomInset));
 
   // —— Podium: top five per province and exercise set, stored on this device ——
@@ -76,21 +79,21 @@
   // —— Province, hangar and phases ——
   function loadProvince(id) {
     $("province").value = id;
-    world = T.world(T.provinces[id], OUTLINES);
+    world = T.world(T.provinces[id]);
     const seconds = world.clock ?? RULES.clock;
-    $("mode").replaceChildren(...world.sets.map(s => new Option(s.label, s.id)));
+    $("mode").replaceChildren(...world.sets.map(s =>
+      new Option(`${s.label} · ${plural(world.missions(s.id).length, "opdracht", "opdrachten")}`, s.id)));
+    $("mode").hidden = $("mode").labels[0].hidden = world.sets.length < 2;
     $("province-title").textContent = world.name;
     $("province-tag").textContent = world.name.toUpperCase();
-    $("province-prefix").textContent = world.countryCode ?? (world.id === "central-europe" ? "EU" : "NL");
-    $("road-credit").hidden = !roads;
-    $("aerial-credit").hidden = roads || world.id === "drenthe";
+    $("province-prefix").textContent = world.tag;
     $("mission-time").textContent = clock(seconds);
     document.querySelector(".start-note").textContent =
       `⏱ Je hebt ${seconds} seconden per plek. Gevonden? Dan krijg je weer ${seconds} seconden!`;
     $("town-count").textContent = world.towns.length;
-    $("border-legend").textContent = world.id === "drenthe" ? "Provinciegrens"
-      : world.id === "central-europe" ? "Landgrens" : "Landsgrens";
-    paintTerrain();
+    $("border-legend").textContent = world.borderLabel;
+    $("about-area").textContent = world.name;
+    showLayer();
     hangar();
     describe();
   }
@@ -214,19 +217,14 @@
     $("fuel-gauge").classList.toggle("low", game.alarm > 1);
   }
   function brief() {
+    world.defer(game.queue, game.index, flight);
     const target = game.queue[game.index];
-    let [kind, verb, help] = BRIEFS[target.type];
-    if (target.type === "region") {
-      kind = world.regionLabel ?? kind;
-      verb = world.regionVerb ?? verb;
-      help = world.regionHelp ?? help;
-    }
-    const abroad = target.type === "region" && !world.provinces.some(p => p.name === target.name);
     $("mission-count").textContent = `OPDRACHT ${game.index + 1} / ${game.queue.length}`;
-    $("mission-type").textContent = abroad ? "LAND" : kind;
-    $("mission-verb").textContent = verb;
+    $("mission-type").textContent = target.kind;
+    $("mission-verb").textContent = "Vlieg naar";
     $("mission-name").textContent = target.name;
-    $("mission-help").textContent = help;
+    // Only when every remaining mission is a region the pilot is already inside.
+    $("mission-help").textContent = world.inside(target, flight) ? "Je bent er al! Vlieg eruit en kom weer terug." : HELP[target.type];
     $("hint").disabled = false;
     $("hint").innerHTML = `Even spieken <span>−${RULES.hint} pt</span>`;
     Object.assign(game, {
@@ -336,8 +334,9 @@
         }
       }
     } else if (target.type === "region") {
+      // Crossing other areas on the way is unavoidable, so name them instead of penalising.
       const region = world.regionAt(flight);
-      if (region && region !== world.name && region !== game.region) wrong(region);
+      if (region && region !== world.name && region !== game.region) toast(`Je vliegt boven ${region}`);
       game.region = region;
     }
     const { trail } = game;
@@ -355,10 +354,10 @@
   }
   function paintTerrain() {
     readColors();
-    const image = imagery(roads ? "roads" : "aerial");
+    const image = imagery();
     terrain.width = image?.naturalWidth || world.width * 2.4;
     terrain.height = image?.naturalHeight || world.height * 2.4;
-    T.draw.terrain(terrain.getContext("2d"), world, image, colors, roads);
+    T.draw.terrain(terrain.getContext("2d"), world, image, colors, LAYERS[layer]);
   }
   function resize() {
     const rect = canvas.getBoundingClientRect(), { width: w, height: h } = rect, dpr = Math.min(devicePixelRatio || 1, 2);
@@ -369,7 +368,9 @@
     canvas.height = Math.round(h * dpr);
     view = { dpr, w, h, bottomInset };
     frameCamera();
-    document.querySelector(".scale span").style.width = `${5 / world.km * view.scale}px`;
+    const km = SCALE_KM.findLast(k => k / world.km * view.scale <= 80) ?? SCALE_KM[0];
+    document.querySelector(".scale span").style.width = `${km / world.km * view.scale}px`;
+    $("scale-label").textContent = `${km} km`;
   }
   function draw(now) {
     const D = T.draw, { dpr, scale, ox, oy } = frameCamera(), spin = phase === "flying" && !calm ? now : 0;
@@ -449,12 +450,21 @@
     feedback(`Kijk naar de oplichtende plek op de kaart. −${lost} punten.`);
     canvas.focus({ preventScroll: true });
   }
-  function toggleRoads() {
-    roads = !roads;
-    $("road-style").setAttribute("aria-pressed", roads);
-    $("road-credit").hidden = !roads;
-    $("aerial-credit").hidden = roads || world.id === "drenthe";
+  // The button names the map you see now (#24); clicking it shows the next one.
+  function showLayer() {
+    const { name } = LAYERS[layer], next = LAYERS[(layer + 1) % LAYERS.length].name;
+    $("map-layer").textContent = `🗺 ${name}`;
+    $("map-layer").title = `Nu: ${name}. Klik voor ${next}.`;
+    const links = credits => (credits ?? []).flatMap(({ text, href }, i) => [i ? " · " : "",
+      Object.assign(document.createElement("a"), { textContent: text, href, target: "_blank", rel: "noopener" })]);
+    $("map-credit").replaceChildren(...links(world.credits?.[LAYERS[layer].id]));
+    $("map-credit").hidden = !$("map-credit").childElementCount;
+    $("about-credits").replaceChildren(...links(Object.values(world.credits ?? {}).flat()));
     paintTerrain();
+  }
+  function nextLayer() {
+    layer = (layer + 1) % LAYERS.length;
+    showLayer();
     if (phase === "flying") canvas.focus({ preventScroll: true });
   }
   function toggleSanta() {
@@ -478,7 +488,7 @@
     start, again: start, "result-settings": hangar, "leave-flight": hangar,
     pause: () => pause(true), resume: () => pause(false), quit: () => pause(true, true),
     hint: useHint, overview: () => { setOverview(!overview); canvas.focus(); },
-    "road-style": toggleRoads, "santa-mode": toggleSanta, fullscreen: toggleFullscreen, theme: toggleTheme,
+    "map-layer": nextLayer, "santa-mode": toggleSanta, fullscreen: toggleFullscreen, theme: toggleTheme,
     "about-button": () => { pause(true); $("about").showModal(); },
   }).forEach(([id, handler]) => { $(id).onclick = handler; });
   document.querySelectorAll("[data-aircraft]").forEach(button => {
@@ -498,11 +508,17 @@
   document.querySelectorAll("img[data-layer]").forEach(img => img.addEventListener("load", paintTerrain));
   $("fullscreen").hidden = !document.fullscreenEnabled;
 
-  const playable = Object.values(T.provinces);
-  const later = OUTLINES.map(o => o.name).filter(name => !playable.some(p => p.name === name)).sort((a, b) => a.localeCompare(b, "nl"));
-  $("province").replaceChildren(...playable.map(p => new Option(p.name, p.id)),
-    ...later.map(name => Object.assign(new Option(`${name} · binnenkort`), { disabled: true })));
-  loadProvince(playable.find(p => p.id === "drenthe")?.id ?? playable[0].id);
+  // Grouped by country or continent; known groups first, the default area is the first option.
+  const playable = Object.values(T.provinces).sort((a, b) => a.name.localeCompare(b.name, "nl"));
+  const groups = [...new Set([...GROUPS, ...playable.map(p => p.group)])].filter(g => playable.some(p => p.group === g));
+  $("province").replaceChildren(...groups.map(label => {
+    const group = Object.assign(document.createElement("optgroup"), { label });
+    group.append(...playable.filter(p => p.group === label).map(p => new Option(p.name, p.id)));
+    return group;
+  }));
+  $("bonus-table").textContent = "Bonus: " + RULES.bonus.slice(1).map((times, i) =>
+    `${i + 1 === CHALLENGES.length ? `alle ${i + 1}` : plural(i + 1, "uitdaging", "uitdagingen")} ×${nl(times)}`).join(" · ");
+  loadProvince($("province").options[0].value);
   pick();
   const mapResize = new ResizeObserver(resize);
   mapResize.observe($("map-wrap"));

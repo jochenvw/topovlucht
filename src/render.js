@@ -52,20 +52,20 @@
     c.restore();
   }
 
-  function terrain(c, world, image, colors, roads) {
-    const { width, height, provinces, borders = provinces, home, waters } = world, faint = colors["text-muted"];
+  function terrain(c, world, image, colors, layer) {
+    const { width, height, outlines, borders = outlines, home } = world, faint = colors["text-muted"];
     c.setTransform(1, 0, 0, 1, 0, 0);
     c.fillStyle = colors.bg;
     c.fillRect(0, 0, c.canvas.width, c.canvas.height);
     c.setTransform(c.canvas.width / width, 0, 0, c.canvas.height / height, 0, 0);
     if (image?.naturalWidth) {
-      c.globalAlpha = roads ? 1 : .76;
+      c.globalAlpha = layer.alpha;
       c.drawImage(image, 0, 0, width, height);
     }
     c.globalAlpha = .035;
     c.fillStyle = colors.success;
     c.fillRect(0, 0, width, height);
-    for (const p of provinces) {
+    for (const p of outlines) {
       outline(c, p);
       c.globalAlpha = p === home ? .105 : .035;
       c.fill("evenodd");
@@ -86,13 +86,13 @@
     for (let x = 0; x <= width; x += width / 10) line(c, [{ x, y: 0 }, { x, y: height }], faint, .7);
     for (let y = 0; y <= height; y += height / 9) line(c, [{ x: 0, y }, { x: width, y }], faint, .7);
     c.globalAlpha = .65;
-    for (const water of waters) {
+    for (const water of world.waters) {
       line(c, water.path, colors.surface, 7);
       line(c, water.path, colors.sky, 3.2);
     }
     outline(c, home);
-    c.globalAlpha = roads ? .85 : .4;
-    c.setLineDash(roads ? [3, 3] : []);
+    c.globalAlpha = layer.dashed ? .85 : .4;
+    c.setLineDash(layer.dashed ? [3, 3] : []);
     c.strokeStyle = colors.plum;
     c.lineWidth = 2.2;
     c.stroke();
@@ -111,7 +111,7 @@
   }
 
   function hint(c, world, target, pulse, colors) {
-    const area = target.type === "region" && world.provinces.find(p => p.name === target.name);
+    const area = target.type === "region" && world.areaOf(target.name);
     c.globalAlpha = .12 * pulse;
     c.fillStyle = colors.accent;
     if (area) { outline(c, area); c.fill("evenodd"); }

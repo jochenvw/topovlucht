@@ -1,7 +1,24 @@
 {
   "id": "spain",
   "name": "Spanje",
-  "countryCode": "ES",
+  "tag": "ES",
+  "group": "Europa",
+  "borderLabel": "Landsgrens",
+  "credits": {
+    "aerial": [
+      { "text": "© IGN · PNOA · Copernicus Sentinel-2 · NASA/MODIS", "href": "https://www.ign.es/wms-inspire/pnoa-ma?SERVICE=WMS&REQUEST=GetCapabilities" },
+      { "text": "CC BY 4.0", "href": "https://creativecommons.org/licenses/by/4.0/" },
+      { "text": "Grenzen: Natural Earth", "href": "https://www.naturalearthdata.com/" }
+    ],
+    "roads": [
+      { "text": "OpenFreeMap", "href": "https://openfreemap.org/" },
+      { "text": "© OpenMapTiles", "href": "https://openmaptiles.org/" },
+      { "text": "© OpenStreetMap", "href": "https://www.openstreetmap.org/copyright" }
+    ]
+  },
+  "imagery": {
+    "aerial": { "url": "https://www.ign.es/wms-inspire/pnoa-ma", "layers": "fondo,OI.OrthoimageCoverage", "format": "image/jpeg" }
+  },
   "bounds": { "west": -10.1, "east": 4.5, "south": 35.2, "north": 44.5 },
   "size": [1000, 816.6666666666666],
   "start": [-3.7038, 40.4168],
@@ -10,15 +27,28 @@
     ["Lisboa", -9.1393, 38.7223], ["Mallorca", 2.6502, 39.5696], ["Sevilla", -5.9845, 37.3891],
     ["Barcelona", 2.1734, 41.3851], ["Santiago de Compostela", -8.5448, 42.8782], ["Porto", -8.6291, 41.1579]
   ],
-  "water": {
-    "name": "Straat van Gibraltar",
-    "beacon": [-5.45, 36.0],
-    "path": [[-5.8, 36.08], [-5.65, 36.02], [-5.48, 35.98], [-5.3, 35.94], [-5.15, 35.91]]
-  },
+  "waters": [
+    {
+      "name": "Straat van Gibraltar",
+      "kind": "ZEESTRAAT",
+      "beacon": [-5.45, 36.0],
+      "path": [[-5.8, 36.08], [-5.65, 36.02], [-5.48, 35.98], [-5.3, 35.94], [-5.15, 35.91]]
+    },
+    {
+      "name": "Taag",
+      "kind": "RIVIER",
+      "beacon": [-6.88, 39.72],
+      "path": [
+        [-1.75, 40.33], [-2.3, 40.5], [-2.75, 40.55], [-3.1, 40.2], [-3.6, 40.03], [-4.03, 39.86],
+        [-4.83, 39.96], [-5.5, 39.82], [-6.2, 39.75], [-6.88, 39.72], [-7.3, 39.65], [-7.9, 39.47],
+        [-8.2, 39.46], [-8.68, 39.24], [-8.99, 38.95], [-9.1, 38.75], [-9.3, 38.68]
+      ]
+    }
+  ],
   "regions": [
-    ["Middellandse Zee", 4.0, 39.8], ["Portugal", -8.0, 40.0], ["Andorra", 1.55, 42.55],
-    ["Sierra Nevada", -3.35, 36.95], ["Spanje", -2.5, 39.8], ["Atlantische Oceaan", -9.8, 40.5],
-    ["Pyreneeën", 0.2, 42.8], ["Taag", -7.8, 39.2]
+    ["Middellandse Zee", 4.0, 39.8, "ZEE"], ["Portugal", -8.0, 40.0, "LAND"], ["Andorra", 1.55, 42.55, "LAND"],
+    ["Sierra Nevada", -3.35, 36.95, "GEBERGTE"], ["Spanje", -2.5, 39.8, "LAND"],
+    ["Atlantische Oceaan", -9.8, 40.5, "OCEAAN"], ["Pyreneeën", 0.2, 42.8, "GEBERGTE"]
   ],
   "areas": [
     {
@@ -50,20 +80,16 @@
     {
       "name": "Atlantische Oceaan",
       "polygons": [[[[ -10.1, 44.5], [-9.5, 44.5], [-9.5, 35.2], [-10.1, 35.2], [-10.1, 44.5]]]]
-    },
-    {
-      "name": "Taag",
-      "polygons": [[[[ -9.3, 38.5], [-8.8, 38.4], [-8.0, 38.9], [-7.5, 39.0], [-7.0, 39.1], [-6.8, 39.6], [-7.3, 40.0], [-8.0, 39.6], [-8.7, 39.2], [-9.3, 38.9], [-9.3, 38.5]]]]
     }
   ],
   "sets": [
     {
-      "id": "towns", "label": "De 9 plaatsen", "targets": ["town"],
+      "id": "towns", "label": "Alle plaatsen", "targets": ["town"],
       "note": "Van Madrid tot Porto. Vind alle rode stippen."
     },
     {
-      "id": "worksheet", "label": "Hele werkblad · 18 opdrachten", "targets": ["town", "water", "region"],
-      "note": "9 steden en dorpen, de Straat van Gibraltar en 8 gebieden."
+      "id": "worksheet", "label": "Hele werkblad", "targets": ["town", "water", "region"],
+      "note": "9 steden en eilanden, de Straat van Gibraltar, de Taag en 7 landen, zeeën en gebergten."
     }
   ],
   "pumps": [[-6.0, 40.0], [-1.0, 40.2], [-4.5, 39.8], [-2.0, 38.0], [-6.0, 37.8], [-6.0, 42.0]],

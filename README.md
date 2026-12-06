@@ -1,24 +1,25 @@
 # Topovlucht
 
-**[Speel Topovlucht online](https://jochenvw.github.io/topovlucht/)**. Een push naar `main` test het spel en publiceert een nieuwe versie. Je kunt ook `speel.html` openen in een moderne browser: installeren, internet of een account is niet nodig.
+**[Speel Topovlucht online](https://jochenvw.github.io/topovlucht/)**. Wil je offline spelen? Download [speel.html](https://jochenvw.github.io/topovlucht/speel.html) en open het in een moderne browser: installeren, internet of een account is niet nodig.
 
 Topovlucht is een Nederlandstalig topografiespel. Vlieg met een helikopter of straaljager over een kaart zonder plaatsnamen en land bij de gevraagde bestemming om punten te verdienen.
 
-Elke Pages-publicatie serveert het spel ook onder een URL met de commit-ID, zodat een nieuwe versie een nieuwe cachekey krijgt. `speel.html` blijft zelfstandig en offline speelbaar.
+Elke Pages-publicatie serveert het spel ook onder een URL met de commit-ID, zodat een nieuwe versie een nieuwe cachekey krijgt.
 
 ## Spelen
 
 - Vlieg met de pijltjestoetsen of WASD. Houd de muisknop of vinger op de kaart om daarheen te vliegen; loslaten remt af.
-- Wissel met **Wegenkaart** tussen luchtfoto en wegenkaart. **Overzicht** toont de hele provincie; **Terug naar toestel** volgt je vlucht. Volledig scherm is beschikbaar waar je browser het ondersteunt.
+- De kaartknop (**🗺 Luchtfoto**) wisselt tussen de kaartlagen: luchtfoto en wegenkaart. **Overzicht** toont de hele provincie; **Terug naar toestel** volgt je vlucht. Volledig scherm is beschikbaar waar je browser het ondersteunt.
 - Met **🎅 Kerst** zet je de slee, sneeuw en feestverlichting aan.
-- Vlieg over een stip om een plaats te bezoeken. Een goede aankomst levert 100 punten plus maximaal 100 snelheidspunten op; een verkeerde plek kost 25 punten. Je score wordt niet negatief.
+- Vlieg over een stip om een plaats te bezoeken. Een goede aankomst levert 100 punten plus maximaal 100 snelheidspunten op; over een verkeerde stip vliegen kost 25 punten. Je score wordt niet negatief.
+- Een land, zee of gebied telt zodra je erin vliegt. Overvliegen van andere gebieden is gratis; je ziet alleen waar je bent. Ben je er al, dan vraagt het spel eerst een ander doel.
 - **Even spieken** markeert het doel en kost 25 punten. Pauzeer met P, Escape of de pauzeknop.
 - De klok geeft 45 seconden in Drenthe en Spanje, 90 seconden in Centraal-Europa; elke goede aankomst geeft nieuwe tijd. Bij time-out stopt de vlucht.
 - Het podium bewaart op dit apparaat je beste score per naam, gebied en oefenmodus en toont de top vijf.
 
 ### Uitdagingen
 
-Schakel in de hangar één of meer uitdagingen in. Elke uitdaging geeft 50% extra punten per goede aankomst; met alle drie krijg je driemaal zoveel.
+Schakel in de hangar één of meer uitdagingen in voor extra punten per goede aankomst: één uitdaging ×1,5, twee ×2, alle drie ×3. De tabel staat in `RULES.bonus` in `src\core.js`.
 
 | Uitdaging | Effect |
 |---|---|
@@ -26,7 +27,7 @@ Schakel in de hangar één of meer uitdagingen in. Elke uitdaging geeft 50% extr
 | ⛽ **Brandstof** | Vliegen verbruikt brandstof. Tank bij een pomp; zonder brandstof volgt een noodlanding. |
 | 🛸 **Drone** | Een drone achtervolgt je en kan punten afpakken. Bij een pomp ben je veilig. |
 
-Drenthe, Centraal-Europa en Spanje zijn speelbaar. Andere provincies staan als *binnenkort* in de keuzelijst.
+Speelbaar: Drenthe (Nederland), Centraal-Europa en Spanje (Europa).
 
 ## Oefenstof en kaartbronnen
 
@@ -36,7 +37,7 @@ Drenthe, Centraal-Europa en Spanje zijn speelbaar. Andere provincies staan als *
 
 De Drentse luchtfoto is van Samenwerkingsverband Beeldmateriaal (2025), via de [PDOK WMS](https://service.pdok.nl/hwh/luchtfotorgb/wms/v1_0?SERVICE=WMS&REQUEST=GetCapabilities), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). De luchtbeelden van Spanje en Centraal-Europa zijn van [IGN/PNOA](https://www.ign.es/wms-inspire/pnoa-ma?SERVICE=WMS&REQUEST=GetCapabilities), © IGN / SCNE, PNOA, Copernicus Sentinel-2 en NASA/MODIS, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
-De wegenkaarten zijn van [OpenFreeMap](https://openfreemap.org/), © [OpenMapTiles](https://openmaptiles.org/), gegevens © [OpenStreetMap-bijdragers (ODbL)](https://www.openstreetmap.org/copyright). Provinciegrenzen: [DataLab Emmen](https://github.com/DataLabEmmen/public-files/blob/main/nederland_provincies.geojson). Landsgrenzen: [Natural Earth](https://www.naturalearthdata.com/), public domain. Kaarten zijn ingebouwd in `speel.html`; er worden tijdens het spelen geen externe tegels, lettertypen of afbeeldingen geladen.
+De wegenkaarten zijn van [OpenFreeMap](https://openfreemap.org/), © [OpenMapTiles](https://openmaptiles.org/), gegevens © [OpenStreetMap-bijdragers (ODbL)](https://www.openstreetmap.org/copyright). Provinciegrenzen: [DataLab Emmen](https://github.com/DataLabEmmen/public-files/blob/main/nederland_provincies.geojson). Landsgrenzen: [Natural Earth](https://www.naturalearthdata.com/), public domain. Kaarten zijn ingebouwd in `speel.html`, en elk gebied toont zijn eigen bronvermelding op de kaart; er worden tijdens het spelen geen externe tegels, lettertypen of afbeeldingen geladen.
 
 ## Ontwikkelen
 
@@ -47,25 +48,33 @@ npm run build
 npm test
 ```
 
-`scripts\build.cjs` voegt bronbestanden en kaartbeelden samen tot het zelfstandige `speel.html`. Bewerk bestanden in `src\` en bouw daarna opnieuw.
+`scripts\build.cjs` voegt bronbestanden en kaartbeelden samen tot het zelfstandige `speel.html` en controleert de JavaScript-syntaxis. `speel.html` is een bouwresultaat en staat niet in git: bewerk bestanden in `src\` en bouw opnieuw.
 
-Optionele browsertests vereisen Python, Playwright en Microsoft Edge:
+GitHub Actions draait bij elke pull request de logische tests, de build en de browsertests (Chromium). Alleen `main` wordt gepubliceerd.
+
+Browsertests vereisen Python en Playwright, en gebruiken standaard Microsoft Edge (`BROWSER_CHANNEL=chromium` voor Playwright-Chromium). Geef een map mee om screenshots te bewaren:
 
 ```powershell
 python -m pip install playwright
-npm run test:browser
+npm run build
+python tests\browser.py screenshots
 ```
 
 ### Een speelgebied toevoegen
 
-1. Maak `src\provinces\<id>\province.json` naar het voorbeeld van een bestaand gebied. Definieer onder meer de kaartgrenzen, afmetingen, startpositie, doelen en oefenmodi. Optioneel kun je eigen `outlines.json`, oefengebieden, pompen en een dronepatrouille toevoegen.
-   Voeg eventueel `borders` toe om landscontouren uit `outlines.json` te benoemen en `viewScale` om de volgzoom aan te passen.
-2. Voeg `aerial`- en `roads`-kaartlagen toe als WebP of SVG. Voor rasterkaarten kun je `python scripts\import-imagery.py <id>` gebruiken; hiervoor zijn Pillow en mapbox-vector-tile nodig.
-3. Voer `npm run build` en `npm test` uit. Het gebied verschijnt daarna automatisch in de keuzelijst.
+Een speelgebied staat volledig in één map, `src\provinces\<id>\`. De app-code kent geen gebiedsnamen.
+
+| Bestand | Inhoud |
+|---|---|
+| `province.json` | `id` (= mapnaam), `name`, `tag`, `group` (kopje in de keuzelijst), `borderLabel`, `credits` per kaartlaag, `imagery` (bronnen voor het importscript), `bounds`, `size` (breedte 1000), `start`, `towns`, `waters` en `regions` met een `kind` (bijv. RIVIER, LAND, GEBERGTE), `sets`, `pumps` en `patrol`. Optioneel: `areas`, `abroad`, `borders`, `clock`, `viewScale`. |
+| `outlines.json` | Contouren; één heet zoals het gebied zelf (de speelgrens), andere zijn buurgebieden. |
+| `aerial.webp`/`.svg`, `roads.webp`/`.svg` | Eén afbeelding per kaartlaag uit `LAYERS` in `src\core.js`. Raster maken: `python scripts\import-imagery.py <id>` (Pillow en mapbox-vector-tile nodig). |
+
+Voer daarna `npm run build` en `npm test` uit. De tests controleren elk gebied automatisch: elke stad ligt in een gebied, elk label in zijn eigen gebied, elk water-baken op zijn pad, en beide toestellen halen elk doel binnen de tijd.
 
 Werk provinciegrenzen alleen bij als de kaart bewust wordt bijgewerkt:
 
 ```powershell
-node scripts\import-outlines.cjs C:\pad\naar\nederland_provincies.geojson
+node scripts\import-outlines.cjs C:\pad\naar\nederland_provincies.geojson  # schrijft src\provinces\drenthe\outlines.json
 npm run build
 ```

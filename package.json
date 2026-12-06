@@ -1,11 +1,11 @@
 {
-  "name": "topovlucht-drenthe",
+  "name": "topovlucht",
   "version": "1.0.0",
   "private": true,
-  "description": "Een offline vliegspel om de topografie van Drenthe te oefenen.",
+  "description": "Een offline vliegspel om topografie te oefenen: Drenthe, Spanje en Centraal-Europa.",
   "scripts": {
-    "build": "node scripts\\build.cjs",
-    "test": "node --test tests\\core.test.cjs",
-    "test:browser": "python tests\\browser.py"
+    "build": "node scripts/build.cjs",
+    "test": "node --test tests/core.test.cjs",
+    "test:browser": "python tests/browser.py"
   }
 }

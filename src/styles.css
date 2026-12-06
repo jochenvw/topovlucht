@@ -191,11 +191,10 @@ dialog a { color: var(--cp-link); }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
 .cockpit-tools { position: absolute; top: 12px; left: 12px; display: flex; gap: 6px; }
-body:not([data-playing="true"]) .cockpit-tools button:not(#road-style):not(#santa-mode) { display: none; }
-#road-credit { position: absolute; top: calc(max(12px,env(safe-area-inset-top)) + 40px); left: 12px; padding: 2px 6px; border-radius: 4px; background: var(--cp-panel-strong); font-size: 10px; }
-#aerial-credit { position: absolute; top: calc(max(12px,env(safe-area-inset-top)) + 40px); left: 12px; padding: 2px 6px; border-radius: 4px; background: var(--cp-panel-strong); font-size: 10px; }
-#road-credit a, #aerial-credit a { color: var(--cp-text-muted); }
-body[data-playing="true"] :is(#road-credit,#aerial-credit):not([hidden]) ~ .scale { top: 84px; }
+body:not([data-playing="true"]) .cockpit-tools button:not(#map-layer):not(#santa-mode) { display: none; }
+#map-credit { position: absolute; top: calc(max(12px,env(safe-area-inset-top)) + 40px); left: 12px; padding: 2px 6px; border-radius: 4px; background: var(--cp-panel-strong); font-size: 10px; }
+#map-credit a { color: var(--cp-text-muted); }
+body[data-playing="true"] #map-credit:not([hidden]) ~ .scale { top: 84px; }
 @media (max-width: 430px) { .cockpit-tools button { padding-inline: 6px !important; font-size: 12px !important; } }
 body[data-playing="true"] { overflow: hidden; }
 body[data-playing="true"] :is(.topbar,.page-heading,footer,.instructions,.personal-best,.map-top,.map-bottom,.map-coordinates) { display: none; }
@@ -236,7 +235,7 @@ body[data-playing="true"] .mission-timer strong { background: var(--cp-accent-so
 #mission-time::before { content: "⏱ "; }
 #mission-time.urgent { background: var(--cp-danger); color: var(--cp-surface); }
 #mission-time.urgent::before { content: "⚠ "; }
-#road-credit, #aerial-credit { top: calc(max(12px,env(safe-area-inset-top)) + 48px); }
+#map-credit { top: calc(max(12px,env(safe-area-inset-top)) + 48px); }
 .scoreboard { text-align: left; padding-left: 32px; margin: 8px 0 16px; }
 .scoreboard li { padding: 3px; font-weight: 600; overflow-wrap: anywhere; }
 .scoreboard li::marker { color: var(--cp-accent); }
@@ -350,14 +349,13 @@ body[data-playing="true"] #quit { color: var(--cp-paper); }
 /* Challenges: opt-in difficulty with a visible score multiplier. */
 .challenges { border: 0; padding: 0; margin: 20px 0 0; min-width: 0; }
 .challenges legend { display: flex; align-items: center; gap: 8px; padding: 0; margin-bottom: 8px; font-weight: 600; font-size: 15px; }
-.setup .challenge { display: grid; grid-template-columns: auto auto 1fr auto; align-items: center; gap: 4px 10px; margin: 0 0 8px; padding: 10px 12px; border: 2px solid var(--cp-border); border-radius: 10px; background: var(--cp-bg-elevated); font-weight: 400; cursor: pointer; }
+.setup .challenge { display: grid; grid-template-columns: auto auto 1fr; align-items: center; gap: 4px 10px; margin: 0 0 8px; padding: 10px 12px; border: 2px solid var(--cp-border); border-radius: 10px; background: var(--cp-bg-elevated); font-weight: 400; cursor: pointer; }
 .challenge:has(:checked) { border-color: var(--cp-sky); background: color-mix(in srgb, var(--cp-sky) 12%, var(--cp-surface)); }
 .challenge:has(:focus-visible) { outline: 3px solid var(--cp-accent); outline-offset: 2px; }
 .challenge input { width: 22px; height: 22px; margin: 0; accent-color: var(--cp-sky); }
 .challenge-icon { font-size: 26px; line-height: 1; }
 .challenge strong { display: block; font-size: 15px; }
 .challenge small { display: block; color: var(--cp-text-muted); line-height: 1.35; }
-.challenge em { font-style: normal; font-weight: 750; font-size: 12px; color: var(--cp-plum); background: color-mix(in srgb, var(--cp-sun) 60%, transparent); padding: 2px 8px; border-radius: 10px; }
 .challenges .field-note { min-height: 0; margin: 4px 0 16px; }
 .multiplier { display: inline-block; padding: 1px 8px; border-radius: 10px; background: var(--cp-sun); color: var(--cp-plum); font-weight: 800; font-size: 14px; letter-spacing: 0; }
 .multiplier[hidden] { display: none; }
@@ -369,7 +367,6 @@ body[data-playing="true"] #quit { color: var(--cp-paper); }
 @keyframes fuel-blink { 50% { border-color: var(--cp-beacon); } }
 body[data-playing="true"] .fuel-gauge { padding-left: 8px; border-left: 1px solid var(--cp-border); }
 body[data-playing="true"] .fuel-gauge span { color: var(--cp-paper); font-size: 10px; }
-@media (max-width: 430px) { .setup .challenge { grid-template-columns: auto auto 1fr; } .challenge em { grid-column: 3; justify-self: start; } }
 @media (prefers-reduced-motion: reduce) { .fuel-gauge.low i { animation: none; } }
 
 /* Fuel alarms: the map edge glows when low and flashes when critical. */
@@ -394,7 +391,7 @@ body[data-santa="true"] .map-top, body[data-santa="true"][data-playing="true"] .
 @media (max-width: 430px) {
   body[data-playing="true"] .cockpit-tools button { font-size: 12px !important; }
   body[data-playing="true"] .scale { top: 112px; }
-  body[data-playing="true"] #road-credit { top: 108px; max-width: calc(100% - 96px); }
-  body[data-playing="true"] #road-credit:not([hidden]) ~ .scale { top: 150px; }
+  body[data-playing="true"] #map-credit { top: 108px; max-width: calc(100% - 96px); }
+  body[data-playing="true"] #map-credit:not([hidden]) ~ .scale { top: 150px; }
   body[data-playing="true"] .flight-toast { top: 180px; }
 }
