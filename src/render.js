@@ -1,4 +1,4 @@
-// Canvas painting: terrain, markers, aircraft and the drone. Stateless; colours come from CSS.
+// Canvas painting: terrain, markers, aircraft, the drone and the tanker. Stateless; colours come from CSS.
 (T => {
   "use strict";
   const art = paths => Object.fromEntries(Object.entries(paths).map(([k, d]) => [k, new Path2D(d)]));
@@ -19,6 +19,10 @@
   const SLEIGH = art({
     hull: "M-15 -5 Q-17 18 -11 29 Q0 37 11 29 Q17 18 15 -5 Z",
     hat: "M-9 5 Q-7 -8 2 -12 L10 2 Z",
+  });
+  const TANKER = art({
+    hull: "M0 -34 Q5 -32 5 -20 L5 -6 L36 8 L36 14 L5 7 L4 22 L14 29 L14 33 L0 30 L-14 33 L-14 29 L-4 22 L-5 7 L-36 14 L-36 8 L-5 -6 L-5 -20 Q-5 -32 0 -34 Z",
+    stripe: "M-5 -6 L-36 8 L-36 11 L-5 1 Z M5 -6 L36 8 L36 11 L5 1 Z",
   });
 
   const fill = (c, path, color) => { c.fillStyle = color; c.fill(path); };
@@ -265,6 +269,21 @@
     c.restore();
   }
 
+  // The refuelling plane, nose towards the pilot, trailing its fuel hose.
+  function tanker(c, t, scale, colors) {
+    sprite(c, t, scale, () => {
+      c.rotate(t.heading + Math.PI / 2);
+      c.lineJoin = c.lineCap = "round";
+      line(c, [{ x: 0, y: 30 }, { x: 2, y: 44 }, { x: 0, y: 52 }], colors.ink, 2.5);
+      dot(c, { x: 0, y: 53 }, 3.5, colors.sun, colors.ink, 1.5);
+      stroke(c, TANKER.hull, colors.rim, 6);
+      fill(c, TANKER.hull, colors.paper);
+      fill(c, TANKER.stripe, colors.sun);
+      stroke(c, TANKER.hull, colors.ink, 2.4);
+      dot(c, { x: 0, y: -24 }, 3, colors.sky, colors.ink, 1.2);
+    });
+  }
+
   // `spin` is a timestamp while airborne and 0 when the scene should stand still.
   function aircraft(c, type, flight, scale, colors, spin, thrust, santa) {
     const heading = flight.heading + Math.PI / 2, shape = santa ? SLEIGH : type === "jet" ? JET : HELI;
@@ -295,5 +314,5 @@
     });
   }
 
-  T.draw = { terrain, town, hint, trail, crosshair, radar, pump, pumpArrow, drone, aircraft, snow };
+  T.draw = { terrain, town, hint, trail, crosshair, radar, pump, pumpArrow, drone, tanker, aircraft, snow };
 })(Topo);

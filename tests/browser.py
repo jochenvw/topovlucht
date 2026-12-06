@@ -297,6 +297,32 @@ with sync_playwright() as p:
     assert "Radar Rik · 🚁 📡⛽🛸" in page.locator("#result-board").inner_text()
     print("PASS challenges: ×3 multiplier, drone tags, fuel burns, pump refills, podium badges")
 
+    # —— Mid-air refuel (#21) ——
+    to_hangar(page, "jet", challenges=("fuel",), pilot="Tankpiloot")
+    page.locator("#start").click()
+    page.clock.run_for(200)
+    assert "nog 2×" in page.locator("#tanker").inner_text()
+    fly_to(page, world(page, "w.project([6.61, 53.17])"))
+    level = lambda: float(page.locator("#fuel-level").evaluate("b => parseFloat(b.style.width)"))
+    assert level() < 100, "Flying burns fuel"
+    before = score(page)
+    page.keyboard.press("r")
+    page.clock.run_for(300)
+    assert score(page) == before - min(before, 50), "Calling the tanker costs points"
+    assert page.locator("#tanker").is_disabled(), "One tanker at a time"
+    screenshot(page, "desktop-tanker")
+    page.clock.run_for(3000)
+    assert level() > 99 and "Bijgetankt" in page.locator("#feedback").inner_text(), "The tanker fills the tank"
+    assert "nog 1×" in page.locator("#tanker").inner_text()
+    page.locator("#tanker").click()
+    page.clock.run_for(3000)
+    assert page.locator("#tanker").is_disabled() and "Geen" in page.locator("#tanker").inner_text()
+    page.keyboard.press("r")
+    page.clock.run_for(300)
+    assert "Bijgetankt" in page.locator("#feedback").inner_text(), "No third tanker"
+    page.clock.fast_forward(46000)
+    print("PASS tanker: R calls it, costs points, refuels in the air, two per flight")
+
     # —— Running dry ——
     to_hangar(page, "jet", challenges=("fuel",), pilot="Dorstig")
     page.locator("#start").click()
