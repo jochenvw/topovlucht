@@ -64,6 +64,7 @@
             <legend>Uitdagingen <b id="bonus-preview" class="multiplier">×1</b></legend>
             <label class="challenge"><input type="checkbox" id="challenge-radar"><span class="challenge-icon" aria-hidden="true">📡</span><span><strong>Radarpiloot</strong><small>Stippen verschijnen pas als je dichtbij bent.</small></span></label>
             <label class="challenge"><input type="checkbox" id="challenge-fuel"><span class="challenge-icon" aria-hidden="true">⛽</span><span><strong>Brandstof</strong><small>Tank op bij de pompen. De straaljager is sneller leeg.</small></span></label>
+            <label class="challenge-option"><input type="checkbox" id="tanker-help" checked><span><strong>🛩 Tankvliegtuig mag helpen <kbd>R</kbd></strong><small id="tanker-note"></small></span></label>
             <label class="challenge"><input type="checkbox" id="challenge-drone"><span class="challenge-icon" aria-hidden="true">🛸</span><span><strong>Drone</strong><small>Een paarse drone pikt punten. Bij een pomp ben je veilig.</small></span></label>
           </fieldset>
           <button id="start" class="primary">Klaar voor vertrek! <span>↗</span></button><p class="start-note">⏱ Je hebt 45 seconden per plek. Gevonden? Dan krijg je weer 45 seconden!</p>
@@ -76,9 +77,10 @@
           <div class="progress-track"><div id="progress"></div></div>
           <div id="feedback" class="feedback" role="status" aria-live="polite"></div>
           <button id="hint" class="secondary"></button>
+          <button id="tanker" class="secondary" hidden></button>
           <div class="flight-actions"><button id="pause" class="secondary">Pauzeren <kbd>P</kbd></button><button id="quit" class="text-button">Naar de hangar</button></div>
         </section>
-        <section class="card instructions"><p class="eyebrow">ZO WERKT HET</p><div class="instruction-row"><span class="instruction-number">1</span><p><strong>Lees je missie</strong><br>Zoek de gevraagde plek op de kaart.</p></div><div class="instruction-row"><span class="instruction-number">2</span><p><strong>Neem de stuurknuppel</strong><br><kbd>↑</kbd> <kbd>←</kbd> <kbd>↓</kbd> <kbd>→</kbd> of <kbd>W A S D</kbd><br>Of houd muis / vinger op de kaart.</p></div><div class="instruction-row"><span class="instruction-number">3</span><p><strong>Vlieg er recht overheen</strong><br>Goed: 100 punten, en extra als je snel bent. Uitdagingen geven nog meer.<br>Verkeerde plek: −25 punten.</p></div></section>
+        <section class="card instructions"><p class="eyebrow">ZO WERKT HET</p><div class="instruction-row"><span class="instruction-number">1</span><p><strong>Lees je missie</strong><br>Zoek de gevraagde plek op de kaart.</p></div><div class="instruction-row"><span class="instruction-number">2</span><p><strong>Neem de stuurknuppel</strong><br><kbd>↑</kbd> <kbd>←</kbd> <kbd>↓</kbd> <kbd>→</kbd> of <kbd>W A S D</kbd><br>Of houd muis / vinger op de kaart.</p></div><div class="instruction-row"><span class="instruction-number">3</span><p><strong>Vlieg er recht overheen</strong><br>Goed: 100 punten, en extra als je snel bent. Uitdagingen geven nog meer.<br>Verkeerde plek: −25 punten.</p></div><div class="instruction-row"><span class="instruction-number">4</span><p><strong>Handige toetsen</strong><br><kbd>P</kbd> of <kbd>Esc</kbd> pauze<br><kbd>R</kbd> tankvliegtuig roepen (bij Brandstof)</p></div></section>
         <div class="personal-best"><h2>🏆 Pilotenpodium</h2><p>De beste vijf piloten op deze kaart, op dit apparaat. Je toestel en uitdagingen staan erbij: 🚁 ✈️ 📡 ⛽ 🛸</p><ol id="hangar-board" class="scoreboard"></ol></div>
       </aside>
     </div>

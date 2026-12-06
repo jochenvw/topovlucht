@@ -1,4 +1,4 @@
-// Pure game rules: geometry, flight physics, the drone and scoring. No DOM.
+// Pure game rules: geometry, flight physics, the drone, the tanker and scoring. No DOM.
 (root => {
   "use strict";
 
@@ -18,6 +18,8 @@
     bonus: [1, 1.5, 2, 3],
     fuelAlarms: [.5, .25, .1],
     drone: { cruise: 38, chase: 52, sight: 140, reach: 20, rest: 5, steal: 40 },
+    // Mid-air refuel (#21): a few calls per flight, each costs points. Faster than the jet.
+    tanker: { calls: 2, cost: 50, speed: 300, reach: 20, behind: 180 },
   };
 
   const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
@@ -141,6 +143,25 @@
     return true;
   }
 
+  // The tanker appears behind the aircraft, inside the map, then flies straight at it.
+  function launchTanker(flight, { width, height }) {
+    const { behind } = RULES.tanker;
+    return {
+      x: clamp(flight.x - Math.cos(flight.heading) * behind, 0, width),
+      y: clamp(flight.y - Math.sin(flight.heading) * behind, 0, height),
+      heading: flight.heading,
+    };
+  }
+  // Returns true once it is close enough to refuel.
+  function advanceTanker(tanker, flight, dt) {
+    const { speed, reach } = RULES.tanker, gap = dist(tanker, flight);
+    if (gap) tanker.heading = Math.atan2(flight.y - tanker.y, flight.x - tanker.x);
+    const step = Math.min(gap, speed * dt) / (gap || 1);
+    tanker.x += (flight.x - tanker.x) * step;
+    tanker.y += (flight.y - tanker.y) * step;
+    return dist(tanker, flight) <= reach;
+  }
+
   function camera(w, h, flight, follow, { width, height, viewScale = 1 }, bottomInset = 0) {
     const visibleHeight = Math.max(1, h - bottomInset);
     const scale = follow ? Math.max(w / 670, visibleHeight / 680) * viewScale : Math.min(w / width, h / height);
@@ -153,7 +174,7 @@
   const Topo = {
     AIRCRAFT, CHALLENGES, LAYERS, RULES, provinces: {},
     register: def => { Topo.provinces[def.id] = def; },
-    world, advanceFlight, advanceDrone, camera, reward, multiplier, shuffle,
+    world, advanceFlight, advanceDrone, launchTanker, advanceTanker, camera, reward, multiplier, shuffle,
     clamp, dist, toSegment, inArea,
   };
   root.Topo = Topo;

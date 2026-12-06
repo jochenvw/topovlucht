@@ -24,7 +24,7 @@ A Dutch topography flight game for children aged about 10. The kid flies a helic
 | A target type label | Set `kind` on the data: waters `{kind:"RIVIER"}`; towns and regions as the 4th element `[name, lon, lat, "EILAND"]`. Add the Dutch plural to `KINDS` in `app.js`. | Hardcode labels in the UI. |
 | A map layer (e.g. #25 white map, #26 night) | Add an entry to `LAYERS` in `core.js` (`id`, `name`, `alpha`, `dashed`), plus image files and `credits[id]` per area. | Use boolean flags such as `roads`. |
 | Scoring or balance | Change `RULES` (e.g. `RULES.bonus` is the challenge multiplier per number of challenges). The live `×` badge reads it. | Repeat numbers in HTML or the README. |
-| A challenge (#21 refuel, #29 fire squad) | **Known seam:** challenges are currently `has("x")` checks spread across `app.js` (tick, draw, HUD). Before adding a 4th, extract a challenge object with hooks such as `{id, tick(game, flight, dt), draw(ctx, …), hud()}` and iterate over it. | Add a 4th scattered `has()` set. |
+| A challenge (#29 fire squad) | **Known seam:** challenges are currently `has("x")` checks spread across `app.js` (tick, draw, HUD). Before adding a 4th, extract a challenge object with hooks such as `{id, tick(game, flight, dt), draw(ctx, …), hud()}` and iterate over it. | Add a 4th scattered `has()` set. |
 
 Area data contract (`province.json`): `id` = folder name, `name`, `tag`, `group`, `borderLabel`, `credits{layerId:[{text,href}]}`, `imagery` (import-script sources only), `bounds`, `size:[1000,h]` (the shared width keeps flight times equal), `start`, `towns`, `waters[{name,kind,beacon,path}]`, `regions`, `pumps` and `patrol`. Every flight asks *all* targets (`world.missions()`); there are no exercise sets. Optional: `areas` (custom polygons, checked first), `abroad` (a coarse fallback used only when nothing else matches), `borders`, `clock` and `viewScale`. In `outlines.json`, the outline that has the area's own name is the playable border.
 
@@ -68,7 +68,8 @@ Area data contract (`province.json`): `id` = folder name, `name`, `tag`, `group`
 | #24 show the current map on the button | Done: the button shows "🗺 {layer name}". |
 | #25 white map | A `LAYERS` entry plus a plain SVG per area. |
 | #26 night flight | A `LAYERS` entry (dark image or canvas filter). Consider limiting visibility like radar does. |
-| #21 mid-air refuel, #29 fire squad | Need the challenge-hook seam first (§2). |
+| #21 mid-air refuel | Done: part of the fuel challenge, not a new one. `RULES.tanker` plus pure `launchTanker`/`advanceTanker` in `core.js`; R key or button, gated by `has("fuel")`. |
+| #29 fire squad | Needs the challenge-hook seam first (§2). |
 | #27 share homework / request a map | Add an issue template that asks for the place list, waters and regions (the `province.json` shape). |
 | #28 banner behind the plane | Cosmetic, in `render.js` `aircraft()`; reuse the Santa-mode pattern. |
 | #30 border/river accuracy | Rivers are fixed. Borders are still the simplified Natural Earth outlines; use a higher resolution if needed. |

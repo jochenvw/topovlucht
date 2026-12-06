@@ -183,3 +183,20 @@ test("the drone leaves pilots alone at a pump, and a fleeing helicopter escapes 
   assert.ok(!caught && T.dist(chased, heli) > T.RULES.drone.reach);
 });
 
+test("a tanker called at the last fuel alarm reaches either aircraft before the tank is empty", () => {
+  const last = Math.min(...T.RULES.fuelAlarms);
+  for (const type of Object.keys(T.AIRCRAFT)) {
+    const flight = { x: world.width / 4, y: world.height / 2, vx: 0, vy: 0, heading: 0 };
+    fly(flight, { x: 1 }, 2, type);
+    assert.ok(Math.hypot(flight.vx, flight.vy) > T.AIRCRAFT[type].speed * .9, "at full speed when calling");
+    const tanker = T.launchTanker(flight, world);
+    let flown = 0, refuelled = false;
+    while (!refuelled && flown < last * T.AIRCRAFT[type].range) {
+      const previous = T.advanceFlight(flight, { x: 1 }, 1 / 60, type, world);
+      flown += T.dist(previous, flight);
+      refuelled = T.advanceTanker(tanker, flight, 1 / 60);
+    }
+    assert.ok(refuelled, `${type} ran dry after ${Math.round(flown)} units`);
+  }
+});
+

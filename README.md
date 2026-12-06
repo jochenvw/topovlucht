@@ -25,7 +25,7 @@ Schakel in de hangar één of meer uitdagingen in voor extra punten per goede aa
 | Uitdaging | Effect |
 |---|---|
 | 📡 **Radarpiloot** | Plaatsen verschijnen pas dichtbij; bezochte plaatsen blijven zichtbaar. |
-| ⛽ **Brandstof** | Vliegen verbruikt brandstof. Tank bij een pomp; zonder brandstof volgt een noodlanding. |
+| ⛽ **Brandstof** | Vliegen verbruikt brandstof. Tank bij een pomp; zonder brandstof volgt een noodlanding. Bijna leeg? Druk op **R** (of de knop 🛩 Tankvliegtuig): het tankvliegtuig vliegt naar je toe en tankt je in de lucht bij. Dat kost 50 punten en kan twee keer per vlucht. Liever zonder? Zet "Tankvliegtuig mag helpen" uit in de hangar. |
 | 🛸 **Drone** | Een drone achtervolgt je en kan punten afpakken. Bij een pomp ben je veilig. |
 
 Speelbaar: Drenthe (Nederland), Centraal-Europa en Spanje (Europa).

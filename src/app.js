@@ -161,6 +161,7 @@
       pilot, aircraft, challenges, bonus: T.multiplier(challenges),
       queue: world.missions(), index: 0, score: 0, errors: 0, hints: 0,
       clock: 0, total: 0, landing: 0, hinted: false, fuel: 1, alarm: 0, siren: 0,
+      tanker: null, calls: $("tanker-help").checked ? RULES.tanker.calls : 0,
       found: new Set(), trail: [], crumbs: 0, occupied: new Set(), region: world.name,
       drone: { ...world.patrol[0], leg: 1 % world.patrol.length, rest: RULES.drone.rest, hunting: false },
     };
@@ -170,6 +171,8 @@
     $("multiplier").textContent = `×${nl(game.bonus)}`;
     $("multiplier").hidden = game.bonus === 1;
     $("fuel-gauge").hidden = !has("fuel");
+    $("tanker").hidden = !has("fuel") || !game.calls;
+    tankerButton();
     feedback("Rustig opstijgen. Jij kunt dit!");
     brief();
     canvas.focus({ preventScroll: true });
@@ -287,13 +290,37 @@
     const level = RULES.fuelAlarms.filter(at => game.fuel < at).length;
     if (level > game.alarm) {
       game.alarm = level;
-      const [text, kind] = FUEL_ALARMS[level - 1];
+      const [alarm, kind] = FUEL_ALARMS[level - 1];
+      const text = level > 1 && game.calls && !game.tanker ? `${alarm} Of druk op R voor het tankvliegtuig.` : alarm;
       toast(text, kind);
       feedback(text, kind);
       if (level > 1) beep(level);
     }
     document.body.dataset.fuel = ["", "", "low", "critical"][game.alarm];
     return game.fuel > 0;
+  }
+  function tankerButton() {
+    const { calls, tanker } = game;
+    $("tanker").disabled = !calls || !!tanker;
+    $("tanker").innerHTML = tanker ? "🛩 Tankvliegtuig komt eraan…"
+      : calls ? `🛩 Tankvliegtuig <kbd>R</kbd> <span>−${RULES.tanker.cost} punten · nog ${calls}×</span>`
+      : "🛩 Geen tankvliegtuig meer";
+  }
+  function callTanker() {
+    if (phase !== "flying" || !has("fuel") || !game.calls || game.tanker) return;
+    game.calls--;
+    game.tanker = T.launchTanker(flight, world);
+    const lost = lose(RULES.tanker.cost);
+    feedback(`🛩 Het tankvliegtuig vliegt naar je toe! −${lost} punten.`);
+    toast("🛩 Het tankvliegtuig komt eraan!");
+    tankerButton();
+    canvas.focus({ preventScroll: true });
+  }
+  function refuelled() {
+    Object.assign(game, { fuel: 1, alarm: 0, tanker: null });
+    feedback("⛽ Bijgetankt in de lucht! Je tank is weer vol.", "success");
+    toast("⛽ Bijgetankt in de lucht!");
+    tankerButton();
   }
   // A short two-tone warble, generated on the fly so the game stays offline.
   function beep(level) {
@@ -326,6 +353,7 @@
     dt = Math.min(dt, .05);
     const input = { x: held("arrowright", "d") - held("arrowleft", "a"), y: held("arrowdown", "s") - held("arrowup", "w"), pointer };
     const previous = T.advanceFlight(flight, input, dt, game.aircraft, world);
+    if (game.tanker && T.advanceTanker(game.tanker, flight, dt)) refuelled();
     if (has("fuel") && !tank(previous)) return land("fuel");
     if (game.alarm === 3 && (game.siren -= dt) <= 0) {
       game.siren = 1.2;
@@ -401,6 +429,7 @@
     if (game?.alarm > 1 && phase === "flying") D.pumpArrow(ctx, flight, nearestPump(), scale, colors, game.alarm === 3 ? now : 0);
     if (pointer && phase === "flying") D.crosshair(ctx, pointer, colors);
     if (has("drone")) D.drone(ctx, game?.drone ?? { ...world.patrol[0], rest: 0 }, scale, colors, now);
+    if (game?.tanker) D.tanker(ctx, game.tanker, scale, colors);
     D.aircraft(ctx, aircraft, flight, scale, colors, spin, phase === "flying" ? Math.hypot(flight.vx, flight.vy) / AIRCRAFT.jet.speed : 0, santa);
     if (santa) D.snow(ctx, view, spin);
   }
@@ -427,6 +456,9 @@
       if (phase !== "flying" && phase !== "paused") return;
       e.preventDefault();
       if (!e.repeat) pause(phase === "flying");
+    } else if (key === "r" && phase === "flying") {
+      e.preventDefault();
+      if (!e.repeat) callTanker();
     } else if (FLIGHT_KEYS.has(key) && phase === "flying" && !control) {
       e.preventDefault();
       keys.add(key);
@@ -496,7 +528,7 @@
   Object.entries({
     start, again: start, "result-settings": hangar, "leave-flight": hangar,
     pause: () => pause(true), resume: () => pause(false), quit: () => pause(true, true),
-    hint: useHint, overview: () => { setOverview(!overview); canvas.focus(); },
+    hint: useHint, tanker: callTanker, overview: () => { setOverview(!overview); canvas.focus(); },
     "map-layer": nextLayer, "santa-mode": toggleSanta, fullscreen: toggleFullscreen, theme: toggleTheme,
     "about-button": () => { pause(true); $("about").showModal(); },
   }).forEach(([id, handler]) => { $(id).onclick = handler; });
@@ -524,6 +556,7 @@
     group.append(...playable.filter(p => p.group === label).map(p => new Option(p.name, p.id)));
     return group;
   }));
+  $("tanker-note").textContent = `Tijdens de vlucht ${RULES.tanker.calls}× bijtanken in de lucht. Kost ${RULES.tanker.cost} punten per keer.`;
   loadProvince($("province").options[0].value);
   pick();
   const mapResize = new ResizeObserver(resize);

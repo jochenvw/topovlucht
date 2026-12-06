@@ -265,6 +265,7 @@ with sync_playwright() as p:
     # —— Jet through every target ——
     to_hangar(page, "jet", pilot="Ster")
     assert "Bliksemvos" in page.locator("#hangar-board").inner_text(), "One podium per map"
+    assert not page.locator("#tanker-help").is_visible(), "The tanker option belongs to Brandstof"
     page.locator("#start").click()
     page.clock.run_for(200)
     for n in range(1, 18):
@@ -297,10 +298,41 @@ with sync_playwright() as p:
     assert "Radar Rik · 🚁 📡⛽🛸" in page.locator("#result-board").inner_text()
     print("PASS challenges: ×3 multiplier, drone tags, fuel burns, pump refills, podium badges")
 
-    # —— Running dry ——
-    to_hangar(page, "jet", challenges=("fuel",), pilot="Dorstig")
+    # —— Mid-air refuel (#21) ——
+    to_hangar(page, "jet", challenges=("fuel",), pilot="Tankpiloot")
+    assert page.locator("#tanker-help").is_checked(), "The tanker helps unless switched off"
     page.locator("#start").click()
     page.clock.run_for(200)
+    assert "nog 2×" in page.locator("#tanker").inner_text()
+    fly_to(page, world(page, "w.project([6.61, 53.17])"))
+    level = lambda: float(page.locator("#fuel-level").evaluate("b => parseFloat(b.style.width)"))
+    assert level() < 100, "Flying burns fuel"
+    before = score(page)
+    page.keyboard.press("r")
+    page.clock.run_for(300)
+    assert score(page) == before - min(before, 50), "Calling the tanker costs points"
+    assert page.locator("#tanker").is_disabled(), "One tanker at a time"
+    screenshot(page, "desktop-tanker")
+    page.clock.run_for(3000)
+    assert level() > 99 and "Bijgetankt" in page.locator("#feedback").inner_text(), "The tanker fills the tank"
+    assert "nog 1×" in page.locator("#tanker").inner_text()
+    page.locator("#tanker").click()
+    page.clock.run_for(3000)
+    assert page.locator("#tanker").is_disabled() and "Geen" in page.locator("#tanker").inner_text()
+    page.keyboard.press("r")
+    page.clock.run_for(300)
+    assert "Bijgetankt" in page.locator("#feedback").inner_text(), "No third tanker"
+    page.clock.fast_forward(46000)
+    print("PASS tanker: R calls it, costs points, refuels in the air, two per flight")
+
+    # —— Running dry ——
+    to_hangar(page, "jet", challenges=("fuel",), pilot="Dorstig")
+    page.locator("#tanker-help").uncheck()  # Plain fuel: pumps only.
+    page.locator("#start").click()
+    page.clock.run_for(200)
+    assert page.locator("#tanker").is_hidden()
+    page.keyboard.press("r")
+    assert "tankvliegtuig" not in page.locator("#feedback").inner_text()
     north, home = world(page, "w.project([6.61, 53.17])"), world(page, "w.start")
     page.evaluate("""() => {
       window.__alarms = [];
@@ -315,7 +347,7 @@ with sync_playwright() as p:
     assert page.locator("#result-banner").inner_text() == "BRANDSTOF OP"
     assert {"low", "critical"} <= alarms, f"The alarm escalates before the tank runs dry: {alarms}"
     assert page.evaluate("document.body.dataset.fuel") == "", "The alarm stops after landing"
-    print("PASS fuel: escalating alarms, then an empty tank ends the flight")
+    print("PASS fuel: tanker switched off, escalating alarms, then an empty tank ends the flight")
 
     # —— Mobile ——
     to_hangar(page, pilot="Bliksemvos")
