@@ -11,6 +11,7 @@
   const LAYERS = [
     { id: "aerial", name: "Luchtfoto", alpha: .76 },
     { id: "roads", name: "Wegenkaart", alpha: 1, dashed: true },
+    { id: "night", name: "Nacht", alpha: 1 },
   ];
   const RULES = {
     clock: 45, reach: 16, canal: 10, penalty: 25, hint: 25, radar: 80, pump: 22,

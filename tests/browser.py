@@ -134,6 +134,9 @@ with sync_playwright() as p:
     assert "45 seconden per plek" in page.locator(".start-note").inner_text()
     assert "OpenStreetMap" in page.locator("#map-credit").inner_text(), "The chosen layer survives switching areas"
     page.locator("#map-layer").click()
+    assert page.locator("#map-layer").inner_text().endswith("Nacht")
+    assert "NASA" in page.locator("#map-credit").inner_text()
+    page.locator("#map-layer").click()
     assert "PDOK" in page.locator("#map-credit").inner_text()
     page.locator("#province").select_option("central-europe")
     page.locator("#province").select_option("drenthe")
@@ -202,7 +205,17 @@ with sync_playwright() as p:
     page.locator("#map-layer").click()
     page.clock.run_for(100)
     assert "OpenStreetMap" in page.locator("#map-credit").inner_text() and sample() != aerial
-    print("PASS hangar: province list, theme, radar preview, multiplier preview, road map")
+    brightness = lambda: page.locator("#map").evaluate("""c => {
+        const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+        let sum = 0;
+        for (let i = 0; i < d.length; i += 4) sum += d[i] + d[i + 1] + d[i + 2];
+        return sum / (d.length / 4) / 3;
+    }""")
+    day = brightness()
+    page.locator("#map-layer").click()
+    page.clock.run_for(100)
+    assert page.locator("#map-layer").inner_text().endswith("Nacht") and brightness() < day / 2, "The night map is dark"
+    print("PASS hangar: province list, theme, radar preview, multiplier preview, road map, night map")
 
     # —— Classic helicopter flight ——
     instrument(page)
@@ -397,6 +410,7 @@ with sync_playwright() as p:
     tools, credit = page.locator(".cockpit-tools").bounding_box(), page.locator("#map-credit").bounding_box()
     assert tools["y"] + tools["height"] <= credit["y"]
     assert credit["y"] + credit["height"] <= page.locator(".scale").bounding_box()["y"]
+    page.locator("#map-layer").click()
     page.locator("#map-layer").click()
     page.locator("#santa-mode").click()
     page.set_viewport_size({"width": 390, "height": 844})
