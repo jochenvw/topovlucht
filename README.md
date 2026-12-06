@@ -15,11 +15,12 @@ Elke Pages-publicatie serveert het spel ook onder een URL met de commit-ID, zoda
 - Een land, zee of gebied telt zodra je erin vliegt. Overvliegen van andere gebieden is gratis; je ziet alleen waar je bent. Ben je er al, dan vraagt het spel eerst een ander doel.
 - **Even spieken** markeert het doel en kost 25 punten. Pauzeer met P, Escape of de pauzeknop.
 - De klok geeft 45 seconden in Drenthe en Spanje, 90 seconden in Centraal-Europa; elke goede aankomst geeft nieuwe tijd. Bij time-out stopt de vlucht.
-- Het podium bewaart op dit apparaat je beste score per naam, gebied en oefenmodus en toont de top vijf.
+- Elke vlucht vraagt alle plaatsen, wateren en gebieden van de kaart in willekeurige volgorde. Onder de kaartkeuze staat wat je gaat zoeken.
+- Het podium bewaart op dit apparaat je beste score per naam en kaart en toont de top vijf.
 
 ### Uitdagingen
 
-Schakel in de hangar één of meer uitdagingen in voor extra punten per goede aankomst: één uitdaging ×1,5, twee ×2, alle drie ×3. De tabel staat in `RULES.bonus` in `src\core.js`.
+Schakel in de hangar één of meer uitdagingen in voor extra punten per goede aankomst: één uitdaging ×1,5, twee ×2, alle drie ×3. Het bonusgetal naast **Uitdagingen** verandert mee; de waarden staan in `RULES.bonus` in `src\core.js`.
 
 | Uitdaging | Effect |
 |---|---|
@@ -31,9 +32,9 @@ Speelbaar: Drenthe (Nederland), Centraal-Europa en Spanje (Europa).
 
 ## Oefenstof en kaartbronnen
 
-- **Drenthe:** 12 plaatsen en een werkblad met onder meer provincies, buurlanden en de Drentsche Hoofdvaart.
+- **Drenthe:** 12 plaatsen, de Drentsche Hoofdvaart, 3 buurprovincies en Duitsland.
 - **Centraal-Europa:** plaatsen, landen, gebergten, meren en rivieren.
-- **Spanje:** steden, eilanden en een werkblad met landen, zeeën, gebergten en rivieren.
+- **Spanje:** steden, eilanden, landen, zeeën, gebergten, de Taag en de Straat van Gibraltar.
 
 De Drentse luchtfoto is van Samenwerkingsverband Beeldmateriaal (2025), via de [PDOK WMS](https://service.pdok.nl/hwh/luchtfotorgb/wms/v1_0?SERVICE=WMS&REQUEST=GetCapabilities), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). De luchtbeelden van Spanje en Centraal-Europa zijn van [IGN/PNOA](https://www.ign.es/wms-inspire/pnoa-ma?SERVICE=WMS&REQUEST=GetCapabilities), © IGN / SCNE, PNOA, Copernicus Sentinel-2 en NASA/MODIS, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
@@ -66,7 +67,7 @@ Een speelgebied staat volledig in één map, `src\provinces\<id>\`. De app-code 
 
 | Bestand | Inhoud |
 |---|---|
-| `province.json` | `id` (= mapnaam), `name`, `tag`, `group` (kopje in de keuzelijst), `borderLabel`, `credits` per kaartlaag, `imagery` (bronnen voor het importscript), `bounds`, `size` (breedte 1000), `start`, `towns`, `waters` en `regions` met een `kind` (bijv. RIVIER, LAND, GEBERGTE), `sets`, `pumps` en `patrol`. Optioneel: `areas`, `abroad`, `borders`, `clock`, `viewScale`. |
+| `province.json` | `id` (= mapnaam), `name`, `tag`, `group` (kopje in de keuzelijst), `borderLabel`, `credits` per kaartlaag, `imagery` (bronnen voor het importscript), `bounds`, `size` (breedte 1000), `start`, `towns`, `waters` en `regions` met een optioneel `kind` (bijv. EILAND, RIVIER, LAND, GEBERGTE), `pumps` en `patrol`. Optioneel: `areas`, `abroad`, `borders`, `clock`, `viewScale`. |
 | `outlines.json` | Contouren; één heet zoals het gebied zelf (de speelgrens), andere zijn buurgebieden. |
 | `aerial.webp`/`.svg`, `roads.webp`/`.svg` | Eén afbeelding per kaartlaag uit `LAYERS` in `src\core.js`. Raster maken: `python scripts\import-imagery.py <id>` (Pillow en mapbox-vector-tile nodig). |
 

@@ -63,7 +63,7 @@
     // `abroad` areas are rough fallbacks that only count where no other area matches.
     const abroad = (def.abroad ?? []).map(area);
     const pool = {
-      town: def.towns.map(([name, ...at]) => ({ name, type: "town", kind: "PLAATS", ...project(at) })),
+      town: def.towns.map(([name, lon, lat, kind = "PLAATS"]) => ({ name, type: "town", kind, ...project([lon, lat]) })),
       water: def.waters.map(({ name, kind = "WATER", beacon, path }) => ({
         name, type: "water", kind, ...project(beacon), path: path.map(project),
       })),
@@ -84,7 +84,7 @@
       towns: pool.town, waters: pool.water, regions: pool.region,
       start: project(def.start), pumps: def.pumps.map(project), patrol: def.patrol.map(project),
       km: (east - west) * 111.32 * Math.cos((north + south) / 360 * Math.PI) / width,
-      missions: (set, random) => shuffle(def.sets.find(s => s.id === set).targets.flatMap(t => pool[t]), random),
+      missions: random => shuffle([...pool.town, ...pool.water, ...pool.region], random),
       inside,
       // Moves a region the pilot is already inside further back, so no mission starts out solved.
       defer(queue, index, p) {

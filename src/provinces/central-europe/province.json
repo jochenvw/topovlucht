@@ -90,16 +90,6 @@
       ]
     }
   ],
-  "sets": [
-    {
-      "id": "towns", "label": "Alle plaatsen", "targets": ["town"],
-      "note": "Van Genève tot Wenen. Vind alle rode stippen."
-    },
-    {
-      "id": "worksheet", "label": "Hele werkblad", "targets": ["town", "region", "water"],
-      "note": "Ljubljana, Salzburg, Basel en andere plaatsen, landen, gebieden en rivieren."
-    }
-  ],
   "pumps": [[6.5, 47.2], [8.7, 47.8], [10.5, 46.1], [12.4, 47.9], [14.2, 46.3], [16.2, 47.3]],
   "patrol": [[10.5, 47.5], [12.5, 47.8], [14.5, 47.4], [14, 46.5], [11.5, 46.9], [9.5, 47.5]]
 }

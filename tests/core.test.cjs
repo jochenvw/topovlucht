@@ -36,7 +36,7 @@ test("every area is self-contained, consistently scaled and fully playable", () 
     for (const t of w.towns) assert.ok(w.regionAt(t), `${w.id}: ${t.name} lies in no area`);
     for (const r of w.regions) assert.ok(w.regionsAt(r).includes(r.name), `${w.id}: ${r.name} label lies outside its area`);
     for (const water of w.waters) assert.ok(w.reached(water, water, water), `${w.id}: ${water.name} beacon lies off its path`);
-    for (const set of w.sets) assert.ok(w.missions(set.id).length, `${w.id}: ${set.id}`);
+    assert.deepEqual(new Set(w.missions().map(t => t.name)), new Set(targetsOf(w).map(t => t.name)), `${w.id}: every flight covers every target`);
     assert.equal(new Set(targetsOf(w).map(t => t.name)).size, targetsOf(w).length, `${w.id}: duplicate target names`);
   }
 });

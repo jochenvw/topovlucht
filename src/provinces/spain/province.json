@@ -23,8 +23,8 @@
   "size": [1000, 816.6666666666666],
   "start": [-3.7038, 40.4168],
   "towns": [
-    ["Madrid", -3.7038, 40.4168], ["Ibiza", 1.432, 38.9067], ["Valencia", -0.3763, 39.4699],
-    ["Lisboa", -9.1393, 38.7223], ["Mallorca", 2.6502, 39.5696], ["Sevilla", -5.9845, 37.3891],
+    ["Madrid", -3.7038, 40.4168], ["Ibiza", 1.432, 38.9067, "EILAND"], ["Valencia", -0.3763, 39.4699],
+    ["Lisboa", -9.1393, 38.7223], ["Mallorca", 2.6502, 39.5696, "EILAND"], ["Sevilla", -5.9845, 37.3891],
     ["Barcelona", 2.1734, 41.3851], ["Santiago de Compostela", -8.5448, 42.8782], ["Porto", -8.6291, 41.1579]
   ],
   "waters": [
@@ -80,16 +80,6 @@
     {
       "name": "Atlantische Oceaan",
       "polygons": [[[[ -10.1, 44.5], [-9.5, 44.5], [-9.5, 35.2], [-10.1, 35.2], [-10.1, 44.5]]]]
-    }
-  ],
-  "sets": [
-    {
-      "id": "towns", "label": "Alle plaatsen", "targets": ["town"],
-      "note": "Van Madrid tot Porto. Vind alle rode stippen."
-    },
-    {
-      "id": "worksheet", "label": "Hele werkblad", "targets": ["town", "water", "region"],
-      "note": "9 steden en eilanden, de Straat van Gibraltar, de Taag en 7 landen, zeeën en gebergten."
     }
   ],
   "pumps": [[-6.0, 40.0], [-1.0, 40.2], [-4.5, 39.8], [-2.0, 38.0], [-6.0, 37.8], [-6.0, 42.0]],

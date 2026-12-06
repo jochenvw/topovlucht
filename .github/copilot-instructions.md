@@ -21,18 +21,19 @@ A Dutch topography flight game for children aged about 10. The kid flies a helic
 | To add | Do this | Don't |
 |---|---|---|
 | A map or area | Add a folder with `province.json`, `outlines.json`, and one image per `LAYERS` id. It then appears automatically under its `group` in the dropdown. | Edit `app.js`, add `id ===` branches, or add "coming soon" entries. |
-| A target type label | Set `kind` on the data: waters `{kind:"RIVIER"}`, regions as the 4th element `[name, lon, lat, "GEBERGTE"]`. | Hardcode labels in the UI. |
+| A target type label | Set `kind` on the data: waters `{kind:"RIVIER"}`; towns and regions as the 4th element `[name, lon, lat, "EILAND"]`. Add the Dutch plural to `KINDS` in `app.js`. | Hardcode labels in the UI. |
 | A map layer (e.g. #25 white map, #26 night) | Add an entry to `LAYERS` in `core.js` (`id`, `name`, `alpha`, `dashed`), plus image files and `credits[id]` per area. | Use boolean flags such as `roads`. |
-| Scoring or balance | Change `RULES` (e.g. `RULES.bonus` is the challenge table). The UI text is generated from it. | Repeat numbers in HTML or the README. |
+| Scoring or balance | Change `RULES` (e.g. `RULES.bonus` is the challenge multiplier per number of challenges). The live `×` badge reads it. | Repeat numbers in HTML or the README. |
 | A challenge (#21 refuel, #29 fire squad) | **Known seam:** challenges are currently `has("x")` checks spread across `app.js` (tick, draw, HUD). Before adding a 4th, extract a challenge object with hooks such as `{id, tick(game, flight, dt), draw(ctx, …), hud()}` and iterate over it. | Add a 4th scattered `has()` set. |
 
-Area data contract (`province.json`): `id` = folder name, `name`, `tag`, `group`, `borderLabel`, `credits{layerId:[{text,href}]}`, `imagery` (import-script sources only), `bounds`, `size:[1000,h]` (the shared width keeps flight times equal), `start`, `towns`, `waters[{name,kind,beacon,path}]`, `regions`, `sets[{id,label,targets,note}]`, `pumps` and `patrol`. Optional: `areas` (custom polygons, checked first), `abroad` (a coarse fallback used only when nothing else matches), `borders`, `clock` and `viewScale`. In `outlines.json`, the outline that has the area's own name is the playable border.
+Area data contract (`province.json`): `id` = folder name, `name`, `tag`, `group`, `borderLabel`, `credits{layerId:[{text,href}]}`, `imagery` (import-script sources only), `bounds`, `size:[1000,h]` (the shared width keeps flight times equal), `start`, `towns`, `waters[{name,kind,beacon,path}]`, `regions`, `pumps` and `patrol`. Every flight asks *all* targets (`world.missions()`); there are no exercise sets. Optional: `areas` (custom polygons, checked first), `abroad` (a coarse fallback used only when nothing else matches), `borders`, `clock` and `viewScale`. In `outlines.json`, the outline that has the area's own name is the playable border.
 
 ## 3. Kid UX rules (target: 10-year-olds)
 
 - **Honest numbers.** Every number shown must be what the rules do. Generate the text from `RULES`/data; don't write it by hand.
 - **Never punish the unavoidable.** Flying *through* a country on the way to another is free; the game shows a toast "Je vliegt boven X". A region counts when you *enter* it. `world.defer` postpones a region target that the pilot is already inside. Penalties apply only to clear mistakes: landing on a wrong town dot, or a hint.
-- **Simple choices.** No disabled or "binnenkort" teaser options. Group the dropdowns (`<optgroup>` by `group`). Hide a selector that has only one choice. Labels are short Dutch words; counts go in the option text ("Hele werkblad · 18 opdrachten").
+- **Simple choices.** The hangar has four: name, map, aircraft and challenges. Don't add a selector when one good default works (the old "Alle plaatsen / Hele werkblad" mode was removed; every flight covers the whole map). No disabled or "binnenkort" teasers. Group the map dropdown (`<optgroup>` by `group`). Show what the choice means in generated text, e.g. "Je zoekt 12 plaatsen, 3 provincies, 1 land en 1 kanaal."
+- **Fewer words.** Show the effect live (the `×1,5` badge) instead of explaining it in a table.
 - **Dutch copy, child-friendly**, with Dutch names for places (Genève, Wenen, Taag). Avoid jargon. Buttons are at least 44 px high and work by touch.
 - **Correct geography.** Check coordinates against real data (Natural Earth, OSM) before adding rivers or borders. Render the paths over the `roads` image and look at the result. Earlier rivers were drawn ~100 km off.
 
@@ -71,5 +72,5 @@ Area data contract (`province.json`): `id` = folder name, `name`, `tag`, `group`
 | #27 share homework / request a map | Add an issue template that asks for the place list, waters and regions (the `province.json` shape). |
 | #28 banner behind the plane | Cosmetic, in `render.js` `aircraft()`; reuse the Santa-mode pattern. |
 | #30 border/river accuracy | Rivers are fixed. Borders are still the simplified Natural Earth outlines; use a higher resolution if needed. |
-| #31 bonus math | Done: `RULES.bonus` with a generated table. |
+| #31 bonus math | Done: `RULES.bonus`, shown as a live `×` badge. |
 | #32 share highscore | `canvas.toBlob` plus the Web Share API, with a download fallback. Keep it offline-safe. |

@@ -8,6 +8,7 @@
   const nl = n => n.toLocaleString("nl-NL");
   const clock = s => [s / 60, s % 60].map(n => String(Math.floor(n)).padStart(2, "0")).join(":");
   const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+  const listing = items => items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} en ${items.at(-1)}`;
   const ICONS = { radar: "📡", fuel: "⛽", drone: "🛸" };
   const PALETTE = ["bg", "surface", "text", "text-muted", "accent", "success", "warning",
     "plum", "ocean", "sky", "mint", "sun", "amber", "beacon", "paper"];
@@ -16,6 +17,12 @@
     town: "Vlieg over de juiste rode stip.",
     water: "Raak het water ergens. Elk punt telt.",
     region: "Vlieg erin. Het hele gebied telt.",
+  };
+  // Plural for the "Je zoekt ..." summary; unknown kinds fall back to the singular.
+  const KINDS = {
+    PLAATS: "plaatsen", EILAND: "eilanden", KANAAL: "kanalen", RIVIER: "rivieren", MEER: "meren", WATER: "wateren",
+    ZEESTRAAT: "zeestraten", ZEE: "zeeën", OCEAAN: "oceanen", LAND: "landen", PROVINCIE: "provincies",
+    GEBERGTE: "gebergten", GEBIED: "gebieden",
   };
   const GROUPS = ["Nederland", "Europa"];
   const SCALE_KM = [1, 2, 5, 10, 20, 50, 100, 200, 500];
@@ -45,8 +52,9 @@
   const imagery = () => document.querySelector(`img[data-province="${world.id}"][data-layer="${LAYERS[layer].id}"]`);
   const frameCamera = () => Object.assign(view, T.camera(view.w, view.h, flight, phase !== "hangar" && !overview, world, view.bottomInset));
 
-  // —— Podium: top five per province and exercise set, stored on this device ——
-  const boardKey = () => `topovlucht:podium:${world.id}:${$("mode").value}:v2`;
+  // —— Podium: top five per area, stored on this device ——
+  // Every flight covers all targets, like the former "worksheet" mode, so its podium stays valid.
+  const boardKey = () => `topovlucht:podium:${world.id}:worksheet:v2`;
   const valid = r => typeof r?.name === "string" && Number.isFinite(r.score) && Object.hasOwn(AIRCRAFT, r.aircraft);
   const sameName = name => r => r.name.toLocaleLowerCase("nl") === name.toLocaleLowerCase("nl");
   const li = (text, className = "") => Object.assign(document.createElement("li"), { textContent: text, className });
@@ -81,16 +89,18 @@
     $("province").value = id;
     world = T.world(T.provinces[id]);
     const seconds = world.clock ?? RULES.clock;
-    $("mode").replaceChildren(...world.sets.map(s =>
-      new Option(`${s.label} · ${plural(world.missions(s.id).length, "opdracht", "opdrachten")}`, s.id)));
-    $("mode").hidden = $("mode").labels[0].hidden = world.sets.length < 2;
     $("province-title").textContent = world.name;
     $("province-tag").textContent = world.name.toUpperCase();
     $("province-prefix").textContent = world.tag;
     $("mission-time").textContent = clock(seconds);
     document.querySelector(".start-note").textContent =
       `⏱ Je hebt ${seconds} seconden per plek. Gevonden? Dan krijg je weer ${seconds} seconden!`;
-    $("town-count").textContent = world.towns.length;
+    const targets = [...world.towns, ...world.waters, ...world.regions], kinds = [...new Set(targets.map(t => t.kind))];
+    $("target-count").textContent = plural(targets.length, "opdracht", "opdrachten");
+    $("targets-note").textContent = `Je zoekt ${listing(kinds.map(kind => {
+      const n = targets.filter(t => t.kind === kind).length;
+      return plural(n, kind.toLowerCase(), KINDS[kind] ?? kind.toLowerCase());
+    }))}.`;
     $("border-legend").textContent = world.borderLabel;
     $("about-area").textContent = world.name;
     showLayer();
@@ -98,7 +108,6 @@
     describe();
   }
   function describe() {
-    $("mode-description").textContent = world.sets.find(s => s.id === $("mode").value).note;
     $("bonus-preview").textContent = `×${nl(T.multiplier(chosen()))}`;
     renderBoards();
   }
@@ -150,7 +159,7 @@
     flight = parked();
     game = {
       pilot, aircraft, challenges, bonus: T.multiplier(challenges),
-      queue: world.missions($("mode").value), index: 0, score: 0, errors: 0, hints: 0,
+      queue: world.missions(), index: 0, score: 0, errors: 0, hints: 0,
       clock: 0, total: 0, landing: 0, hinted: false, fuel: 1, alarm: 0, siren: 0,
       found: new Set(), trail: [], crumbs: 0, occupied: new Set(), region: world.name,
       drone: { ...world.patrol[0], leg: 1 % world.patrol.length, rest: RULES.drone.rest, hunting: false },
@@ -495,7 +504,6 @@
     button.onclick = () => { aircraft = button.dataset.aircraft; pick(); };
   });
   for (const c of CHALLENGES) $(`challenge-${c}`).onchange = describe;
-  $("mode").onchange = describe;
   $("province").onchange = e => loadProvince(e.target.value);
   document.querySelector(".brand").onclick = e => {
     e.preventDefault();
@@ -516,8 +524,6 @@
     group.append(...playable.filter(p => p.group === label).map(p => new Option(p.name, p.id)));
     return group;
   }));
-  $("bonus-table").textContent = "Bonus: " + RULES.bonus.slice(1).map((times, i) =>
-    `${i + 1 === CHALLENGES.length ? `alle ${i + 1}` : plural(i + 1, "uitdaging", "uitdagingen")} ×${nl(times)}`).join(" · ");
   loadProvince($("province").options[0].value);
   pick();
   const mapResize = new ResizeObserver(resize);

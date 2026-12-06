@@ -84,15 +84,14 @@ def fly_mission(page, number):
     page.clock.run_for(1700)
 
 
-def board(page, set_id):
-    return page.evaluate(f"() => JSON.parse(localStorage.getItem('topovlucht:podium:drenthe:{set_id}:v2'))")
+def board(page):
+    return page.evaluate("() => JSON.parse(localStorage.getItem('topovlucht:podium:drenthe:worksheet:v2'))")
 
 
-def to_hangar(page, aircraft="helicopter", mode="towns", challenges=(), pilot="Piloot"):
+def to_hangar(page, aircraft="helicopter", challenges=(), pilot="Piloot"):
     if not page.locator("#setup").is_visible():
         page.locator("#result-settings").click()
     page.locator(f'[data-aircraft="{aircraft}"]').click()
-    page.locator("#mode").select_option(mode)
     for c in ("radar", "fuel", "drone"):
         page.locator(f"#challenge-{c}").set_checked(c in challenges)
     page.locator("#pilot").fill(pilot)
@@ -122,7 +121,8 @@ with sync_playwright() as p:
     assert page.locator("#province-title").inner_text() == "Centraal-Europa"
     assert page.locator("#province-prefix").inner_text() == "EU"
     assert page.locator("#border-legend").inner_text() == "Landsgrens"
-    assert page.locator("#town-count").inner_text() == "9"
+    assert page.locator("#target-count").inner_text() == "19 opdrachten"
+    assert page.locator("#targets-note").inner_text() == "Je zoekt 9 plaatsen, 1 meer, 3 rivieren, 4 landen, 1 gebied en 1 gebergte."
     assert page.locator("#mission-time").inner_text() == "01:30"
     assert "90 seconden per plek" in page.locator(".start-note").inner_text()
     assert "Natural Earth" in page.locator("#map-credit").inner_text(), "Each area credits its own sources"
@@ -136,7 +136,6 @@ with sync_playwright() as p:
     page.locator("#map-layer").click()
     assert "PDOK" in page.locator("#map-credit").inner_text()
     page.locator("#province").select_option("central-europe")
-    assert page.locator("#mode option").all_inner_texts() == ["Alle plaatsen · 9 opdrachten", "Hele werkblad · 19 opdrachten"]
     page.locator("#province").select_option("drenthe")
     screenshot(page, "desktop-hangar")
     page.locator("#theme").click()
@@ -170,10 +169,10 @@ with sync_playwright() as p:
     assert page.locator("#province-title").inner_text() == "Spanje"
     assert page.locator("#province-prefix").inner_text() == "ES"
     assert page.locator("#province-tag").inner_text() == "SPANJE"
-    assert page.locator("#town-count").inner_text() == "9"
-    assert page.locator("#mode option").all_inner_texts() == ["Alle plaatsen · 9 opdrachten", "Hele werkblad · 18 opdrachten"]
-    page.locator("#mode").select_option("worksheet")
-    assert "de Taag" in page.locator("#mode-description").inner_text()
+    assert page.locator("#target-count").inner_text() == "18 opdrachten"
+    assert page.locator("#mode").count() == 0, "No exercise picker: every flight covers the whole map"
+    note = page.locator("#targets-note").inner_text()
+    assert "7 plaatsen" in note and "2 eilanden" in note and "3 landen" in note and "1 rivier" in note, note
     page.locator("#province").select_option("drenthe")
 
     meppel = target(page, "Meppel")
@@ -253,26 +252,26 @@ with sync_playwright() as p:
     page.locator("#hint").click()
     assert page.locator("#hint").is_disabled() and score(page) == max(0, penalised - 25)
     screenshot(page, "desktop-flight")
-    for n in range(2, 13):
+    for n in range(2, 18):
         fly_mission(page, n)
     assert page.locator("#result-banner").inner_text() == "MISSIE VOLBRACHT"
-    assert "Alle 12 plekken" in page.locator("#result-summary").inner_text()
+    assert "Alle 17 plekken" in page.locator("#result-summary").inner_text()
     assert "Plek 1 op het podium" in page.locator("#result-best").inner_text()
     assert "Bliksemvos · Heli ·" in page.locator("#result-board").inner_text()
-    assert board(page, "towns")[0]["name"] == "Bliksemvos"
+    assert board(page)[0]["name"] == "Bliksemvos"
     screenshot(page, "desktop-results")
-    print("PASS helicopter: keyboard, pointer, scrolling, pause, penalties, hint, 12 towns, podium")
+    print("PASS helicopter: keyboard, pointer, scrolling, pause, penalties, hint, all 17 targets, podium")
 
-    # —— Jet through the whole worksheet ——
-    to_hangar(page, "jet", "worksheet", pilot="Ster")
-    assert "podium is nog leeg" in page.locator("#hangar-board").inner_text(), "Each exercise set has its own podium"
+    # —— Jet through every target ——
+    to_hangar(page, "jet", pilot="Ster")
+    assert "Bliksemvos" in page.locator("#hangar-board").inner_text(), "One podium per map"
     page.locator("#start").click()
     page.clock.run_for(200)
     for n in range(1, 18):
         fly_mission(page, n)
     assert "Alle 17 plekken" in page.locator("#result-summary").inner_text()
-    assert board(page, "worksheet")[0]["aircraft"] == "jet"
-    print("PASS jet: all 17 worksheet targets, including waterway and four neighbouring regions")
+    assert {r["aircraft"] for r in board(page)} == {"helicopter", "jet"}
+    print("PASS jet: all 17 targets, including waterway and four neighbouring regions")
 
     # —— All three challenges ——
     to_hangar(page, challenges=("radar", "fuel", "drone"), pilot="Radar Rik")
@@ -357,11 +356,11 @@ with sync_playwright() as p:
     assert "urgent" in page.locator("#mission-time").get_attribute("class")
     page.clock.fast_forward(10000)
     assert page.locator("#result-banner").inner_text() == "TIJD IS OM"
-    assert "1 van de 12" in page.locator("#result-summary").inner_text()
+    assert "1 van de 17" in page.locator("#result-summary").inner_text()
     podium = page.locator("#result-board li").all_inner_texts()
-    assert "Bliksemvos" in podium[0] and any("Radar Rik" in r and "📡⛽🛸" in r for r in podium), podium
+    assert [r.split(" · ")[0] for r in podium] == ["Ster", "Bliksemvos", "Radar Rik"] and any("Radar Rik" in r and "📡⛽🛸" in r for r in podium), podium
     page.locator("#again").click()
-    assert (page.locator("#found").inner_text(), page.locator("#score").inner_text()) == ("0 / 12", "0")
+    assert (page.locator("#found").inner_text(), page.locator("#score").inner_text()) == ("0 / 17", "0")
     page.reload()
     page.clock.run_for(200)
     assert page.locator("#hangar-board li").all_inner_texts() == podium, "The podium survives a reload"

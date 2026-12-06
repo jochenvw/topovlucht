@@ -43,7 +43,7 @@
           <small id="map-credit" class="map-credit"></small>
           <div class="compass" aria-hidden="true"><span>N</span><div>↑</div><small>W &nbsp; + &nbsp; O</small><span>Z</span></div>
           <div id="flight-toast" class="flight-toast" role="status" aria-live="polite"></div>
-          <div id="idle-note" class="idle-note"><span class="tiny-cross">+</span> JOUW SPEELVELD <span class="tiny-cross">+</span><strong><span id="town-count"></span> plaatsen. Eén piloot.</strong>De rode stippen wachten op je.</div>
+          <div id="idle-note" class="idle-note"><span class="tiny-cross">+</span> JOUW SPEELVELD <span class="tiny-cross">+</span><strong><span id="target-count"></span>. Eén piloot.</strong>Plaatsen, water en gebieden wachten op je.</div>
           <div id="pause-overlay" class="pause-overlay" hidden><div><span class="eyebrow">EVEN AAN DE GROND</span><h2 id="pause-title">Vlucht gepauzeerd</h2><p id="pause-text">De tijd staat stil. Klaar om verder te vliegen?</p><button id="resume" class="primary">Verder vliegen <span>→</span></button><button id="leave-flight" class="text-button" hidden>Ja, stop deze vlucht</button></div></div>
           <div id="result-overlay" class="pause-overlay" hidden><div class="results"><span id="result-banner" class="eyebrow"></span><h2 id="result-title"></h2><p id="result-summary"></p><strong id="result-score" class="result-score">0</strong><span>punten verdiend</span><p id="result-detail"></p><p id="result-best"></p><h3>🏆 Pilotenpodium</h3><ol id="result-board" class="scoreboard"></ol><button id="again" class="primary">Nog een vlucht <span>↗</span></button><button id="result-settings" class="text-button">Terug naar de hangar</button></div></div>
           <div class="scale" aria-hidden="true"><span></span><output id="scale-label">5 km</output></div>
@@ -54,20 +54,17 @@
         <section id="setup" class="card setup">
           <div class="pass-heading"><span class="pass-stamp" aria-hidden="true">✈</span><div><p class="eyebrow">01 / DE HANGAR</p><h2>Jouw instapkaart</h2></div></div>
           <label for="pilot">✈ Jouw pilotennaam</label><input id="pilot" maxlength="16" autocomplete="off" placeholder="Bijv. Bliksemvos"><small>Verzin een bijnaam. Gebruik niet je echte naam.</small>
-          <label for="province">Waar ga je vliegen?</label><select id="province"></select>
+          <label for="province">Waar ga je vliegen?</label><select id="province" aria-describedby="targets-note"></select><p id="targets-note" class="field-note"></p>
           <label id="aircraft-choice">Kies je toestel</label>
           <div class="aircraft-options" role="group" aria-labelledby="aircraft-choice">
             <button class="aircraft selected" data-aircraft="helicopter" aria-pressed="true"><svg viewBox="0 0 90 55" aria-hidden="true"><path d="M12 9h62M43 9v12M14 31l-9-9v17l11-2 12-4M32 37l-4 9h38M55 38l4 8" /><path d="M29 22h23c13 0 23 10 20 15-2 5-28 6-37 0-5-3-7-10-6-15Z"/><path d="M52 23v12h17"/></svg><strong>Helikopter</strong><small>Rustig & zuinig</small></button>
             <button class="aircraft" data-aircraft="jet" aria-pressed="false"><svg viewBox="0 0 90 55" aria-hidden="true"><path d="m45 5 5 20 28 13v5l-29-7-1 10 9 5H33l9-5-1-10-29 7v-5l28-13Z"/></svg><strong>Straaljager</strong><small>Snel & dorstig</small></button>
           </div>
-          <label for="mode">Wat wil je oefenen?</label><select id="mode"></select>
-          <p id="mode-description" class="field-note"></p>
           <fieldset class="challenges">
             <legend>Uitdagingen <b id="bonus-preview" class="multiplier">×1</b></legend>
             <label class="challenge"><input type="checkbox" id="challenge-radar"><span class="challenge-icon" aria-hidden="true">📡</span><span><strong>Radarpiloot</strong><small>Stippen verschijnen pas als je dichtbij bent.</small></span></label>
             <label class="challenge"><input type="checkbox" id="challenge-fuel"><span class="challenge-icon" aria-hidden="true">⛽</span><span><strong>Brandstof</strong><small>Tank op bij de pompen. De jet is sneller leeg.</small></span></label>
             <label class="challenge"><input type="checkbox" id="challenge-drone"><span class="challenge-icon" aria-hidden="true">🛸</span><span><strong>Drone</strong><small>Een paarse drone pikt punten. Bij een pomp ben je veilig.</small></span></label>
-            <p id="bonus-table" class="field-note"></p>
           </fieldset>
           <button id="start" class="primary">Klaar voor vertrek! <span>↗</span></button><p class="start-note">⏱ Je hebt 45 seconden per plek. Gevonden? Dan krijg je weer 45 seconden!</p>
         </section>
@@ -82,12 +79,12 @@
           <div class="flight-actions"><button id="pause" class="secondary">Pauzeren <kbd>P</kbd></button><button id="quit" class="text-button">Naar de hangar</button></div>
         </section>
         <section class="card instructions"><p class="eyebrow">ZO WERKT HET</p><div class="instruction-row"><span class="instruction-number">1</span><p><strong>Luister naar je missie</strong><br>Zoek de gevraagde plek op de kaart.</p></div><div class="instruction-row"><span class="instruction-number">2</span><p><strong>Neem de stuurknuppel</strong><br><kbd>↑</kbd> <kbd>←</kbd> <kbd>↓</kbd> <kbd>→</kbd> of <kbd>W A S D</kbd><br>Of houd muis / vinger op de kaart.</p></div><div class="instruction-row"><span class="instruction-number">3</span><p><strong>Vlieg er recht overheen</strong><br>Goed: 100 + snelheidsbonus, keer je uitdagingsbonus.<br>Verkeerde plek: −25 punten.</p></div></section>
-        <div class="personal-best"><h2>🏆 Pilotenpodium</h2><p>De beste vijf piloten in deze oefenmodus, op dit apparaat. Uitdagingen staan erbij: 📡 ⛽ 🛸</p><ol id="hangar-board" class="scoreboard"></ol></div>
+        <div class="personal-best"><h2>🏆 Pilotenpodium</h2><p>De beste vijf piloten op deze kaart, op dit apparaat. Uitdagingen staan erbij: 📡 ⛽ 🛸</p><ol id="hangar-board" class="scoreboard"></ol></div>
       </aside>
     </div>
     <footer><span>Grote avonturen beginnen met een kleine vlucht.</span><button id="about-button" class="text-button">Over deze kaart ↗</button></footer>
   </main>
-  <dialog id="about"><h2>Een echte kaart. Een speelse vlucht.</h2><p>De rode stippen staan op echte coördinaten. De pompen en de drone zijn verzonnen.</p><p>Bij een land, zee of gebergte telt het binnenvliegen. Bij water telt elk punt van de blauwe lijn. Het podium wordt alleen op dit apparaat bewaard, per speelgebied en oefenmodus.</p><p><strong>Kaartbronnen <span id="about-area"></span>:</strong> <span id="about-credits"></span></p><form method="dialog"><button class="primary">Begrepen <span>✓</span></button></form></dialog>
+  <dialog id="about"><h2>Een echte kaart. Een speelse vlucht.</h2><p>De rode stippen staan op echte coördinaten. De pompen en de drone zijn verzonnen.</p><p>Bij een land, zee of gebergte telt het binnenvliegen. Bij water telt elk punt van de blauwe lijn. Het podium wordt alleen op dit apparaat bewaard, per kaart.</p><p><strong>Kaartbronnen <span id="about-area"></span>:</strong> <span id="about-credits"></span></p><form method="dialog"><button class="primary">Begrepen <span>✓</span></button></form></dialog>
   <script>/* INLINE_SCRIPTS */</script>
 </body>
 </html>

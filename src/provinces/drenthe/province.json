@@ -46,16 +46,6 @@
   "abroad": [
     { "name": "Duitsland", "polygons": [[[[6.7, 53.6], [7.8, 53.6], [7.8, 52.2], [6.7, 52.2]]]] }
   ],
-  "sets": [
-    {
-      "id": "towns", "label": "Alle plaatsen", "targets": ["town"],
-      "note": "Van Roden tot Schoonebeek. Vind alle rode stippen."
-    },
-    {
-      "id": "worksheet", "label": "Hele werkblad", "targets": ["town", "water", "region"],
-      "note": "12 plaatsen, de Drentsche Hoofdvaart, 3 buurprovincies en Duitsland."
-    }
-  ],
   "pumps": [[6.38, 53.06], [6.78, 53.02], [6.28, 52.80], [6.68, 52.79], [6.97, 52.84], [6.45, 52.70]],
   "patrol": [[6.45, 53.02], [6.72, 53.05], [6.85, 52.90], [6.75, 52.75], [6.50, 52.78], [6.40, 52.90]]
 }
