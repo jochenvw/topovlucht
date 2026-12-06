@@ -64,7 +64,8 @@ Area data contract (`province.json`): `id` = folder name, `name`, `tag`, `group`
 
 | Issue | Status / approach |
 |---|---|
-| #22 zoom with bonus, #23 study the map before take-off | The camera supports overview and follow modes; add a hangar "bekijk kaart" (view map) state that reuses overview. |
+| #22 zoom with bonus | Done: `RULES.zoom` levels feed `camera(…, zoom)`; the bonus counts only for a mission flown zoomed in from start to finish (`game.zoomLow`, reset in `brief()`; Overzicht/spieken count as zoomed out). |
+| #23 study the map before take-off | Add a hangar "bekijk kaart" (view map) state that reuses the follow camera, `RULES.zoom` and the map-layer button; no clock, no score. |
 | #24 show the current map on the button | Done: the button shows "🗺 {layer name}". |
 | #25 white map | A `LAYERS` entry plus a plain SVG per area. |
 | #26 night flight | A `LAYERS` entry (dark image or canvas filter). Consider limiting visibility like radar does. |
