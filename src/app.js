@@ -9,7 +9,7 @@
   const clock = s => [s / 60, s % 60].map(n => String(Math.floor(n)).padStart(2, "0")).join(":");
   const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
   const listing = items => items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} en ${items.at(-1)}`;
-  const ICONS = { radar: "📡", fuel: "⛽", drone: "🛸" };
+  const ICONS = { radar: "📡", fuel: "⛽", drone: "🛸", helicopter: "🚁", jet: "✈️" };
   const PALETTE = ["bg", "surface", "text", "text-muted", "accent", "success", "warning",
     "plum", "ocean", "sky", "mint", "sun", "amber", "beacon", "paper"];
   // Mission help per target type; the label above it is the target's own kind (PLAATS, RIVIER, LAND...).
@@ -59,7 +59,7 @@
   const sameName = name => r => r.name.toLocaleLowerCase("nl") === name.toLocaleLowerCase("nl");
   const li = (text, className = "") => Object.assign(document.createElement("li"), { textContent: text, className });
   const entry = ({ name, aircraft, challenges, score }) =>
-    [name, `${AIRCRAFT[aircraft].short} ${challenges.map(c => ICONS[c]).join("")}`.trim(), `${nl(score)} pt`].join(" · ");
+    [name, `${ICONS[aircraft]} ${challenges.map(c => ICONS[c]).join("")}`.trim(), `${nl(score)} punten`].join(" · ");
 
   function board(key = boardKey()) {
     try {
@@ -194,7 +194,7 @@
       ? `Alle ${queue.length} plekken gevonden in ${clock(game.total)}.`
       : `${index} van de ${queue.length} plekken gevonden. Probeer het nog eens vanaf de start!`;
     $("result-score").textContent = nl(score);
-    $("result-detail").textContent = [plural(errors, "verkeerde plek", "verkeerde plekken"), plural(hints, "hint", "hints"),
+    $("result-detail").textContent = [plural(errors, "verkeerde plek", "verkeerde plekken"), plural(hints, "keer gespiekt", "keer gespiekt"),
       bonus > 1 && `×${nl(bonus)} uitdagingsbonus`].filter(Boolean).join(" · ");
     $("result-best").textContent = rank >= 0 ? `🏆 Plek ${rank + 1} op het podium!`
       : top ? `Jouw record: ${nl(top)} punten.` : "Nieuwe vlucht, nieuwe kans!";
@@ -235,7 +235,7 @@
     // Only when every remaining mission is a region the pilot is already inside.
     $("mission-help").textContent = world.inside(target, flight) ? "Je bent er al! Vlieg eruit en kom weer terug." : HELP[target.type];
     $("hint").disabled = false;
-    $("hint").innerHTML = `Even spieken <span>−${RULES.hint} pt</span>`;
+    $("hint").innerHTML = `Even spieken <span>−${RULES.hint} punten</span>`;
     Object.assign(game, {
       clock: 0, hinted: false, region: world.regionAt(flight),
       occupied: new Set(world.towns.filter(t => T.dist(t, flight) < 28).map(t => t.name)),
@@ -484,7 +484,7 @@
   }
   async function toggleFullscreen() {
     try { await (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()); }
-    catch { toast("Je vliegt al in het hele venster."); }
+    catch { toast("Volledig scherm lukt hier niet."); }
     canvas.focus();
   }
   function toggleTheme() {
@@ -511,7 +511,7 @@
     else hangar();
   };
   document.addEventListener("fullscreenchange", () => {
-    $("fullscreen").textContent = document.fullscreenElement ? "Venster" : "Volledig scherm";
+    $("fullscreen").textContent = document.fullscreenElement ? "Klein scherm" : "Volledig scherm";
   });
   document.querySelectorAll("img[data-layer]").forEach(img => img.addEventListener("load", paintTerrain));
   $("fullscreen").hidden = !document.fullscreenEnabled;

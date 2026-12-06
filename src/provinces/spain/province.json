@@ -24,7 +24,7 @@
   "start": [-3.7038, 40.4168],
   "towns": [
     ["Madrid", -3.7038, 40.4168], ["Ibiza", 1.432, 38.9067, "EILAND"], ["Valencia", -0.3763, 39.4699],
-    ["Lisboa", -9.1393, 38.7223], ["Mallorca", 2.6502, 39.5696, "EILAND"], ["Sevilla", -5.9845, 37.3891],
+    ["Lissabon", -9.1393, 38.7223], ["Mallorca", 2.6502, 39.5696, "EILAND"], ["Sevilla", -5.9845, 37.3891],
     ["Barcelona", 2.1734, 41.3851], ["Santiago de Compostela", -8.5448, 42.8782], ["Porto", -8.6291, 41.1579]
   ],
   "waters": [

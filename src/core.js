@@ -3,8 +3,8 @@
   "use strict";
 
   const AIRCRAFT = {
-    helicopter: { name: "Helikopter", short: "Heli", code: "H01", speed: 65, turn: 9, grip: 9, range: 1950 },
-    jet: { name: "Straaljager", short: "Jet", code: "J02", speed: 160, turn: 6.5, grip: 5, range: 2400 },
+    helicopter: { name: "Helikopter", code: "H01", speed: 65, turn: 9, grip: 9, range: 1950 },
+    jet: { name: "Straaljager", code: "J02", speed: 160, turn: 6.5, grip: 5, range: 2400 },
   };
   const CHALLENGES = ["radar", "fuel", "drone"];
   // Map backgrounds, in button order. Each area ships `<id>.webp` or `<id>.svg` per layer.

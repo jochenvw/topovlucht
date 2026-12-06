@@ -34,7 +34,7 @@ Area data contract (`province.json`): `id` = folder name, `name`, `tag`, `group`
 - **Never punish the unavoidable.** Flying *through* a country on the way to another is free; the game shows a toast "Je vliegt boven X". A region counts when you *enter* it. `world.defer` postpones a region target that the pilot is already inside. Penalties apply only to clear mistakes: landing on a wrong town dot, or a hint.
 - **Simple choices.** The hangar has four: name, map, aircraft and challenges. Don't add a selector when one good default works (the old "Alle plaatsen / Hele werkblad" mode was removed; every flight covers the whole map). No disabled or "binnenkort" teasers. Group the map dropdown (`<optgroup>` by `group`). Show what the choice means in generated text, e.g. "Je zoekt 12 plaatsen, 3 provincies, 1 land en 1 kanaal."
 - **Fewer words.** Show the effect live (the `×1,5` badge) instead of explaining it in a table.
-- **Dutch copy, child-friendly**, with Dutch names for places (Genève, Wenen, Taag). Avoid jargon. Buttons are at least 44 px high and work by touch.
+- **Everything the player sees is Dutch, at a 10-year-old's level.** No English words (not "jet", "hint" or "pt": write straaljager, gespiekt, punten) and no jargon (not "coördinaten"). Use Dutch atlas names for places: Lissabon, Bazel, Genève, Wenen, Taag. Source names in map credits stay as they are. Code and comments stay English. Buttons are at least 44 px high and work by touch.
 - **Correct geography.** Check coordinates against real data (Natural Earth, OSM) before adding rivers or borders. Render the paths over the `roads` image and look at the result. Earlier rivers were drawn ~100 km off.
 
 ## 4. Testing

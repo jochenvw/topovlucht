@@ -257,7 +257,7 @@ with sync_playwright() as p:
     assert page.locator("#result-banner").inner_text() == "MISSIE VOLBRACHT"
     assert "Alle 17 plekken" in page.locator("#result-summary").inner_text()
     assert "Plek 1 op het podium" in page.locator("#result-best").inner_text()
-    assert "Bliksemvos · Heli ·" in page.locator("#result-board").inner_text()
+    assert "Bliksemvos · 🚁 ·" in page.locator("#result-board").inner_text()
     assert board(page)[0]["name"] == "Bliksemvos"
     screenshot(page, "desktop-results")
     print("PASS helicopter: keyboard, pointer, scrolling, pause, penalties, hint, all 17 targets, podium")
@@ -294,7 +294,7 @@ with sync_playwright() as p:
     screenshot(page, "desktop-challenge-flight")
     page.clock.fast_forward(46000)
     assert page.locator("#result-banner").inner_text() == "TIJD IS OM"
-    assert "Radar Rik · Heli 📡⛽🛸" in page.locator("#result-board").inner_text()
+    assert "Radar Rik · 🚁 📡⛽🛸" in page.locator("#result-board").inner_text()
     print("PASS challenges: ×3 multiplier, drone tags, fuel burns, pump refills, podium badges")
 
     # —— Running dry ——
