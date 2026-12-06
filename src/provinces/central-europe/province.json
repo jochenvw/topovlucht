@@ -14,6 +14,10 @@
       { "text": "OpenFreeMap", "href": "https://openfreemap.org/" },
       { "text": "© OpenMapTiles", "href": "https://openmaptiles.org/" },
       { "text": "© OpenStreetMap", "href": "https://www.openstreetmap.org/copyright" }
+    ],
+    "night": [
+      { "text": "Nachtbeeld: NASA Black Marble 2016", "href": "https://earthobservatory.nasa.gov/features/NightLights" },
+      { "text": "NASA GIBS", "href": "https://www.earthdata.nasa.gov/engage/open-data-services-software/earthdata-developer-portal/gibs-api" }
     ]
   },
   "imagery": {

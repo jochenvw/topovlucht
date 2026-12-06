@@ -9,7 +9,7 @@ Elke Pages-publicatie serveert het spel ook onder een URL met de commit-ID, zoda
 ## Spelen
 
 - Vlieg met de pijltjestoetsen of WASD. Houd de muisknop of vinger op de kaart om daarheen te vliegen; loslaten remt af.
-- De kaartknop (**🗺 Luchtfoto**) wisselt tussen de kaartlagen: luchtfoto en wegenkaart. **Overzicht** toont de hele provincie; **Terug naar toestel** volgt je vlucht. Volledig scherm is beschikbaar waar je browser het ondersteunt.
+- De kaartknop (**🗺 Luchtfoto**) wisselt tussen de kaartlagen: luchtfoto, wegenkaart en nacht. 's Nachts zie je alleen de lichtjes van steden en dorpen: grote steden vind je snel, de rest is lastiger. **Overzicht** toont de hele provincie; **Terug naar toestel** volgt je vlucht. Volledig scherm is beschikbaar waar je browser het ondersteunt.
 - Met **🎅 Kerst** zet je de slee, sneeuw en feestverlichting aan.
 - Vlieg over een stip om een plaats te bezoeken. Een goede aankomst levert 100 punten plus maximaal 100 snelheidspunten op; over een verkeerde stip vliegen kost 25 punten. Je score wordt niet negatief.
 - Een land, zee of gebied telt zodra je erin vliegt. Overvliegen van andere gebieden is gratis; je ziet alleen waar je bent. Ben je er al, dan vraagt het spel eerst een ander doel.
@@ -39,7 +39,7 @@ Speelbaar: Drenthe (Nederland), Centraal-Europa en Spanje (Europa).
 
 De Drentse luchtfoto is van Samenwerkingsverband Beeldmateriaal (2025), via de [PDOK WMS](https://service.pdok.nl/hwh/luchtfotorgb/wms/v1_0?SERVICE=WMS&REQUEST=GetCapabilities), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). De luchtbeelden van Spanje en Centraal-Europa zijn van [IGN/PNOA](https://www.ign.es/wms-inspire/pnoa-ma?SERVICE=WMS&REQUEST=GetCapabilities), © IGN / SCNE, PNOA, Copernicus Sentinel-2 en NASA/MODIS, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
-De wegenkaarten zijn van [OpenFreeMap](https://openfreemap.org/), © [OpenMapTiles](https://openmaptiles.org/), gegevens © [OpenStreetMap-bijdragers (ODbL)](https://www.openstreetmap.org/copyright). Provinciegrenzen: [DataLab Emmen](https://github.com/DataLabEmmen/public-files/blob/main/nederland_provincies.geojson). Landsgrenzen: [Natural Earth](https://www.naturalearthdata.com/), public domain. Kaarten zijn ingebouwd in `speel.html`, en elk gebied toont zijn eigen bronvermelding op de kaart; er worden tijdens het spelen geen externe tegels, lettertypen of afbeeldingen geladen.
+De wegenkaarten zijn van [OpenFreeMap](https://openfreemap.org/), © [OpenMapTiles](https://openmaptiles.org/), gegevens © [OpenStreetMap-bijdragers (ODbL)](https://www.openstreetmap.org/copyright). Provinciegrenzen: [DataLab Emmen](https://github.com/DataLabEmmen/public-files/blob/main/nederland_provincies.geojson). Landsgrenzen: [Natural Earth](https://www.naturalearthdata.com/), public domain. De nachtkaarten zijn [NASA Black Marble 2016](https://earthobservatory.nasa.gov/features/NightLights) via [NASA GIBS](https://www.earthdata.nasa.gov/engage/open-data-services-software/earthdata-developer-portal/gibs-api), public domain. Kaarten zijn ingebouwd in `speel.html`, en elk gebied toont zijn eigen bronvermelding op de kaart; er worden tijdens het spelen geen externe tegels, lettertypen of afbeeldingen geladen.
 
 ## Ontwikkelen
 
@@ -70,7 +70,7 @@ Een speelgebied staat volledig in één map, `src\provinces\<id>\`. De app-code 
 |---|---|
 | `province.json` | `id` (= mapnaam), `name`, `tag`, `group` (kopje in de keuzelijst), `borderLabel`, `credits` per kaartlaag, `imagery` (bronnen voor het importscript), `bounds`, `size` (breedte 1000), `start`, `towns`, `waters` en `regions` met een optioneel `kind` (bijv. EILAND, RIVIER, LAND, GEBERGTE), `pumps` en `patrol`. Optioneel: `areas`, `abroad`, `borders`, `clock`, `viewScale`. |
 | `outlines.json` | Contouren; één heet zoals het gebied zelf (de speelgrens), andere zijn buurgebieden. |
-| `aerial.webp`/`.svg`, `roads.webp`/`.svg` | Eén afbeelding per kaartlaag uit `LAYERS` in `src\core.js`. Raster maken: `python scripts\import-imagery.py <id>` (Pillow en mapbox-vector-tile nodig). |
+| `aerial.webp`/`.svg`, `roads.webp`/`.svg`, `night.webp`/`.svg` | Eén afbeelding per kaartlaag uit `LAYERS` in `src\core.js`. Raster maken: `python scripts\import-imagery.py <id> [aerial roads night]` (zonder lagen: allemaal; Pillow en mapbox-vector-tile nodig). |
 
 Voer daarna `npm run build` en `npm test` uit. De tests controleren elk gebied automatisch: elke stad ligt in een gebied, elk label in zijn eigen gebied, elk water-baken op zijn pad, en beide toestellen halen elk doel binnen de tijd.
 

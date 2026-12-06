@@ -22,7 +22,7 @@ A Dutch topography flight game for children aged about 10. The kid flies a helic
 |---|---|---|
 | A map or area | Add a folder with `province.json`, `outlines.json`, and one image per `LAYERS` id. It then appears automatically under its `group` in the dropdown. | Edit `app.js`, add `id ===` branches, or add "coming soon" entries. |
 | A target type label | Set `kind` on the data: waters `{kind:"RIVIER"}`; towns and regions as the 4th element `[name, lon, lat, "EILAND"]`. Add the Dutch plural to `KINDS` in `app.js`. | Hardcode labels in the UI. |
-| A map layer (e.g. #25 white map, #26 night) | Add an entry to `LAYERS` in `core.js` (`id`, `name`, `alpha`, `dashed`), plus image files and `credits[id]` per area. | Use boolean flags such as `roads`. |
+| A map layer (e.g. #25 white map) | Add an entry to `LAYERS` in `core.js` (`id`, `name`, `alpha`, `dashed`), a render function in `scripts/import-imagery.py` (or an `.svg`) for *every* area, and `credits[id]` per area. Run `import-imagery.py <id> <layer>` to render one layer without re-downloading the others. | Use boolean flags such as `roads`. |
 | Scoring or balance | Change `RULES` (e.g. `RULES.bonus` is the challenge multiplier per number of challenges). The live `×` badge reads it. | Repeat numbers in HTML or the README. |
 | A challenge (#29 fire squad) | **Known seam:** challenges are currently `has("x")` checks spread across `app.js` (tick, draw, HUD). Before adding a 4th, extract a challenge object with hooks such as `{id, tick(game, flight, dt), draw(ctx, …), hud()}` and iterate over it. | Add a 4th scattered `has()` set. |
 
@@ -68,7 +68,7 @@ Area data contract (`province.json`): `id` = folder name, `name`, `tag`, `group`
 | #23 study the map before take-off | Add a hangar "bekijk kaart" (view map) state that reuses the follow camera, `RULES.zoom` and the map-layer button; no clock, no score. |
 | #24 show the current map on the button | Done: the button shows "🗺 {layer name}". |
 | #25 white map | A `LAYERS` entry plus a plain SVG per area. |
-| #26 night flight | A `LAYERS` entry (dark image or canvas filter). Consider limiting visibility like radar does. |
+| #26 night flight | Done: the `night` layer is NASA Black Marble from GIBS, rendered at native resolution and then smoothly upscaled (small areas like Drenthe would look blocky otherwise). There's no score change; follow-ups such as limited visibility or a night bonus go through `RULES`. |
 | #21 mid-air refuel | Done: part of the fuel challenge, not a new one. `RULES.tanker` plus pure `launchTanker`/`advanceTanker` in `core.js`; R key or button, gated by `has("fuel")`. |
 | #29 fire squad | Needs the challenge-hook seam first (§2). |
 | #27 share homework / request a map | Add an issue template that asks for the place list, waters and regions (the `province.json` shape). |
